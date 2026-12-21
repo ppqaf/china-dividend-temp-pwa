@@ -707,29 +707,40 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     except Exception as exc:
         status["csindex_valuation"]["msg"] = f"降级保留基线：{exc}"
 
-    # 2. 中美国债收益率（CN10Y, CN1Y, CN30Y, US10Y）
+    # 2. 中美国债收益率（CN10Y, CN2Y, CN30Y, US10Y；严格排除含“-”的10年-2年利差列！）
     try:
         df_bond = ak.bond_zh_us_yield_em()
         if df_bond is not None and not df_bond.empty:
-            df_bond = df_bond.dropna(subset=[c for c in df_bond.columns if "中国国债收益率10年" in str(c)])
+            cn10_col = next((c for c in df_bond.columns if str(c).strip() == "中国国债收益率10年"), None)
+            if cn10_col is None:
+                cn10_col = next((c for c in df_bond.columns if "中国国债收益率10年" in str(c) and "-" not in str(c)), None)
+            if cn10_col is not None:
+                df_bond = df_bond.dropna(subset=[cn10_col]).sort_values(by=df_bond.columns[0])
             if not df_bond.empty:
                 row = df_bond.iloc[-1]
                 for col in df_bond.columns:
-                    cs = str(col)
+                    cs = str(col).strip()
+                    if "-" in cs:
+                        continue  # 跳过 "10年-2年" 利差列，防止覆盖绝对收益率
                     val = row[col]
                     if pd.isna(val):
                         continue
-                    if "中国国债收益率10年" in cs:
-                        latest["cn10y"] = round(float(val), 2)
-                    elif "中国国债收益率2年" in cs and "cn1y" not in latest:
-                        latest["cn1y"] = round(float(val), 2)
-                    elif "中国国债收益率30年" in cs:
-                        latest["cn30y"] = round(float(val), 2)
-                    elif "美国国债收益率10年" in cs:
-                        latest["us10y"] = round(float(val), 2)
+                    fval = float(val)
+                    if cs == "中国国债收益率10年" and 0.5 <= fval <= 10.0:
+                        latest["cn10y"] = round(fval, 2)
+                    elif cs == "中国国债收益率2年" and 0.2 <= fval <= 10.0:
+                        latest["cn1y"] = round(fval, 2)
+                    elif cs == "中国国债收益率30年" and 0.5 <= fval <= 10.0:
+                        latest["cn30y"] = round(fval, 2)
+                    elif cs == "美国国债收益率10年" and 0.5 <= fval <= 12.0:
+                        latest["us10y"] = round(fval, 2)
                         latest["macro"]["us10y"] = latest["us10y"]
                 b_date = str(row[df_bond.columns[0]])[:10]
-                latest["macro"]["term_spread_bp"] = int(round((latest["cn10y"] - latest.get("cn1y", latest["cn10y"] - 0.45)) * 100))
+                spread_col = next((c for c in df_bond.columns if "中国国债收益率10年-2年" in str(c)), None)
+                if spread_col is not None and not pd.isna(row[spread_col]):
+                    latest["macro"]["term_spread_bp"] = int(round(float(row[spread_col]) * 100))
+                else:
+                    latest["macro"]["term_spread_bp"] = int(round((latest["cn10y"] - latest.get("cn1y", latest["cn10y"] - 0.45)) * 100))
                 status["bond_yields"] = {
                     "ok": True,
                     "source": "AKShare bond_zh_us_yield_em",
@@ -772,10 +783,13 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     try:
         start_3y = (dt.date.today() - dt.timedelta(days=1120)).strftime("%Y%m%d")
         end_d = dt.date.today().strftime("%Y%m%d")
-        df_div = ak.index_zh_a_hist(symbol="000922", period="daily", start_date=start_3y, end_date=end_d)
-        df_all = ak.index_zh_a_hist(symbol="000985", period="daily", start_date=start_3y, end_date=end_d)
-        df_star = ak.index_zh_a_hist(symbol="000688", period="daily", start_date=start_3y, end_date=end_d)
-        df_cyb = ak.index_zh_a_hist(symbol="399006", period="daily", start_date=start_3y, end_date=end_d)
+        hist_fn = getattr(ak, "index_zh_hist_em", None) or getattr(ak, "index_zh_a_hist", None)
+        if hist_fn is None:
+            raise RuntimeError("AKShare 缺少指数历史行情接口")
+        df_div = hist_fn(symbol="000922", period="daily", start_date=start_3y, end_date=end_d)
+        df_all = hist_fn(symbol="000985", period="daily", start_date=start_3y, end_date=end_d)
+        df_star = hist_fn(symbol="000688", period="daily", start_date=start_3y, end_date=end_d)
+        df_cyb = hist_fn(symbol="399006", period="daily", start_date=start_3y, end_date=end_d)
 
         if df_div is not None and df_all is not None and len(df_div) > 60 and len(df_all) > 60:
             m = pd.merge(
