@@ -1,0 +1,79 @@
+name: Update Dividend Dashboard Data
+
+on:
+  schedule:
+    # 每个工作日北京时间 18:30（UTC 10:30），A股收盘且中证官方估值发布后自动抓取
+    - cron: "30 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      override_json:
+        description: '可选手动覆盖JSON（例如 {"dy2":4.72,"cn10y":1.51}，留空则自动在线抓取）'
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "update-data"
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-compute:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "scripts/requirements.txt"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/requirements.txt
+
+      - name: Fetch latest market data and recompute dual-axis temperature
+        env:
+          OVERRIDE_JSON: ${{ github.event.inputs.override_json }}
+        run: |
+          if [ -n "$OVERRIDE_JSON" ]; then
+            python scripts/update_data.py --override-json "$OVERRIDE_JSON"
+          else
+            python scripts/update_data.py
+          fi
+
+      - name: Commit updated dataset if changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json data/dashboard_data.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No data changes detected."
+          else
+            TRADE_DATE=$(python -c "import json; print(json.load(open('data/dashboard_data.json'))['meta']['trade_date'])")
+            git commit -m "data: 自动更新红利温度仪表盘数据 (${TRADE_DATE})"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy-updated-site:
+    needs: fetch-and-compute
+    if: always() && needs.fetch-and-compute.result == 'success'
+    uses: ./.github/workflows/deploy-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
