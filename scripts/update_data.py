@@ -720,8 +720,10 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 row = df_bond.iloc[-1]
                 for col in df_bond.columns:
                     cs = str(col).strip()
-                    if "-" in cs:
-                        continue  # 跳过 "10年-2年" 利差列，防止覆盖绝对收益率
+                    if "-" in cs or "日期" in cs:
+                        continue  # 跳过日期列与 "10年-2年" 利差列，防止类型异常或覆盖绝对收益率
+                    if cs not in {"中国国债收益率10年", "中国国债收益率2年", "中国国债收益率30年", "美国国债收益率10年"}:
+                        continue
                     val = row[col]
                     if pd.isna(val):
                         continue
@@ -779,17 +781,39 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     except Exception as exc:
         status["etf_hfq_ohlc"]["msg"] = f"降级保留基线：{exc}"
 
-    # 4. 跷跷板对手盘与成交额占比（000922 vs 000985 / 000688 / 399006）
+    # 4. 跷跷板对手盘与成交额占比（000922 vs 000985 / 000688 / 399006，优先东财并自动降级新浪防限流）
     try:
+        import time
+
         start_3y = (dt.date.today() - dt.timedelta(days=1120)).strftime("%Y%m%d")
         end_d = dt.date.today().strftime("%Y%m%d")
-        hist_fn = getattr(ak, "index_zh_hist_em", None) or getattr(ak, "index_zh_a_hist", None)
-        if hist_fn is None:
-            raise RuntimeError("AKShare 缺少指数历史行情接口")
-        df_div = hist_fn(symbol="000922", period="daily", start_date=start_3y, end_date=end_d)
-        df_all = hist_fn(symbol="000985", period="daily", start_date=start_3y, end_date=end_d)
-        df_star = hist_fn(symbol="000688", period="daily", start_date=start_3y, end_date=end_d)
-        df_cyb = hist_fn(symbol="399006", period="daily", start_date=start_3y, end_date=end_d)
+        hist_em = getattr(ak, "index_zh_hist_em", None) or getattr(ak, "index_zh_a_hist", None)
+        hist_sina = getattr(ak, "stock_zh_index_daily", None)
+
+        def fetch_idx(code_num: str, sina_sym: str):
+            time.sleep(1.2)
+            if hist_em is not None:
+                try:
+                    d = hist_em(symbol=code_num, period="daily", start_date=start_3y, end_date=end_d)
+                    if d is not None and not d.empty:
+                        return d[["日期", "收盘", "成交额"]].copy()
+                except Exception:
+                    pass
+            if hist_sina is not None:
+                d = hist_sina(symbol=sina_sym)
+                if d is not None and not d.empty:
+                    d = d.tail(760).copy()
+                    d["日期"] = d["date"].astype(str).str[:10]
+                    d["收盘"] = d["close"].astype(float)
+                    # 新浪指数接口返回 volume，成交近似使用 volume * close
+                    d["成交额"] = d["volume"].astype(float) * d["close"].astype(float)
+                    return d[["日期", "收盘", "成交额"]]
+            return None
+
+        df_div = fetch_idx("000922", "sh000922")
+        df_all = fetch_idx("000985", "sh000985")
+        df_star = fetch_idx("000688", "sh000688")
+        df_cyb = fetch_idx("399006", "sz399006")
 
         if df_div is not None and df_all is not None and len(df_div) > 60 and len(df_all) > 60:
             m = pd.merge(
