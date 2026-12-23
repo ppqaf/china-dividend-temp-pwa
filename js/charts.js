@@ -1,6 +1,6 @@
 /**
- * 中国红利指数温度仪表盘 - Retina 高清交互图表模块 (SVG + Canvas)
- * 专为 iPhone 触摸滑动十字星与深浅主题适配，无外部图表库依赖，离线极速渲染。
+ * 中国红利指数温度仪表盘 - 自解释高清交互图表 (SVG + Canvas)
+ * 统一采用 DividendEngine.BANDS 色标，直接在图上标注关键阈值并支持流畅手指滑动。
  */
 (function (global) {
   'use strict';
@@ -51,80 +51,71 @@
   }
 
   /**
-   * 1. 中央半圆双轴温度表盘 SVG
+   * 1. 中央半圆双轴温度表盘 SVG（自解释：左端冷·买，右端热·卖，外圈直接标注战略/战术双轴位置）
    */
   function renderGaugeSVG(temp) {
-    const band = global.DividendEngine.getTempBand(temp.total);
+    const eng = global.DividendEngine;
+    const band = eng.getTempBand(temp.total);
     const pal = getPalette();
-    const cx = 170, cy = 152, r = 116;
+    const cx = 170, cy = 136, r = 106;
+    const toDeg = (t) => 180 + (eng.clamp(t) / 100) * 180;
 
-    // 180° (left, 0°) -> 360° (right, 100°)
-    const toDeg = (t) => 180 + (global.DividendEngine.clamp(t) / 100) * 180;
-    const segments = [
-      { a: 0, b: 19.2, col: '#0284C7' },
-      { a: 20.8, b: 34.2, col: '#0D9488' },
-      { a: 35.8, b: 64.2, col: '#CA8A04' },
-      { a: 65.8, b: 79.2, col: '#EA580C' },
-      { a: 80.8, b: 100, col: '#DC2626' },
-    ];
-
-    const arcsHtml = segments
-      .map(
-        (s) =>
-          `<path d="${describeArc(cx, cy, r, toDeg(s.a), toDeg(s.b))}" fill="none" stroke="${s.col}" stroke-width="18" stroke-linecap="butt" opacity="0.92"/>`
-      )
+    // 严格复用 DividendEngine.BANDS 唯一色标
+    const arcsHtml = eng.BANDS
+      .map((b, i) => {
+        const a = i === 0 ? 0 : b.min + 0.7;
+        const end = i === eng.BANDS.length - 1 ? 100 : b.max - 0.7;
+        return `<path d="${describeArc(cx, cy, r, toDeg(a), toDeg(end))}" fill="none" stroke="${b.color}" stroke-width="17" stroke-linecap="butt" opacity="0.92"/>`;
+      })
       .join('');
 
-    // Tick labels: 0, 20, 35, 65, 80, 100
     const ticksHtml = [0, 20, 35, 65, 80, 100]
       .map((val) => {
         const deg = toDeg(val);
-        const pIn = polarToCartesian(cx, cy, r - 15, deg);
-        const pTxt = polarToCartesian(cx, cy, r - 27, deg);
+        const pIn = polarToCartesian(cx, cy, r - 13, deg);
+        const pTxt = polarToCartesian(cx, cy, r - 25, deg);
         return `
-          <circle cx="${pIn.x.toFixed(1)}" cy="${pIn.y.toFixed(1)}" r="1.5" fill="${pal.text}" opacity="0.6"/>
+          <circle cx="${pIn.x.toFixed(1)}" cy="${pIn.y.toFixed(1)}" r="1.4" fill="${pal.text}" opacity="0.55"/>
           <text x="${pTxt.x.toFixed(1)}" y="${(pTxt.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="${pal.text}">${val}°</text>
         `;
       })
       .join('');
 
-    // Outer Strategic & Tactical divergence dots
-    const pStrat = polarToCartesian(cx, cy, r + 15, toDeg(temp.strategic));
-    const pTact = polarToCartesian(cx, cy, r + 15, toDeg(temp.tactical));
+    const pStrat = polarToCartesian(cx, cy, r + 14, toDeg(temp.strategic));
+    const pTact = polarToCartesian(cx, cy, r + 14, toDeg(temp.tactical));
 
-    // Tapered needle for Total Temperature
     const needleDeg = toDeg(temp.total);
     const tip = polarToCartesian(cx, cy, r - 8, needleDeg);
-    const leftBase = polarToCartesian(cx, cy, 6.5, needleDeg - 90);
-    const rightBase = polarToCartesian(cx, cy, 6.5, needleDeg + 90);
+    const leftBase = polarToCartesian(cx, cy, 6, needleDeg - 90);
+    const rightBase = polarToCartesian(cx, cy, 6, needleDeg + 90);
 
     return `
-      <svg class="gauge-svg" viewBox="0 0 340 194" role="img" aria-label="综合温度 ${temp.total}度，${band.label}">
-        <path d="${describeArc(cx, cy, r + 15, 180, 360)}" fill="none" stroke="${pal.gridStrong}" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <svg class="gauge-svg" viewBox="0 0 340 176" role="img" aria-label="综合温度 ${temp.total}度，${band.label}">
+        <path d="${describeArc(cx, cy, r + 14, 180, 360)}" fill="none" stroke="${pal.gridStrong}" stroke-width="1.5" stroke-dasharray="3 4"/>
         ${arcsHtml}
         ${ticksHtml}
 
-        <!-- Strategic Axis Dot -->
-        <circle cx="${pStrat.x.toFixed(1)}" cy="${pStrat.y.toFixed(1)}" r="6" fill="#0D9488" stroke="${pal.bg}" stroke-width="2"/>
-        <!-- Tactical Axis Dot -->
-        <circle cx="${pTact.x.toFixed(1)}" cy="${pTact.y.toFixed(1)}" r="6" fill="#EA580C" stroke="${pal.bg}" stroke-width="2"/>
+        <!-- 自解释左右语义标签 -->
+        <text x="${cx - r}" y="${cy + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284C7">冷 · 买</text>
+        <text x="${cx + r}" y="${cy + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">热 · 卖</text>
 
-        <!-- Main Needle -->
+        <!-- 外圈双轴实时落点 -->
+        <circle cx="${pStrat.x.toFixed(1)}" cy="${pStrat.y.toFixed(1)}" r="5.5" fill="#0D9488" stroke="${pal.bg}" stroke-width="2"/>
+        <circle cx="${pTact.x.toFixed(1)}" cy="${pTact.y.toFixed(1)}" r="5.5" fill="#EA580C" stroke="${pal.bg}" stroke-width="2"/>
+
+        <!-- 主指针 -->
         <polygon points="${leftBase.x.toFixed(1)},${leftBase.y.toFixed(1)} ${rightBase.x.toFixed(1)},${rightBase.y.toFixed(1)} ${tip.x.toFixed(1)},${tip.y.toFixed(1)}" fill="${pal.ink}" opacity="0.92"/>
-        <circle cx="${cx}" cy="${cy}" r="9" fill="${pal.ink}"/>
-        <circle cx="${cx}" cy="${cy}" r="4" fill="${band.color}"/>
+        <circle cx="${cx}" cy="${cy}" r="8" fill="${pal.ink}"/>
+        <circle cx="${cx}" cy="${cy}" r="3.6" fill="${band.color}"/>
 
-        <!-- Digital Readout -->
-        <text x="${cx}" y="${cy + 34}" text-anchor="middle" font-size="34" font-weight="800" fill="${pal.ink}" style="font-variant-numeric:tabular-nums">${temp.total.toFixed(1)}°</text>
-        <rect x="${cx - 56}" y="${cy - 54}" width="112" height="22" rx="11" fill="${band.bg}"/>
-        <text x="${cx}" y="${cy - 39}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${band.color}">${band.label}</text>
+        <!-- 中央数字与温带徽章 -->
+        <rect x="${cx - 52}" y="${cy - 52}" width="104" height="21" rx="10.5" fill="${band.bg}"/>
+        <text x="${cx}" y="${cy - 38}" text-anchor="middle" font-size="11" font-weight="700" fill="${band.color}">${band.label}</text>
+        <text x="${cx}" y="${cy + 33}" text-anchor="middle" font-size="33" font-weight="800" fill="${pal.ink}" style="font-variant-numeric:tabular-nums">${temp.total.toFixed(1)}°</text>
       </svg>
     `;
   }
 
-  /**
-   * 绑定 Canvas 触摸与鼠标十字星交互
-   */
   function bindScrub(canvas, count, padLeft, plotW, onHoverIdx) {
     if (canvas._scrubBound) {
       canvas._scrubMeta = { count, padLeft, plotW, onHoverIdx };
@@ -174,13 +165,19 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle shaded freezing (0-20) & overheated (80-100) zones
-      ctx.fillStyle = pal.dark ? 'rgba(2,132,199,0.10)' : 'rgba(2,132,199,0.06)';
+      // 极寒买区 (0-20) 与 过热卖区 (80-100) 阴影 + 自解释水印
+      ctx.fillStyle = pal.dark ? 'rgba(2,132,199,0.11)' : 'rgba(2,132,199,0.065)';
       ctx.fillRect(pad.left, yOf(20), plotW, yOf(0) - yOf(20));
-      ctx.fillStyle = pal.dark ? 'rgba(220,38,38,0.10)' : 'rgba(220,38,38,0.055)';
+      ctx.fillStyle = pal.dark ? 'rgba(220,38,38,0.11)' : 'rgba(220,38,38,0.06)';
       ctx.fillRect(pad.left, yOf(100), plotW, yOf(80) - yOf(100));
 
-      // Horizontal reference lines (20, 35, 65, 80)
+      ctx.font = '600 9.5px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(220,38,38,0.7)';
+      ctx.fillText('过热撤退区', pad.left + plotW - 4, yOf(90) + 3);
+      ctx.fillStyle = 'rgba(2,132,199,0.75)';
+      ctx.fillText('极寒击球区', pad.left + plotW - 4, yOf(10) + 3);
+
       [0, 20, 35, 65, 80, 100].forEach((lv) => {
         const y = yOf(lv);
         ctx.beginPath();
@@ -198,7 +195,6 @@
         ctx.fillText(lv + '°', pad.left - 5, y + 3.5);
       });
 
-      // X-axis year labels + subtle December rebalance markers (collision-safe spacing)
       ctx.fillStyle = pal.text;
       ctx.font = '10px -apple-system, sans-serif';
       ctx.textAlign = 'center';
@@ -261,12 +257,13 @@
         });
 
         if (readoutEl) {
-          const rebal = pt.rebalance_event ? ' · 12月调样月' : '';
+          const hint = activeIdx === null ? '<span class="chart-hint-pill">左右滑动看历史</span>' : '';
           readoutEl.innerHTML = `
-            <span><strong>${pt.date}</strong>${rebal}</span>
+            <span><strong>${pt.date}</strong></span>
             <span>综合 <strong class="num">${pt.t_total.toFixed(1)}°</strong></span>
             <span style="color:${pal.strat}">战略 <strong class="num">${pt.t_strat.toFixed(1)}°</strong></span>
             <span style="color:${pal.tact}">战术 <strong class="num">${pt.t_tact.toFixed(1)}°</strong></span>
+            ${hint}
           `;
         }
       }
@@ -277,7 +274,7 @@
   }
 
   /**
-   * 3. 股债利差 (pp) / 股债比值 (x) 历史锚图
+   * 3. 股债比值 (x) / 股债利差 (%) 历史锚图
    */
   function renderBondAnchorChart(canvas, readoutEl, monthly, mode = 'ratio') {
     if (!canvas || !monthly || !monthly.length) return;
@@ -290,7 +287,7 @@
     const maxV = isRatio ? Math.max(3.4, Math.max(...vals) + 0.3) : Math.max(4.6, Math.max(...vals) + 0.4);
 
     function draw(activeIdx) {
-      const { ctx, width, height } = setupCanvas(canvas, 186);
+      const { ctx, width, height } = setupCanvas(canvas, 188);
       const plotW = width - pad.left - pad.right;
       const plotH = height - pad.top - pad.bottom;
       const n = monthly.length;
@@ -305,7 +302,7 @@
         const y = yOf(lv);
         ctx.beginPath();
         const isDanger = (isRatio && lv === 1.0) || (!isRatio && lv === 0);
-        ctx.strokeStyle = isDanger ? 'rgba(220,38,38,0.65)' : pal.grid;
+        ctx.strokeStyle = isDanger ? 'rgba(220,38,38,0.68)' : pal.grid;
         ctx.setLineDash(isDanger ? [4, 3] : []);
         ctx.lineWidth = isDanger ? 1.3 : 1;
         ctx.moveTo(pad.left, y);
@@ -317,9 +314,14 @@
         ctx.font = '10px -apple-system, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(isRatio ? lv.toFixed(1) + 'x' : lv.toFixed(1) + '%', pad.left - 5, y + 3.5);
+
+        if (isDanger) {
+          ctx.textAlign = 'right';
+          ctx.font = '600 9.5px -apple-system, sans-serif';
+          ctx.fillText(isRatio ? '1.0x 清仓红线' : '0% 零息差警戒', pad.left + plotW - 4, y - 4);
+        }
       });
 
-      // Area fill under curve
       ctx.beginPath();
       monthly.forEach((m, i) => {
         const x = xOf(i), y = yOf(m[key]);
@@ -335,7 +337,6 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Main curve
       ctx.beginPath();
       ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 2.2;
@@ -346,7 +347,6 @@
       });
       ctx.stroke();
 
-      // X labels (collision-safe spacing)
       ctx.fillStyle = pal.text;
       ctx.font = '10px -apple-system, sans-serif';
       ctx.textAlign = 'center';
@@ -383,8 +383,8 @@
             <span><strong>${pt.date}</strong></span>
             <span>股息率2 <strong class="num">${pt.dy2.toFixed(2)}%</strong></span>
             <span>10Y国债 <strong class="num">${pt.cn10y.toFixed(2)}%</strong></span>
-            <span>利差 <strong class="num">${pt.spread >= 0 ? '+' : ''}${pt.spread.toFixed(2)}%</strong></span>
             <span>比值 <strong class="num" style="color:${pal.accent}">${pt.ratio.toFixed(2)}x</strong></span>
+            <span>利差 <strong class="num">${pt.spread >= 0 ? '+' : ''}${pt.spread.toFixed(2)}%</strong></span>
           `;
         }
       }
@@ -395,7 +395,7 @@
   }
 
   /**
-   * 4. 跷跷板：40 日超额收益差 + 成交额占比 3Y 分位
+   * 4. 跷跷板：40 日超额收益差 + 成交占比 3Y 分位
    */
   function renderSeesawChart(canvas, readoutEl, dailySeesaw) {
     if (!canvas || !dailySeesaw || !dailySeesaw.length) return;
@@ -417,9 +417,12 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // Left-side strike zone (<= -10%)
       ctx.fillStyle = pal.dark ? 'rgba(2,132,199,0.14)' : 'rgba(2,132,199,0.08)';
       ctx.fillRect(pad.left, yEx(-10), plotW, yEx(minEx) - yEx(-10));
+      ctx.fillStyle = 'rgba(2,132,199,0.8)';
+      ctx.font = '600 9.5px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('← 历史高胜率左侧击球区 (-10% 以下)', pad.left + plotW - 4, yEx(-10) + 12);
 
       [-15, -10, 0, 10].forEach((lv) => {
         if (lv < minEx || lv > maxEx) return;
@@ -439,7 +442,6 @@
         ctx.fillText((lv > 0 ? '+' : '') + lv + '%', pad.left - 4, y + 3.5);
       });
 
-      // Right axis labels for turnover 3Y pct
       [0, 50, 90].forEach((tv) => {
         ctx.fillStyle = tv === 90 ? '#EA580C' : pal.text;
         ctx.font = '10px -apple-system, sans-serif';
@@ -447,7 +449,6 @@
         ctx.fillText(tv + '%', pad.left + plotW + 4, yTurn(tv) + 3.5);
       });
 
-      // 40D excess return curve
       ctx.beginPath();
       ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 2.1;
@@ -458,7 +459,6 @@
       });
       ctx.stroke();
 
-      // 3Y Turnover percentile curve (dashed coral)
       ctx.beginPath();
       ctx.strokeStyle = pal.tact;
       ctx.lineWidth = 1.6;
@@ -471,7 +471,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // X ticks (padded inside bounds)
       ctx.fillStyle = pal.text;
       ctx.font = '10px -apple-system, sans-serif';
       const step = Math.max(1, Math.floor(n / 4));
@@ -503,11 +502,12 @@
         ctx.fill();
 
         if (readoutEl) {
+          const hint = activeIdx === null ? '<span class="chart-hint-pill">左右滑动看日频</span>' : '';
           readoutEl.innerHTML = `
             <span><strong>${pt.date}</strong></span>
             <span>40日超额 <strong class="num" style="color:${pt.excess_40d <= -10 ? '#0284C7' : pal.ink}">${pt.excess_40d >= 0 ? '+' : ''}${pt.excess_40d.toFixed(2)}%</strong></span>
-            <span>成交3Y分位 <strong class="num" style="color:${pal.tact}">${pt.turnover_pct_3y.toFixed(1)}%</strong></span>
-            <span>TMT占比 <strong class="num">${pt.tmt_share.toFixed(1)}%</strong></span>
+            <span>拥挤分位 <strong class="num" style="color:${pal.tact}">${pt.turnover_pct_3y.toFixed(1)}%</strong></span>
+            ${hint}
           `;
         }
       }
@@ -520,10 +520,11 @@
   /**
    * 5. 全收益（515080 后复权）交互式斐波那契 K 线 + RSI(14) 副图
    */
-  function renderFibCandlestickChart(canvas, rsiCanvas, readoutEl, ohlc, fibInfo, lowIdx, highIdx, scaleMode, showExt) {
+  function renderFibCandlestickChart(canvas, rsiCanvas, readoutEl, ohlc, fibInfo, lowIdx, highIdx, showExt) {
     if (!canvas || !ohlc || !ohlc.length) return;
     const pal = getPalette();
     const pad = { top: 14, right: 74, bottom: 22, left: 8 };
+    const scaleMode = fibInfo.effectiveScale || 'arith';
 
     const visibleLevels = fibInfo.levels.filter((lv) => (showExt ? true : lv.kind !== 'ext'));
     const allPrices = [];
@@ -533,7 +534,7 @@
     const rawMax = Math.max(...allPrices) * 1.008;
 
     function draw(activeIdx) {
-      const { ctx, width, height } = setupCanvas(canvas, 268);
+      const { ctx, width, height } = setupCanvas(canvas, 264);
       const plotW = width - pad.left - pad.right;
       const plotH = height - pad.top - pad.bottom;
       const n = ohlc.length;
@@ -550,17 +551,20 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // Highlight 38.2% - 61.8% golden accumulation zone
+      // 38.2% - 61.8% 黄金支撑带 + 水印
       const lv382 = fibInfo.levels.find((l) => l.r === 0.382);
       const lv618 = fibInfo.levels.find((l) => l.r === 0.618);
       if (lv382 && lv618) {
         const yTop = yOf(lv382.price);
         const yBot = yOf(lv618.price);
-        ctx.fillStyle = pal.dark ? 'rgba(13,148,136,0.12)' : 'rgba(13,148,136,0.075)';
+        ctx.fillStyle = pal.dark ? 'rgba(13,148,136,0.12)' : 'rgba(13,148,136,0.08)';
         ctx.fillRect(pad.left, yTop, plotW, yBot - yTop);
+        ctx.fillStyle = 'rgba(13,148,136,0.75)';
+        ctx.font = '600 9.5px -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('黄金分批买点带 (38.2%–61.8%)', pad.left + 4, (yTop + yBot) / 2 + 3);
       }
 
-      // Draw Fibonacci horizontal levels
       visibleLevels.forEach((lv) => {
         const y = yOf(lv.price);
         if (y < pad.top - 4 || y > pad.top + plotH + 4) return;
@@ -578,17 +582,9 @@
         ctx.fillStyle = isExt ? '#EA580C' : isGolden ? '#0D9488' : pal.text;
         ctx.font = '600 9.5px -apple-system, sans-serif';
         ctx.textAlign = 'left';
-        const tag = isExt
-          ? `${lv.r}`
-          : lv.r === 0
-          ? '0%'
-          : lv.r === 1
-          ? '100%'
-          : `${(lv.r * 100).toFixed(1)}%`;
-        ctx.fillText(`${tag} ${lv.price.toFixed(3)}`, pad.left + plotW + 4, y + 3);
+        ctx.fillText(`${lv.tag} ${lv.price.toFixed(3)}`, pad.left + plotW + 4, y + 3);
       });
 
-      // Candlesticks
       const candleW = Math.max(1.4, (plotW / n) * 0.66);
       ohlc.forEach((b, i) => {
         const x = xOf(i);
@@ -610,7 +606,6 @@
         ctx.fillRect(x - candleW / 2, top, candleW, h);
       });
 
-      // Moving Averages: MA50, MA120, MA250
       const drawMA = (key, col) => {
         ctx.beginPath();
         ctx.strokeStyle = col;
@@ -628,7 +623,6 @@
       drawMA('ma120', pal.ma120);
       drawMA('ma250', pal.ma250);
 
-      // Anchor Swing Low & High markers (keep badge slightly inside plot right edge)
       if (ohlc[lowIdx] && ohlc[highIdx]) {
         const lx = xOf(lowIdx), ly = yOf(ohlc[lowIdx].low);
         const hx = Math.min(xOf(highIdx), pad.left + plotW - 7), hy = yOf(ohlc[highIdx].high);
@@ -641,10 +635,10 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        [[lx, ly, '#0D9488', 'L'], [hx, hy, '#EA580C', 'H']].forEach(([px, py, col, txt]) => {
+        [[lx, ly, '#0D9488', '低'], [hx, hy, '#EA580C', '高']].forEach(([px, py, col, txt]) => {
           ctx.beginPath();
           ctx.fillStyle = col;
-          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
           ctx.font = '700 8px -apple-system, sans-serif';
@@ -653,7 +647,6 @@
         });
       }
 
-      // X date labels (clamped inside canvas left/right edges so nothing clips)
       ctx.fillStyle = pal.text;
       ctx.font = '10px -apple-system, sans-serif';
       const step = Math.max(1, Math.floor(n / 4));
@@ -684,43 +677,38 @@
           readoutEl.innerHTML = `
             <span><strong>${bar.date}</strong></span>
             <span>收 <strong class="num ${chgCls}">${bar.close.toFixed(4)}</strong> (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</span>
-            <span>MA50 <strong class="num" style="color:${pal.ma50}">${bar.ma50 ? bar.ma50.toFixed(3) : '—'}</strong></span>
-            <span>RSI14 <strong class="num">${bar.rsi14 != null ? bar.rsi14.toFixed(1) : '—'}</strong></span>
+            <span>RSI <strong class="num">${bar.rsi14 != null ? bar.rsi14.toFixed(1) : '—'}</strong></span>
           `;
         }
       }
 
-      // Render synced RSI(14) sub-chart
       if (rsiCanvas) {
-        const rSetup = setupCanvas(rsiCanvas, 74);
+        const rSetup = setupCanvas(rsiCanvas, 70);
         const rctx = rSetup.ctx;
         const rw = rSetup.width, rh = rSetup.height;
         const rPlotW = rw - pad.left - pad.right;
-        const rPadTop = 8, rPadBot = 10;
+        const rPadTop = 8, rPadBot = 8;
         const rPlotH = rh - rPadTop - rPadBot;
         const rxOf = (i) => pad.left + ((i + 0.5) / n) * rPlotW;
         const ryOf = (v) => rPadTop + (1 - v / 100) * rPlotH;
 
         rctx.clearRect(0, 0, rw, rh);
-        // Oversold <=30 & overbought >=70 bands
         rctx.fillStyle = pal.dark ? 'rgba(2,132,199,0.12)' : 'rgba(2,132,199,0.07)';
         rctx.fillRect(pad.left, ryOf(30), rPlotW, ryOf(0) - ryOf(30));
         rctx.fillStyle = pal.dark ? 'rgba(234,88,12,0.12)' : 'rgba(234,88,12,0.07)';
         rctx.fillRect(pad.left, ryOf(100), rPlotW, ryOf(70) - ryOf(100));
 
-        [30, 50, 70].forEach((lv) => {
+        [30, 70].forEach((lv) => {
           const y = ryOf(lv);
           rctx.beginPath();
           rctx.strokeStyle = pal.grid;
-          rctx.setLineDash(lv === 50 ? [2, 2] : []);
           rctx.moveTo(pad.left, y);
           rctx.lineTo(pad.left + rPlotW, y);
           rctx.stroke();
-          rctx.setLineDash([]);
           rctx.fillStyle = pal.text;
           rctx.font = '9.5px -apple-system, sans-serif';
           rctx.textAlign = 'left';
-          rctx.fillText('RSI ' + lv, pad.left + rPlotW + 4, y + 3);
+          rctx.fillText(lv === 70 ? '70 超买' : '30 超卖', pad.left + rPlotW + 4, y + 3);
         });
 
         rctx.beginPath();

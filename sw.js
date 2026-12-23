@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dividend-temp-v1.0.0';
+const CACHE_NAME = 'dividend-temp-v1.1.0';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -796,22 +796,28 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 try:
                     d = hist_em(symbol=code_num, period="daily", start_date=start_3y, end_date=end_d)
                     if d is not None and not d.empty:
-                        return d[["日期", "收盘", "成交额"]].copy()
+                        out = d[["日期", "收盘", "成交额"]].copy()
+                        out["日期"] = out["日期"].astype(str).str[:10]
+                        return out
                 except Exception:
                     pass
             if hist_sina is not None:
-                d = hist_sina(symbol=sina_sym)
-                if d is not None and not d.empty:
-                    d = d.tail(760).copy()
-                    d["日期"] = d["date"].astype(str).str[:10]
-                    d["收盘"] = d["close"].astype(float)
-                    # 新浪指数接口返回 volume，成交近似使用 volume * close
-                    d["成交额"] = d["volume"].astype(float) * d["close"].astype(float)
-                    return d[["日期", "收盘", "成交额"]]
+                try:
+                    d = hist_sina(symbol=sina_sym)
+                    if d is not None and not d.empty:
+                        d = d.tail(760).copy()
+                        d["日期"] = d["date"].astype(str).str[:10]
+                        d["收盘"] = d["close"].astype(float)
+                        d["成交额"] = d["volume"].astype(float) * d["close"].astype(float)
+                        return d[["日期", "收盘", "成交额"]]
+                except Exception:
+                    pass
             return None
 
         df_div = fetch_idx("000922", "sh000922")
         df_all = fetch_idx("000985", "sh000985")
+        if df_all is None or len(df_all) <= 60:
+            df_all = fetch_idx("000001", "sh000001")
         df_star = fetch_idx("000688", "sh000688")
         df_cyb = fetch_idx("399006", "sz399006")
 
@@ -876,7 +882,6 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 tmt_fallback = latest.get("tmt_share", 34.9)
                 new_seesaw = []
                 for idx_r, r in enumerate(tail.itertuples()):
-                    # 滚动成交占比分位近似
                     t_pct = round(percentile_rank(tr_list, float(r.turn_ratio)), 1)
                     new_seesaw.append({
                         "date": str(r.日期)[:10],
@@ -888,9 +893,13 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
 
                 status["seesaw_indices"] = {
                     "ok": True,
-                    "source": "AKShare index_zh_a_hist(000922/000985/000688/399006)",
-                    "msg": f"更新成功: 成交占比分位={latest['turnover_pct_3y']}%, 40D超额={latest['excess_40d']}%",
+                    "source": "跷跷板对手盘与成交占比",
+                    "msg": f"更新成功 ({m['日期'].iloc[-1]}): 成交占比分位 {latest['turnover_pct_3y']}%，40日超额 {latest['excess_40d']:+.2f}%",
                 }
+            else:
+                status["seesaw_indices"]["msg"] = "样本不足，沿用上期可靠值"
+        else:
+            status["seesaw_indices"]["msg"] = "行情源暂时繁忙，已沿用上期可靠值"
     except Exception as exc:
         status["seesaw_indices"]["msg"] = f"降级保留基线：{exc}"
 
