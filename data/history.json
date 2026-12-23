@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_trade_date": "2026-12-22",
+  "last_trade_date": "2026-12-23",
   "monthly_history": [
     {
       "date": "2015-06",
@@ -1798,15 +1798,15 @@
     },
     {
       "date": "2026-12",
-      "dy2": 4.77,
+      "dy2": 4.75,
       "cn10y": 1.52,
-      "pe": 10.45,
+      "pe": 10.5,
       "pb": 0.88,
-      "t_strat": 36.0,
+      "t_strat": 36.3,
       "t_tact": 91.4,
-      "t_total": 63.7,
-      "spread": 3.25,
-      "ratio": 3.14,
+      "t_total": 63.9,
+      "spread": 3.23,
+      "ratio": 3.12,
       "rebalance_event": true
     }
   ],
@@ -5479,13 +5479,13 @@
     }
   ],
   "latest_inputs": {
-    "date": "2026-12-22",
-    "dy2": 4.77,
+    "date": "2026-12-23",
+    "dy2": 4.75,
     "cn10y": 1.52,
-    "cn1y": 1.1,
-    "cn30y": 1.95,
+    "cn1y": 1.11,
+    "cn30y": 1.94,
     "us10y": 4.28,
-    "pe_ttm": 10.45,
+    "pe_ttm": 10.5,
     "pb": 0.88,
     "turnover_pct_3y": 98.9,
     "composite_crowding": 89.9,
@@ -5516,9 +5516,9 @@
       "tr_code": "H00922",
       "etf": "515080",
       "style": "传统纯红利",
-      "dy_raw": 4.77,
-      "dy_after_tax": 4.77,
-      "pe": 10.45,
+      "dy_raw": 4.75,
+      "dy_after_tax": 4.75,
+      "pe": 10.5,
       "pb": 0.88,
       "max_dd_6y": -19.8,
       "role": "核心主基准",
