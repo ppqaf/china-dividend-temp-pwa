@@ -551,18 +551,18 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // 38.2% - 61.8% 黄金支撑带 + 水印
+      // 38.2% - 61.8% 黄金支撑带 + 柔和水印（右对齐靠下，不遮挡 K 线）
       const lv382 = fibInfo.levels.find((l) => l.r === 0.382);
       const lv618 = fibInfo.levels.find((l) => l.r === 0.618);
       if (lv382 && lv618) {
         const yTop = yOf(lv382.price);
         const yBot = yOf(lv618.price);
-        ctx.fillStyle = pal.dark ? 'rgba(13,148,136,0.12)' : 'rgba(13,148,136,0.08)';
+        ctx.fillStyle = pal.dark ? 'rgba(13,148,136,0.11)' : 'rgba(13,148,136,0.07)';
         ctx.fillRect(pad.left, yTop, plotW, yBot - yTop);
-        ctx.fillStyle = 'rgba(13,148,136,0.75)';
-        ctx.font = '600 9.5px -apple-system, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('黄金分批买点带 (38.2%–61.8%)', pad.left + 4, (yTop + yBot) / 2 + 3);
+        ctx.fillStyle = 'rgba(13,148,136,0.52)';
+        ctx.font = '600 9px -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('黄金分批买点带 38.2%–61.8%', pad.left + plotW - 4, yBot - 4);
       }
 
       visibleLevels.forEach((lv) => {

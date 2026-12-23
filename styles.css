@@ -1078,6 +1078,8 @@ body {
   border: 1px solid var(--border);
   padding: 5px 10px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fib-manual-row {
