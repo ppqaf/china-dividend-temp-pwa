@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_trade_date": "2026-12-24",
+  "last_trade_date": "2026-12-25",
   "monthly_history": [
     {
       "date": "2015-06",
@@ -1798,43 +1798,19 @@
     },
     {
       "date": "2026-12",
-      "dy2": 4.77,
-      "cn10y": 1.54,
-      "pe": 10.43,
+      "dy2": 4.76,
+      "cn10y": 1.55,
+      "pe": 10.47,
       "pb": 0.88,
-      "t_strat": 36.1,
+      "t_strat": 36.3,
       "t_tact": 91.4,
-      "t_total": 63.8,
-      "spread": 3.23,
-      "ratio": 3.1,
+      "t_total": 63.9,
+      "spread": 3.21,
+      "ratio": 3.07,
       "rebalance_event": true
     }
   ],
   "daily_ohlc_515080_hfq": [
-    {
-      "date": "2025-11-27",
-      "open": 1.94,
-      "high": 1.946,
-      "low": 1.933,
-      "close": 1.942,
-      "volume": 1504194
-    },
-    {
-      "date": "2025-11-28",
-      "open": 1.942,
-      "high": 1.944,
-      "low": 1.934,
-      "close": 1.944,
-      "volume": 1613083
-    },
-    {
-      "date": "2025-12-01",
-      "open": 1.942,
-      "high": 1.955,
-      "low": 1.942,
-      "close": 1.954,
-      "volume": 1623054
-    },
     {
       "date": "2025-12-02",
       "open": 1.954,
@@ -3890,6 +3866,30 @@
       "low": 1.999,
       "close": 2.013,
       "volume": 2007347
+    },
+    {
+      "date": "2026-12-23",
+      "open": 2.011,
+      "high": 2.023,
+      "low": 2.01,
+      "close": 2.021,
+      "volume": 1503871
+    },
+    {
+      "date": "2026-12-24",
+      "open": 2.02,
+      "high": 2.024,
+      "low": 2.006,
+      "close": 2.014,
+      "volume": 1915054
+    },
+    {
+      "date": "2026-12-25",
+      "open": 2.012,
+      "high": 2.023,
+      "low": 2.011,
+      "close": 2.02,
+      "volume": 1674555
     }
   ],
   "daily_seesaw": [
@@ -5479,13 +5479,13 @@
     }
   ],
   "latest_inputs": {
-    "date": "2026-12-24",
-    "dy2": 4.77,
-    "cn10y": 1.54,
+    "date": "2026-12-25",
+    "dy2": 4.76,
+    "cn10y": 1.55,
     "cn1y": 1.12,
-    "cn30y": 1.95,
+    "cn30y": 1.96,
     "us10y": 4.28,
-    "pe_ttm": 10.43,
+    "pe_ttm": 10.47,
     "pb": 0.88,
     "turnover_pct_3y": 98.9,
     "composite_crowding": 89.9,
@@ -5503,7 +5503,7 @@
       "pmi": 50.1,
       "ppi_yoy": -1.4,
       "m1_m2_scissors": -5.6,
-      "term_spread_bp": 42,
+      "term_spread_bp": 43,
       "us10y": 4.28,
       "bear_market_warning": false,
       "summary": "利率中枢破位下行（10Y国债 1.50%）+ 期限利差 45bp，红利类债息差优势稳固；宏观无系统性信用紧缩信号。"
@@ -5516,9 +5516,9 @@
       "tr_code": "H00922",
       "etf": "515080",
       "style": "传统纯红利",
-      "dy_raw": 4.77,
-      "dy_after_tax": 4.77,
-      "pe": 10.43,
+      "dy_raw": 4.76,
+      "dy_after_tax": 4.76,
+      "pe": 10.47,
       "pb": 0.88,
       "max_dd_6y": -19.8,
       "role": "核心主基准",
