@@ -176,11 +176,13 @@
     const sec = uiState.data.sectors.find((s) => s.id === uiState.selectedSectorId);
     if (!sec) return '';
     const passReq = sec.dy >= sec.required_dy;
+    const totalN = uiState.data.meta ? uiState.data.meta.total : uiState.data.items.length;
+    const wtPart = sec.weight_sum > 0 ? `（000922 权重 ${sec.weight_sum.toFixed(1)}%）` : '（红利低波/质量核心池）';
     return `
       <div class="sector-insight-card" style="border-left-color:${esc(sec.color)}">
         <div class="sector-insight-head">
-          <span class="sector-insight-title">${esc(sec.name)} · ${sec.count} 只（权重 ${sec.weight_sum.toFixed(1)}%）</span>
-          <button class="sector-clear-link" id="btn-clear-sector" type="button">查看全部 100 只</button>
+          <span class="sector-insight-title">${esc(sec.name)} · ${sec.count} 只${wtPart}</span>
+          <button class="sector-clear-link" id="btn-clear-sector" type="button">查看全部 ${totalN} 只</button>
         </div>
         <div>${esc(sec.note)}</div>
         <div style="margin-top:4px;font-size:11px;color:var(--ink-tertiary)">
@@ -286,7 +288,9 @@
           badgeCls = 'safe';
         }
 
+        const isExt = item.pool === 'core_leader';
         const lowTag = isLowCrowdingSafe(item) ? '<span class="stock-low-tag">低拥挤</span>' : '';
+        const weightDisplay = isExt ? '质量/低波' : `${Number(item.weight).toFixed(2)}%`;
 
         return `
           <tr class="clickable-row" data-stock-code="${esc(item.code)}" tabindex="0" role="button" aria-label="查看 ${esc(item.name)} 分红排雷体检">
@@ -299,10 +303,11 @@
                 <span class="num">${esc(item.code)}</span>
                 <span>·</span>
                 <span>${esc(item.sector)}</span>
+                ${isExt ? '<span>· 核心龙头</span>' : ''}
               </div>
             </td>
             <td class="num-col col-wide">
-              <div style="font-weight:600">${Number(item.weight).toFixed(2)}%</div>
+              <div style="font-weight:600">${weightDisplay}</div>
               <div class="stock-sub-line" style="justify-content:flex-end">拥挤 ${Math.round(item.crowding)}%</div>
             </td>
             <td class="num-col">
@@ -425,7 +430,7 @@
       const secObj = uiState.selectedSectorId
         ? uiState.data.sectors.find((s) => s.id === uiState.selectedSectorId)
         : null;
-      const scopeName = secObj ? secObj.name : '中证红利全样本';
+      const scopeName = secObj ? secObj.name : '红利全景样本';
       countEl.textContent = `${scopeName} · 共 ${filtered.length} 只 · 点个股看分红排雷体检`;
     }
 
@@ -467,6 +472,7 @@
         const chg = Number(s.avg_chg) || 0;
         const chgCls = chg > 0 ? 'up-text' : chg < 0 ? 'down-text' : '';
         const selected = uiState.selectedSectorId === s.id;
+        const wtBadge = s.weight_sum > 0 ? `${s.count}只 · ${s.weight_sum.toFixed(0)}%` : `${s.count}只 · 核心龙头`;
         return `
           <button class="sector-row-btn ${selected ? 'is-selected' : ''}" type="button" data-sector-id="${esc(s.id)}" aria-pressed="${selected ? 'true' : 'false'}">
             <div style="min-width:0">
@@ -475,7 +481,7 @@
                 <span class="sector-name-text">${esc(s.name)}</span>
               </div>
               <div class="sector-meta-line">
-                <span>${s.count}只 · ${s.weight_sum.toFixed(0)}%</span>
+                <span>${wtBadge}</span>
                 ${s.red_count > 0 ? `<span class="sector-red-pill">${s.red_count}红灯</span>` : ''}
               </div>
             </div>
@@ -513,8 +519,8 @@
       <div class="card" id="const-stocks-card">
         <div class="card-header" style="margin-bottom:10px">
           <div>
-            <h3 class="card-title">中证红利 100 成分股排雷与精选</h3>
-            <p class="card-subtitle" id="const-count-label">中证红利全样本 · 共 ${data.meta.total} 只 · 点个股看分红排雷体检</p>
+            <h3 class="card-title">红利核心成分股排雷与精选</h3>
+            <p class="card-subtitle" id="const-count-label">红利全景样本 · 共 ${data.meta.total} 只 · 点个股看分红排雷体检</p>
           </div>
           <span class="fib-auto-pill num">${ov.safe}过关${ov.danger > 0 ? ` · ${ov.danger}红灯` : ''}</span>
         </div>
@@ -532,7 +538,7 @@
               type="search"
               inputmode="search"
               autocomplete="off"
-              placeholder="搜股票名称、代码或细分行业（如：银行、601088、伊利）"
+              placeholder="搜股票名称、代码或行业（如：美的、茅台、601088、银行）"
               value="${esc(uiState.searchQuery)}"
             >
             <button class="search-clear-btn ${uiState.searchQuery ? 'is-visible' : ''}" id="const-search-clear" type="button" aria-label="清除搜索">✕</button>
@@ -1021,7 +1027,11 @@
     if (titleEl) titleEl.textContent = item.name;
     if (codeEl) codeEl.textContent = item.code;
     if (subEl) {
-      subEl.textContent = `${item.sector} · ${item.sub_segment || ''} · 000922 权重 ${Number(item.weight).toFixed(2)}%`;
+      const poolInfo =
+        item.pool === 'core_leader'
+          ? (item.pool_label || '红利质量/低波核心')
+          : `000922 权重 ${Number(item.weight).toFixed(2)}%`;
+      subEl.textContent = `${item.sector} · ${item.sub_segment || ''} · ${poolInfo}`;
     }
     if (f10El) {
       f10El.href = item.audit && item.audit.f10_url ? item.audit.f10_url : '#';

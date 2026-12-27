@@ -19,6 +19,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from constituents_seed import (
+    CORE_DIVIDEND_EXTENSION,
     SEED_CONSTITUENTS_100,
     SUBSECTOR_META,
     SUB_SEGMENT_LOGIC,
@@ -184,47 +185,82 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             "https://datacenter-web.eastmoney.com/api/data/v1/get",
             "RPT_SHAREBONUS_DET",
             f'(SECURITY_CODE="{code}")',
-            page_size=6,
+            page_size=12,
         )
         if not main_rows and not div_rows:
             return None
 
         m0 = main_rows[0] if main_rows else {}
         report_date = str(m0.get("REPORT_DATE") or "")[:10]
-        roe = _safe_float(m0.get("ROEJQ")) or _safe_float(m0.get("ROEKCJQ"))
+        raw_roe = _safe_float(m0.get("ROEJQ")) or _safe_float(m0.get("ROEKCJQ"))
         debt_ratio = _safe_float(m0.get("ZCFZL"))
         profit_yoy = _safe_float(m0.get("PARENTNETPROFITTZ")) or _safe_float(m0.get("KCFJCXSYJLRTZ"))
-        eps = _safe_float(m0.get("EPSJB"))
-        ocf_ps = _safe_float(m0.get("MGJYXJJE"))
+        raw_eps = _safe_float(m0.get("EPSJB"))
+        raw_ocf_ps = _safe_float(m0.get("MGJYXJJE"))
 
-        # 计算近 12 个月（TTM）每股现金分红与最新分红率
-        ttm_div_ps = 0.0
+        # 关键财务年化校正：一季报×4、中报×2、三季报×(4/3)、年报×1，避免用 9 个月 ROE/现金流去对比全年 12 个月分红！
+        mm = report_date[5:7] if len(report_date) >= 7 else "12"
+        ann_factor = {"03": 4.0, "06": 2.0, "09": 4.0 / 3.0, "12": 1.0}.get(mm, 1.0)
+        roe = round(raw_roe * ann_factor, 2) if raw_roe is not None else None
+        eps_ann = raw_eps * ann_factor if raw_eps is not None else None
+        ocf_ps_ann = raw_ocf_ps * ann_factor if raw_ocf_ps is not None else None
+
+        # 精确 TTM（最近一个完整财年周期）每股现金分红计算：
+        # 1) 剔除未通过/取消方案；2) 按报告期 YYYY-MM 去重防预案+实施重复计入；
+        # 3) 以最新现金分红的报告期为锚，严格只累加近 12 个月内的不同报告期（杜绝半年报重复叠算 3 次或漏算年报）
+        period_div_map: Dict[str, Tuple[dt.date, float, Optional[float]]] = {}
         div_years = set()
-        cutoff = (dt.date.today() - dt.timedelta(days=375)).isoformat()
-        latest_payout = None
         for dr in div_rows:
-            ex_dt = str(dr.get("EX_DIVIDEND_DATE") or dr.get("REPORT_DATE") or "")[:10]
+            progress = str(dr.get("ASSIGN_PROGRESS") or "")
+            if any(bad in progress for bad in ("未通过", "取消", "停止", "不分配")):
+                continue
             pre_tax_10 = _safe_float(dr.get("PRETAX_BONUS_RMB"))
-            if pre_tax_10 and pre_tax_10 > 0:
-                if ex_dt >= cutoff:
-                    ttm_div_ps += pre_tax_10 / 10.0
-                if len(ex_dt) >= 4:
-                    div_years.add(ex_dt[:4])
-            if latest_payout is None:
-                pr = _safe_float(dr.get("DIVIDEND_PAYOUT_RATIO"))
-                if pr is not None and pr > 0:
-                    latest_payout = round(pr, 1)
+            if not pre_tax_10 or pre_tax_10 <= 0:
+                continue
+            rep_s = str(dr.get("REPORT_DATE") or dr.get("EX_DIVIDEND_DATE") or "")[:10]
+            if len(rep_s) < 10:
+                continue
+            try:
+                rep_dt = dt.date.fromisoformat(rep_s)
+            except ValueError:
+                continue
+            ym = rep_s[:7]
+            div_years.add(rep_s[:4])
+            pr = _safe_float(dr.get("DIVIDEND_PAYOUT_RATIO"))
+            # 同一报告期只保留一条（接口已按最新排序，先到优先；若已实施优先覆盖预案）
+            if ym not in period_div_map or ("实施" in progress):
+                period_div_map[ym] = (rep_dt, pre_tax_10 / 10.0, round(pr, 1) if pr and pr > 0 else None)
+
+        ttm_div_ps = 0.0
+        latest_payout = None
+        if period_div_map:
+            latest_rep_dt = max(v[0] for v in period_div_map.values())
+            # 超过 550 天未分红视为停止派息，不沿用陈旧分红
+            if (dt.date.today() - latest_rep_dt).days <= 550:
+                win_start = latest_rep_dt - dt.timedelta(days=364)
+                for rep_dt, amt, pr in sorted(period_div_map.values(), key=lambda x: x[0], reverse=True):
+                    if rep_dt > win_start:
+                        ttm_div_ps += amt
+                        if latest_payout is None and pr is not None:
+                            latest_payout = pr
+
+        # 若东财分红表未返回派息率，则用 年化EPS 与 TTM每股分红实时推算真实分红率
+        if latest_payout is None and ttm_div_ps > 0.01 and eps_ann is not None and eps_ann > 0.05:
+            derived_pr = (ttm_div_ps / eps_ann) * 100.0
+            if 5.0 <= derived_pr <= 160.0:
+                latest_payout = round(derived_pr, 1)
 
         cf_cov = None
-        if ocf_ps is not None and ttm_div_ps > 0.01:
-            cf_cov = round(max(0.0, ocf_ps / ttm_div_ps), 2)
-        elif ocf_ps is not None and eps is not None and eps > 0.05:
-            cf_cov = round(max(0.0, ocf_ps / eps * 1.5), 2)
+        if ocf_ps_ann is not None and ttm_div_ps > 0.01:
+            cf_cov = round(max(0.0, ocf_ps_ann / ttm_div_ps), 2)
+        elif ocf_ps_ann is not None and eps_ann is not None and eps_ann > 0.05:
+            cf_cov = round(max(0.0, ocf_ps_ann / eps_ann * 1.5), 2)
 
         return {
+            "v": 2,
             "fetched_at": dt.date.today().isoformat(),
             "report_date": report_date,
-            "roe": round(roe, 2) if roe is not None else None,
+            "roe": roe,
             "debt_ratio": round(debt_ratio, 1) if debt_ratio is not None else None,
             "profit_yoy": round(profit_yoy, 1) if profit_yoy is not None else None,
             "ttm_div_ps": round(ttm_div_ps, 4) if ttm_div_ps > 0 else None,
@@ -236,8 +272,8 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
         return None
 
 
-def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 35) -> Dict[str, Any]:
-    """7 天增量缓存财报数据，每次最多温和刷新 35 只过期标的，防限流且加速 Actions 运行"""
+def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 130) -> Dict[str, Any]:
+    """7 天增量缓存财报数据（v2 含季报年化与报告期去重 TTM 分红），防限流且加速 Actions 运行"""
     cache: Dict[str, Any] = {}
     if FUND_CACHE_PATH.exists():
         try:
@@ -246,7 +282,10 @@ def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 35) -> Dict[
             cache = {}
 
     cutoff = (dt.date.today() - dt.timedelta(days=7)).isoformat()
-    stale = [c for c in codes if c not in cache or str(cache[c].get("fetched_at", "")) < cutoff]
+    stale = [
+        c for c in codes
+        if c not in cache or cache[c].get("v") != 2 or str(cache[c].get("fetched_at", "")) < cutoff
+    ]
     targets = stale[:max_refresh_per_run]
     if not targets:
         return cache
@@ -515,21 +554,25 @@ def build_constituents_dataset(
             "profit_yoy": pyoy,
             "turnover_yi": round(2.5 + wt * 3.8, 2),
             "report_date": "2026-09-30",
+            "pool": "000922",
+            "pool_label": "000922官方",
         }
 
     # 2. 尝试同步官方最新 100 只成分与权重（在线模式）
     active_list: List[Dict[str, Any]] = []
-    official_source = "中证红利 000922 资深投研基线（100只）"
+    official_source = "中证红利 000922 基线 + 核心质量/低波龙头"
     if live_mode:
         official = _fetch_official_000922_weights()
         if official and len(official) >= 80:
-            official_source = f"中证官方 000922 最新成分权重（{len(official)}只）"
+            official_source = f"中证官方 000922（{len(official[:100])}只）+ 红利质量/低波核心龙头"
             for o in official[:100]:
                 c = o["code"]
                 if c in seed_map:
                     rec = dict(seed_map[c])
                     rec["name"] = o["name"] or rec["name"]
                     rec["weight"] = o["weight"]
+                    rec["pool"] = "000922"
+                    rec["pool_label"] = "000922官方"
                     active_list.append(rec)
                 else:
                     sec, sub_seg = classify_sector_auto(c, o["name"])
@@ -552,9 +595,44 @@ def build_constituents_dataset(
                         "profit_yoy": 3.5,
                         "turnover_yi": 2.8,
                         "report_date": "2026-09-30",
+                        "pool": "000922",
+                        "pool_label": "000922官方",
                     })
     if not active_list:
         active_list = [dict(v) for v in seed_map.values()]
+
+    official_count = len(active_list)
+    existing_codes = {x["code"] for x in active_list}
+
+    # 2b. 补充红利质量 / 低波 / 消费红利核心龙头（解决纯 000922 股息率硬门槛导致水电/白电/食饮龙头缺失的实战盲区）
+    ext_added = 0
+    for ext in CORE_DIVIDEND_EXTENSION:
+        code, name, sec, sub_seg, wt, price, chg, dy, payout, cf_cov, roe, pe, pb, debt, pyoy, ext_label = ext
+        if code in existing_codes:
+            continue
+        existing_codes.add(code)
+        ext_added += 1
+        active_list.append({
+            "code": code,
+            "name": name,
+            "sector": sec,
+            "sub_segment": sub_seg,
+            "weight": wt,
+            "price": price,
+            "change_pct": chg,
+            "dividend_yield": dy,
+            "payout_ratio": payout,
+            "cf_coverage": cf_cov,
+            "roe": roe,
+            "pe_ttm": pe,
+            "pb": pb,
+            "debt_ratio": debt,
+            "profit_yoy": pyoy,
+            "turnover_yi": 6.5,
+            "report_date": "2026-09-30",
+            "pool": "core_leader",
+            "pool_label": ext_label,
+        })
 
     # 3. 批量拉取腾讯实盘行情 + 7天缓存东财 F10 财报（在线模式）
     quote_ok = 0
@@ -562,7 +640,7 @@ def build_constituents_dataset(
     if live_mode:
         codes = [x["code"] for x in active_list]
         quotes = _fetch_tencent_batch_quotes(codes)
-        f10_cache = _refresh_f10_cache(codes, max_refresh_per_run=85)
+        f10_cache = _refresh_f10_cache(codes, max_refresh_per_run=135)
 
         for item in active_list:
             c = item["code"]
@@ -606,7 +684,7 @@ def build_constituents_dataset(
                     if 0.5 <= live_dy <= 15.0:
                         item["dividend_yield"] = live_dy
 
-    # 4. 对全部 100 只逐一运行红利排雷体检引擎
+    # 4. 对全部标的逐一运行红利排雷体检引擎
     enriched_items: List[Dict[str, Any]] = []
     sector_buckets: Dict[str, List[Dict[str, Any]]] = {name: [] for name in SUBSECTOR_META}
     safety_overview = {"safe": 0, "warning": 0, "danger": 0, "low_crowding_safe": 0}
@@ -623,6 +701,8 @@ def build_constituents_dataset(
             "sector": sec_name,
             "sector_id": smeta["id"],
             "sub_segment": item["sub_segment"],
+            "pool": item.get("pool", "000922"),
+            "pool_label": item.get("pool_label", "000922官方"),
             "weight": round(float(item["weight"]), 2),
             "price": round(float(item["price"]), 2),
             "change_pct": round(float(item["change_pct"]), 2),
@@ -650,10 +730,10 @@ def build_constituents_dataset(
         if audit["level"] == "safe" and smeta["crowding"] <= 40:
             safety_overview["low_crowding_safe"] += 1
 
-    # 默认排序：低拥挤高安全优先，或按权重/安全分综合排布（表格默认按安全分降序+股息率降序，方便直接选优）
+    # 默认排序：按体检安全分降序 + 拥挤度升序 + 股息率降序
     enriched_items.sort(key=lambda x: (-x["safety_score"], x["crowding"], -x["dividend_yield"]))
 
-    # 5. 聚合 9 大红利内部子板块实时拥挤与基本面汇总
+    # 5. 聚合全部红利子板块实时拥挤与基本面汇总
     sectors_summary: List[Dict[str, Any]] = []
     for sec_name, meta in SUBSECTOR_META.items():
         bucket = sector_buckets.get(sec_name, [])
@@ -699,6 +779,8 @@ def build_constituents_dataset(
             "updated_at_bj": now_bj,
             "cn10y": round(cn10y, 2),
             "total": len(enriched_items),
+            "official_count": official_count,
+            "extension_count": ext_added,
             "official_source": official_source,
             "live_quotes_count": quote_ok,
         },
@@ -712,7 +794,7 @@ def build_constituents_dataset(
     tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     tmp.replace(CONSTITUENTS_OUT)
     print(
-        f"[constituents] 完成 {len(enriched_items)} 只成分股体检 | "
+        f"[constituents] 完成 {len(enriched_items)} 只红利标的体检（000922官方 {official_count} + 质量/低波核心 {ext_added}）| "
         f"安全 {safety_overview['safe']} / 留意 {safety_overview['warning']} / 红灯 {safety_overview['danger']} | "
         f"低拥挤安全优选 {safety_overview['low_crowding_safe']} 只 | 实时行情 {quote_ok}"
     )

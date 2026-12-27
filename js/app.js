@@ -856,21 +856,31 @@
     const tmtVal = Number(inputs.tmt_share);
     const tmtAlert = tmtVal >= 40;
 
+    const etfCount = raw.etf_flows.length;
+    const etfSum5d = raw.etf_flows.reduce((acc, e) => acc + (Number(e.flow_5d_mn) || 0), 0);
+    const etfSum20d = raw.etf_flows.reduce((acc, e) => acc + (Number(e.flow_20d_mn) || 0), 0);
+    const etfSummaryLine = `${etfCount} 只旗舰合计 · 近5日 ${etfSum5d >= 0 ? '+' : ''}${etfSum5d.toFixed(2)}亿 · 近20日 ${etfSum20d >= 0 ? '+' : ''}${etfSum20d.toFixed(2)}亿`;
+
     const etfFlowsHtml = `
       <div class="guardrail-list">
         ${raw.etf_flows
           .map((e) => {
             const c5 = e.flow_5d_mn >= 0 ? 'up-text' : 'down-text';
             const c20 = e.flow_20d_mn >= 0 ? 'up-text' : 'down-text';
+            const hasChg = typeof e.change_pct === 'number' && Number.isFinite(e.change_pct);
+            const chgCls = e.change_pct > 0 ? 'up-text' : e.change_pct < 0 ? 'down-text' : '';
+            const chgPart = hasChg ? ` · 日涨跌 <span class="num ${chgCls}" style="font-weight:700">${e.change_pct > 0 ? '+' : ''}${e.change_pct.toFixed(2)}%</span>` : '';
+            const turnPart = e.turnover_yi ? ` · 成交 ${Number(e.turnover_yi).toFixed(2)}亿` : '';
             return `
               <div class="card-subtle">
                 <div class="factor-head">
                   <span class="factor-name">${esc(e.name)} (${esc(e.code)})</span>
-                  <span class="kpi-sub">规模 ${e.scale_bn} 亿</span>
+                  <span class="kpi-sub">规模 ${Number(e.scale_bn).toFixed(1)} 亿</span>
                 </div>
-                <div class="grid-2-compact" style="margin:5px 0">
-                  <div style="font-size:12px">近5日：<strong class="num ${c5}">${e.flow_5d_mn >= 0 ? '+' : ''}${e.flow_5d_mn.toFixed(2)} 亿</strong></div>
-                  <div style="font-size:12px">近20日：<strong class="num ${c20}">${e.flow_20d_mn >= 0 ? '+' : ''}${e.flow_20d_mn.toFixed(2)} 亿</strong></div>
+                ${e.index ? `<div class="sector-sub" style="margin-top:2px">${esc(e.index)}${chgPart}${turnPart}</div>` : ''}
+                <div class="grid-2-compact" style="margin:6px 0">
+                  <div style="font-size:12px">近5日：<strong class="num ${c5}">${e.flow_5d_mn >= 0 ? '+' : ''}${Number(e.flow_5d_mn).toFixed(2)} 亿</strong></div>
+                  <div style="font-size:12px">近20日：<strong class="num ${c20}">${e.flow_20d_mn >= 0 ? '+' : ''}${Number(e.flow_20d_mn).toFixed(2)} 亿</strong></div>
                 </div>
                 <div class="sector-sub">${esc(e.note)}</div>
               </div>`;
@@ -984,7 +994,7 @@
       </div>
 
       ${renderDisclosure('seesaw_indices', '七大主流红利指数对比', '港股通已自动按 20%–28% 折算税后实得股息率', indicesHtml)}
-      ${renderDisclosure('seesaw_etf', '头部红利 ETF 资金流监测', '515080 · 512890 · 510880 近5日与20日净申购', etfFlowsHtml)}
+      ${renderDisclosure('seesaw_etf', '头部红利 ETF 资金流监测', etfSummaryLine, etfFlowsHtml)}
     `;
 
     bindCommonInteractions(container);

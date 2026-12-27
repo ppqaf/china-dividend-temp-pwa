@@ -625,9 +625,14 @@ def build_seed_history() -> Dict[str, Any]:
             {"name": "食品饮料", "crowding": 26.4, "dy": 4.38, "roe_std": 2.1, "required_dy": 4.0, "zone": "低拥挤左侧", "note": "12月消费权重翻倍至20.4%，当前交易拥挤度处左侧低位"},
         ],
         "etf_flows": [
-            {"code": "515080", "name": "中证红利ETF(招商)", "scale_bn": 74.2, "flow_5d_mn": 1.85, "flow_20d_mn": 8.40, "note": "累计分红19次，连续7年分红率超4%，后复权画线主基准"},
-            {"code": "512890", "name": "红利低波ETF(华泰)", "scale_bn": 128.6, "flow_5d_mn": -2.52, "flow_20d_mn": 6.15, "note": "12月15-17日连续3日主力净流出2.52亿元，提示银行高拥挤止盈"},
-            {"code": "510880", "name": "红利ETF(华泰)", "scale_bn": 216.4, "flow_5d_mn": -1.10, "flow_20d_mn": 3.90, "note": "跟踪上证红利，沪市周期与金融权重代表"},
+            {"code": "515080", "name": "中证红利ETF(招商)", "index": "中证红利 000922", "scale_bn": 74.2, "flow_5d_mn": 1.85, "flow_20d_mn": 8.40, "change_pct": 0.25, "turnover_yi": 2.40, "note": "累计分红19次，连续7年分红率超4%，后复权画线主基准"},
+            {"code": "515180", "name": "红利ETF易方达", "index": "中证红利 000922", "scale_bn": 102.5, "flow_5d_mn": 2.15, "flow_20d_mn": 9.80, "change_pct": 0.22, "turnover_yi": 2.85, "note": "中证红利百亿级机构主通道，流动性充裕且跟踪误差低"},
+            {"code": "512890", "name": "红利低波ETF(华泰)", "index": "红利低波 H30269", "scale_bn": 128.6, "flow_5d_mn": -2.52, "flow_20d_mn": 6.15, "change_pct": 0.31, "turnover_yi": 4.10, "note": "银行与公用事业低波压舱，短线净流出常提示银行拥挤止盈"},
+            {"code": "563020", "name": "红利低波ETF(易方达)", "index": "红利低波 H30269", "scale_bn": 41.8, "flow_5d_mn": 1.12, "flow_20d_mn": 4.85, "change_pct": 0.28, "turnover_yi": 1.25, "note": "0.15%低管理费率标杆，定投与配置型增量资金风向标"},
+            {"code": "510880", "name": "红利ETF(华泰)", "index": "上证红利 000015", "scale_bn": 216.4, "flow_5d_mn": -1.10, "flow_20d_mn": 3.90, "change_pct": 0.18, "turnover_yi": 5.20, "note": "A股最大规模老牌红利旗舰，沪市金融与周期权重代表"},
+            {"code": "513530", "name": "港股通红利ETF(华泰)", "index": "港股通高息 930914", "scale_bn": 34.5, "flow_5d_mn": 1.46, "flow_20d_mn": 5.30, "change_pct": 0.42, "turnover_yi": 1.65, "note": "聚焦港股通高股息央国企，观测南向资金高息偏好"},
+            {"code": "513630", "name": "港股红利指数ETF(摩根)", "index": "标普港股通低波红利", "scale_bn": 88.4, "flow_5d_mn": 3.20, "flow_20d_mn": 11.60, "change_pct": 0.36, "turnover_yi": 3.55, "note": "险资与长线配置主力通道，港股通低波红利资金晴雨表"},
+            {"code": "560700", "name": "央企红利ETF(广发)", "index": "央企股东回报 932039", "scale_bn": 28.6, "flow_5d_mn": 0.68, "flow_20d_mn": 2.95, "change_pct": 0.15, "turnover_yi": 0.92, "note": "同时纳入现金分红与股份回购，追踪央企市值管理主线"},
         ],
         "historical_scenarios": [
             {"date": "2015-06", "event": "杠杆牛泡沫顶", "plan_a": 96.4, "plan_b": 94.8, "plan_c_strat": 94.2, "plan_c_tact": 92.2, "plan_c": 93.2, "verdict": "三模型一致指向 >93° 全面泡沫区，股债比 0.60x 触发清仓红线"},
@@ -1298,7 +1303,55 @@ def main() -> int:
         except Exception as exc:
             print(f"[WARN] override_json 解析失败: {exc}", file=sys.stderr)
 
-    # 5. 构建/更新 100 只中证红利 000922 成分股与红利排雷体检数据集
+    # 4b. 确保头部红利 ETF 资金流监测扩展至完整 8 只旗舰样本，并同步腾讯实盘涨跌与成交额
+    try:
+        seed_etfs = build_seed_history()["etf_flows"]
+        existing_map = {str(e.get("code")): dict(e) for e in history.get("etf_flows", [])}
+        merged_etfs: List[Dict[str, Any]] = []
+        for s_etf in seed_etfs:
+            code = s_etf["code"]
+            rec = dict(s_etf)
+            if code in existing_map:
+                old = existing_map[code]
+                for k in ("scale_bn", "flow_5d_mn", "flow_20d_mn"):
+                    if old.get(k) is not None:
+                        rec[k] = old[k]
+            merged_etfs.append(rec)
+
+        if not args.offline_recompute:
+            try:
+                import requests  # type: ignore
+
+                q_syms = ",".join(f"sh{e['code']}" if e["code"].startswith(("5", "6")) else f"sz{e['code']}" for e in merged_etfs)
+                resp = requests.get(f"https://qt.gtimg.cn/q={q_syms}", timeout=8)
+                if resp.ok:
+                    txt = resp.content.decode("gbk", errors="ignore")
+                    qmap: Dict[str, Tuple[float, float, float]] = {}
+                    for line in txt.strip().splitlines():
+                        if '="' not in line:
+                            continue
+                        f = line.split('="', 1)[1].rstrip('";').split("~")
+                        if len(f) > 38:
+                            c = f[2].strip()
+                            px = float(f[3]) if f[3] else 0.0
+                            pc = float(f[4]) if f[4] else px
+                            chg = round((px / pc - 1.0) * 100.0, 2) if pc > 0 else 0.0
+                            amt_yi = round((float(f[37]) / 10000.0), 2) if f[37] else 0.0
+                            qmap[c] = (round(px, 3), chg, amt_yi)
+                    for rec in merged_etfs:
+                        if rec["code"] in qmap:
+                            px, chg, amt_yi = qmap[rec["code"]]
+                            rec["price"] = px
+                            rec["change_pct"] = chg
+                            rec["turnover_yi"] = amt_yi
+            except Exception as exc:
+                print(f"[WARN] ETF live quote skip: {exc}", file=sys.stderr)
+
+        history["etf_flows"] = merged_etfs
+    except Exception as exc:
+        print(f"[WARN] etf_flows merge skip: {exc}", file=sys.stderr)
+
+    # 5. 构建/更新 中证红利 000922（100只）+ 红利质量/低波核心龙头全景体检数据集
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from constituents_pipeline import build_constituents_dataset  # type: ignore
@@ -1310,20 +1363,23 @@ def main() -> int:
         )
         history["subsectors"] = updated_subsectors
         live_q = const_payload["meta"].get("live_quotes_count", 0)
+        tot_n = const_payload["meta"].get("total", 100)
+        off_n = const_payload["meta"].get("official_count", 100)
+        ext_n = const_payload["meta"].get("extension_count", 0)
         source_status["constituents_100"] = {
             "ok": True if (args.offline_recompute or live_q > 0) else False,
-            "source": "中证红利 100 只成分股与排雷体检",
+            "source": "红利全景成分股与排雷体检（000922+质量/低波龙头）",
             "msg": (
-                f"更新成功 ({const_payload['meta']['trade_date']}): 100 只体检完成，实时行情 {live_q} 只"
+                f"更新成功 ({const_payload['meta']['trade_date']}): 共 {tot_n} 只（000922官方 {off_n} + 核心龙头 {ext_n}），实时行情 {live_q} 只"
                 if not args.offline_recompute
-                else "离线基线校验：100 只成分股体检完成"
+                else f"离线基线校验：共 {tot_n} 只红利标的体检完成"
             ),
         }
     except Exception as exc:
         print(f"[WARN] constituents_pipeline failed: {exc}", file=sys.stderr)
         source_status["constituents_100"] = {
             "ok": False,
-            "source": "中证红利 100 只成分股与排雷体检",
+            "source": "红利全景成分股与排雷体检（000922+质量/低波龙头）",
             "msg": "本次未拉取到成分最新行情，已沿用上期可靠数据",
         }
 
