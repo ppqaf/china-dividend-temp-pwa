@@ -47,20 +47,20 @@ def _safe_float(v: Any, default: Optional[float] = None) -> Optional[float]:
 
 
 def _tencent_symbol(code: str) -> str:
+    if code.startswith(("92", "8", "4")):
+        return f"bj{code}"
     if code.startswith(("6", "9")):
         return f"sh{code}"
-    if code.startswith(("8", "4")):
-        return f"bj{code}"
     return f"sz{code}"
 
 
 def _secucode(code: str) -> str:
-    sfx = "SH" if code.startswith(("6", "9")) else ("BJ" if code.startswith(("8", "4")) else "SZ")
+    sfx = "BJ" if code.startswith(("92", "8", "4")) else ("SH" if code.startswith(("6", "9")) else "SZ")
     return f"{code}.{sfx}"
 
 
 def _build_f10_url(code: str) -> str:
-    pfx = "SH" if code.startswith(("6", "9")) else ("BJ" if code.startswith(("8", "4")) else "SZ")
+    pfx = "BJ" if code.startswith(("92", "8", "4")) else ("SH" if code.startswith(("6", "9")) else "SZ")
     return f"https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code={pfx}{code}#/cwfx"
 
 
@@ -562,17 +562,22 @@ def build_constituents_dataset(
     if live_mode:
         codes = [x["code"] for x in active_list]
         quotes = _fetch_tencent_batch_quotes(codes)
-        f10_cache = _refresh_f10_cache(codes, max_refresh_per_run=30)
+        f10_cache = _refresh_f10_cache(codes, max_refresh_per_run=85)
 
         for item in active_list:
             c = item["code"]
+            item["name"] = "".join(str(item.get("name") or "").split())
             q = quotes.get(c)
             if q:
                 quote_ok += 1
                 item["price"] = q["price"]
                 item["change_pct"] = q["change_pct"]
-                if q["name"]:
-                    item["name"] = q["name"]
+                if not item["name"] and q["name"]:
+                    clean_q = "".join(q["name"].split())
+                    for pfx in ("XD", "XR", "DR"):
+                        if clean_q.startswith(pfx):
+                            clean_q = clean_q[len(pfx):]
+                    item["name"] = clean_q
                 if q["pe_ttm"]:
                     item["pe_ttm"] = q["pe_ttm"]
                 if q["pb"]:
