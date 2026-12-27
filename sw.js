@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dividend-temp-v1.2.0';
+const CACHE_NAME = 'dividend-temp-v1.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   './js/engine.js',
   './js/motion.js',
   './js/charts.js',
+  './js/constituents.js',
   './js/app.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
@@ -33,18 +34,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
 
-  // Network-first for market data JSON so manual refresh & daily Actions updates always arrive fresh
-  if (url.pathname.endsWith('/data/dashboard_data.json') || url.pathname.includes('dashboard_data.json')) {
+  // Network-first for live JSON payloads so daily Actions & manual refreshes always arrive fresh
+  if (url.pathname.includes('dashboard_data.json') || url.pathname.includes('constituents.json')) {
+    const cacheKey = url.pathname.includes('constituents.json') ? './data/constituents.json' : './data/dashboard_data.json';
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
         .then((resp) => {
           if (resp && resp.ok) {
             const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./data/dashboard_data.json', clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
           }
           return resp;
         })
-        .catch(() => caches.match('./data/dashboard_data.json'))
+        .catch(() => caches.match(cacheKey))
     );
     return;
   }

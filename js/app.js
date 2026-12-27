@@ -155,7 +155,8 @@
 
   function isUserEditing() {
     const el = document.activeElement;
-    return state.sheetOpen || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'));
+    const auditOpen = Boolean(window.DividendConstituents && window.DividendConstituents.isAuditOpen());
+    return state.sheetOpen || auditOpen || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'));
   }
 
   // ---------------- Reusable Smooth UI Primitives ----------------
@@ -326,6 +327,21 @@
       if (mode === 'silent' && isUserEditing()) {
         state.pendingSilentRefresh = true;
         return;
+      }
+
+      if (mode === 'manual' && window.DividendConstituents) {
+        window.DividendConstituents.load(true)
+          .then(() => {
+            if (state.activeTab === 'seesaw') {
+              const host = document.getElementById('seesaw-constituents-host');
+              if (host) window.DividendConstituents.mount(host, Number(getEffectiveViewData().inputs.cn10y));
+            }
+          })
+          .catch(() => {});
+      } else if (mode === 'init' && window.DividendConstituents) {
+        const prefetch = () => window.DividendConstituents.load(false).catch(() => {});
+        if ('requestIdleCallback' in window) window.requestIdleCallback(prefetch, { timeout: 2500 });
+        else setTimeout(prefetch, 1800);
       }
 
       updateHeaderMeta();
@@ -840,10 +856,6 @@
     const tmtVal = Number(inputs.tmt_share);
     const tmtAlert = tmtVal >= 40;
 
-    const sortedSectors = raw.subsectors.slice().sort((a, b) => b.crowding - a.crowding);
-    const hottest = sortedSectors[0];
-    const coldest = sortedSectors[sortedSectors.length - 1];
-
     const etfFlowsHtml = `
       <div class="guardrail-list">
         ${raw.etf_flows
@@ -920,36 +932,7 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">红利内部「高切低」拥挤排行</h3>
-            <p class="card-subtitle">当前 ${esc(hottest.name)} 最拥挤 (${hottest.crowding}%)，${esc(coldest.name)} 处低拥挤左侧 (${coldest.crowding}%)</p>
-          </div>
-        </div>
-        <div>
-          ${raw.subsectors
-            .map((s) => {
-              const band = window.DividendEngine.getTempBand(s.crowding);
-              const passReq = s.dy >= s.required_dy;
-              return `
-                <div class="sector-row">
-                  <div>
-                    <div class="sector-name">${esc(s.name)}</div>
-                    <div class="sector-sub">${band.shortLabel} · ${passReq ? '息率达标' : '息率偏紧'}</div>
-                  </div>
-                  <div>
-                    <div class="progress-track" style="margin-bottom:4px">
-                      <div class="progress-fill" style="width:${s.crowding}%;background:${band.color}"></div>
-                    </div>
-                    <div class="sector-sub">股息 ${s.dy.toFixed(2)}%（波动补偿需 ≥${s.required_dy.toFixed(1)}%）</div>
-                  </div>
-                  <div class="table-num" style="font-weight:700;color:${band.color}">${s.crowding.toFixed(0)}%</div>
-                </div>`;
-            })
-            .join('')}
-        </div>
-      </div>
+      <div id="seesaw-constituents-host" class="view-stack"></div>
 
       <div class="card">
         <div class="card-header">
@@ -1010,6 +993,12 @@
       document.getElementById('seesaw-readout'),
       raw.daily_seesaw
     );
+    if (window.DividendConstituents) {
+      window.DividendConstituents.mount(
+        document.getElementById('seesaw-constituents-host'),
+        Number(inputs.cn10y)
+      );
+    }
   }
 
   // ---------------- TAB 4: 全收益斐波那契（零重绘展开滑块 + 60fps 跟手） ----------------
@@ -1776,6 +1765,7 @@
       bond_yields: '中美国债收益率曲线',
       etf_hfq_ohlc: '515080 后复权日线（全收益基准）',
       seesaw_indices: '跷跷板对手盘与成交拥挤度',
+      constituents_100: '中证红利 100 只成分股与排雷体检',
       manual_override: '云端手动校准参数',
     };
     const title = names[key] || info.source || key;
@@ -2239,7 +2229,12 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.sheetOpen) closeUpdateSheet();
+      if (e.key !== 'Escape') return;
+      if (window.DividendConstituents && window.DividendConstituents.isAuditOpen()) {
+        window.DividendConstituents.closeAudit();
+      } else if (state.sheetOpen) {
+        closeUpdateSheet();
+      }
     });
 
     document.querySelectorAll('[data-sheet-tab]').forEach((btn) => {

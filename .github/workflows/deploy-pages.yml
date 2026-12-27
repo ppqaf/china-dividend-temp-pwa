@@ -31,7 +31,7 @@ jobs:
           cp index.html styles.css manifest.webmanifest sw.js .nojekyll _site/
           cp js/*.js _site/js/
           cp icons/*.png _site/icons/
-          cp data/dashboard_data.json _site/data/
+          cp data/dashboard_data.json data/constituents.json _site/data/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

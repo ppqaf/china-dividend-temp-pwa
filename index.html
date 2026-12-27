@@ -166,6 +166,27 @@
     </div>
   </div>
 
+  <!-- Interactive Stock Dividend Safety Audit Bottom Sheet -->
+  <div class="sheet-backdrop" id="stock-audit-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="audit-stock-title">
+    <div class="bottom-sheet bottom-sheet-tall" id="stock-audit-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header" id="audit-sheet-header">
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <h2 class="sheet-title" id="audit-stock-title">个股排雷体检</h2>
+            <span class="audit-code-pill num" id="audit-stock-code"></span>
+          </div>
+          <p class="sheet-subtitle" id="audit-stock-sub"></p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <a class="btn btn-sm" id="audit-f10-link" href="#" target="_blank" rel="noopener" style="min-height:30px;padding:0 9px;font-size:11.5px">F10 ↗</a>
+          <button class="sheet-close-btn" id="btn-close-audit" type="button" aria-label="关闭体检抽屉">✕</button>
+        </div>
+      </div>
+      <div class="sheet-body" id="audit-sheet-body"></div>
+    </div>
+  </div>
+
   <!-- Non-blocking Toast with optional Undo action -->
   <div class="toast-region" aria-live="polite">
     <div class="toast" id="app-toast" role="status" aria-hidden="true">
@@ -177,6 +198,7 @@
   <script src="js/engine.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/constituents.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

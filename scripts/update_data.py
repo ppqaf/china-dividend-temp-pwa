@@ -1298,6 +1298,35 @@ def main() -> int:
         except Exception as exc:
             print(f"[WARN] override_json 解析失败: {exc}", file=sys.stderr)
 
+    # 5. 构建/更新 100 只中证红利 000922 成分股与红利排雷体检数据集
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from constituents_pipeline import build_constituents_dataset  # type: ignore
+
+        const_payload, updated_subsectors = build_constituents_dataset(
+            cn10y=float(history["latest_inputs"]["cn10y"]),
+            trade_date=str(history["latest_inputs"]["date"]),
+            live_mode=not args.offline_recompute,
+        )
+        history["subsectors"] = updated_subsectors
+        live_q = const_payload["meta"].get("live_quotes_count", 0)
+        source_status["constituents_100"] = {
+            "ok": True if (args.offline_recompute or live_q > 0) else False,
+            "source": "中证红利 100 只成分股与排雷体检",
+            "msg": (
+                f"更新成功 ({const_payload['meta']['trade_date']}): 100 只体检完成，实时行情 {live_q} 只"
+                if not args.offline_recompute
+                else "离线基线校验：100 只成分股体检完成"
+            ),
+        }
+    except Exception as exc:
+        print(f"[WARN] constituents_pipeline failed: {exc}", file=sys.stderr)
+        source_status["constituents_100"] = {
+            "ok": False,
+            "source": "中证红利 100 只成分股与排雷体检",
+            "msg": "本次未拉取到成分最新行情，已沿用上期可靠数据",
+        }
+
     payload = build_dashboard_payload(history, source_status, live_mode=live_mode)
 
     # 原子写入 history.json 与 dashboard_data.json
