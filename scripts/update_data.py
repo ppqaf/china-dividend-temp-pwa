@@ -781,37 +781,97 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     except Exception as exc:
         status["etf_hfq_ohlc"]["msg"] = f"降级保留基线：{exc}"
 
-    # 4. 跷跷板对手盘与成交额占比（000922 vs 000985 / 000688 / 399006，优先东财并自动降级新浪防限流）
+    # 4. 跷跷板对手盘与成交额占比（四级容错瀑布：中证官网直连 -> 腾讯财经 -> 新浪 -> 东财）
     try:
         import time
+        import requests  # type: ignore
 
         start_3y = (dt.date.today() - dt.timedelta(days=1120)).strftime("%Y%m%d")
         end_d = dt.date.today().strftime("%Y%m%d")
-        hist_em = getattr(ak, "index_zh_hist_em", None) or getattr(ak, "index_zh_a_hist", None)
+        hist_tx = getattr(ak, "stock_zh_index_daily_tx", None)
         hist_sina = getattr(ak, "stock_zh_index_daily", None)
+        hist_em = getattr(ak, "index_zh_hist_em", None) or getattr(ak, "index_zh_a_hist", None)
+
+        def fetch_csindex_perf(code_num: str):
+            url = (
+                f"https://www.csindex.com.cn/csindex-home/perf/index-perf"
+                f"?indexCode={code_num}&startDate={start_3y}&endDate={end_d}"
+            )
+            headers = {
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
+                "Referer": "https://www.csindex.com.cn/",
+            }
+            resp = requests.get(url, headers=headers, timeout=15)
+            resp.raise_for_status()
+            payload = resp.json()
+            rows = payload.get("data") or []
+            if not rows:
+                return None
+            recs = []
+            for r in rows:
+                td = str(r.get("tradeDate") or "")
+                if len(td) == 8:
+                    td = f"{td[:4]}-{td[4:6]}-{td[6:8]}"
+                cl = r.get("close")
+                amt = r.get("tradingValue") or r.get("tradingVol") or 0
+                if td and cl is not None:
+                    recs.append({"日期": td[:10], "收盘": float(cl), "成交额": float(amt)})
+            return pd.DataFrame(recs) if len(recs) > 60 else None
 
         def fetch_idx(code_num: str, sina_sym: str):
-            time.sleep(1.2)
-            if hist_em is not None:
+            # Tier 1: 中证指数官方接口（000922/000985/000688 均为中证/上证指数，含真实成交额）
+            if not code_num.startswith("399"):
                 try:
-                    d = hist_em(symbol=code_num, period="daily", start_date=start_3y, end_date=end_d)
-                    if d is not None and not d.empty:
-                        out = d[["日期", "收盘", "成交额"]].copy()
-                        out["日期"] = out["日期"].astype(str).str[:10]
-                        return out
-                except Exception:
-                    pass
+                    d = fetch_csindex_perf(code_num)
+                    if d is not None and len(d) > 60:
+                        print(f"[seesaw] {code_num} ok via csindex ({len(d)} rows)")
+                        return d
+                except Exception as e:
+                    print(f"[seesaw] {code_num} csindex skip: {e}")
+
+            # Tier 2: 腾讯财经日线接口（对海外 Runner 稳定）
+            if hist_tx is not None:
+                try:
+                    time.sleep(0.5)
+                    d = hist_tx(symbol=sina_sym)
+                    if d is not None and len(d) > 60:
+                        d = d.tail(760).copy()
+                        d["日期"] = d["date"].astype(str).str[:10]
+                        d["收盘"] = d["close"].astype(float)
+                        vol_col = "amount" if "amount" in d.columns else "volume"
+                        d["成交额"] = d[vol_col].astype(float) * (1.0 if vol_col == "amount" else d["close"].astype(float))
+                        print(f"[seesaw] {code_num} ok via tencent ({len(d)} rows)")
+                        return d[["日期", "收盘", "成交额"]]
+                except Exception as e:
+                    print(f"[seesaw] {code_num} tencent skip: {e}")
+
+            # Tier 3: 新浪接口
             if hist_sina is not None:
                 try:
+                    time.sleep(0.5)
                     d = hist_sina(symbol=sina_sym)
-                    if d is not None and not d.empty:
+                    if d is not None and len(d) > 60:
                         d = d.tail(760).copy()
                         d["日期"] = d["date"].astype(str).str[:10]
                         d["收盘"] = d["close"].astype(float)
                         d["成交额"] = d["volume"].astype(float) * d["close"].astype(float)
+                        print(f"[seesaw] {code_num} ok via sina ({len(d)} rows)")
                         return d[["日期", "收盘", "成交额"]]
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f"[seesaw] {code_num} sina skip: {e}")
+
+            # Tier 4: 东方财富接口
+            if hist_em is not None:
+                try:
+                    time.sleep(1.0)
+                    d = hist_em(symbol=code_num, period="daily", start_date=start_3y, end_date=end_d)
+                    if d is not None and len(d) > 60:
+                        out = d[["日期", "收盘", "成交额"]].copy()
+                        out["日期"] = out["日期"].astype(str).str[:10]
+                        print(f"[seesaw] {code_num} ok via eastmoney ({len(out)} rows)")
+                        return out
+                except Exception as e:
+                    print(f"[seesaw] {code_num} eastmoney skip: {e}")
             return None
 
         df_div = fetch_idx("000922", "sh000922")
