@@ -1,6 +1,7 @@
 /**
- * 中国红利指数温度仪表盘 - 自解释高清交互图表 (SVG + Canvas)
- * 统一采用 DividendEngine.BANDS 色标，直接在图上标注关键阈值并支持流畅手指滑动。
+ * 中国红利指数温度仪表盘 - 丝滑自解释交互图表 (SVG + Canvas)
+ * 特性：可打断 SVG 指针与双轴圆点补间、rAF 合并 60fps 触摸十字星、
+ * 股债比值/利差曲线原地过渡、严格复用 DividendEngine.BANDS 唯一色标。
  */
 (function (global) {
   'use strict';
@@ -50,17 +51,30 @@
     return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
   }
 
+  const GAUGE_CX = 170;
+  const GAUGE_CY = 136;
+  const GAUGE_R = 106;
+
+  function tempToNeedleAngle(t) {
+    // 0° -> -90deg (pointing left), 50° -> 0deg (pointing up), 100° -> +90deg (pointing right)
+    return -90 + (global.DividendEngine.clamp(t) / 100) * 180;
+  }
+
+  function tempToOuterXY(t) {
+    const deg = 180 + (global.DividendEngine.clamp(t) / 100) * 180;
+    return polarToCartesian(GAUGE_CX, GAUGE_CY, GAUGE_R + 14, deg);
+  }
+
   /**
-   * 1. 中央半圆双轴温度表盘 SVG（自解释：左端冷·买，右端热·卖，外圈直接标注战略/战术双轴位置）
+   * 1. 中央半圆双轴温度表盘 SVG（结构常驻，支持原地丝滑补间旋转指针与数字）
    */
   function renderGaugeSVG(temp) {
     const eng = global.DividendEngine;
     const band = eng.getTempBand(temp.total);
     const pal = getPalette();
-    const cx = 170, cy = 136, r = 106;
+    const cx = GAUGE_CX, cy = GAUGE_CY, r = GAUGE_R;
     const toDeg = (t) => 180 + (eng.clamp(t) / 100) * 180;
 
-    // 严格复用 DividendEngine.BANDS 唯一色标
     const arcsHtml = eng.BANDS
       .map((b, i) => {
         const a = i === 0 ? 0 : b.min + 0.7;
@@ -81,16 +95,12 @@
       })
       .join('');
 
-    const pStrat = polarToCartesian(cx, cy, r + 14, toDeg(temp.strategic));
-    const pTact = polarToCartesian(cx, cy, r + 14, toDeg(temp.tactical));
-
-    const needleDeg = toDeg(temp.total);
-    const tip = polarToCartesian(cx, cy, r - 8, needleDeg);
-    const leftBase = polarToCartesian(cx, cy, 6, needleDeg - 90);
-    const rightBase = polarToCartesian(cx, cy, 6, needleDeg + 90);
+    const pStrat = tempToOuterXY(temp.strategic);
+    const pTact = tempToOuterXY(temp.tactical);
+    const rot = tempToNeedleAngle(temp.total);
 
     return `
-      <svg class="gauge-svg" viewBox="0 0 340 176" role="img" aria-label="综合温度 ${temp.total}度，${band.label}">
+      <svg class="gauge-svg" id="main-gauge-svg" viewBox="0 0 340 176" role="img" aria-label="综合温度 ${temp.total.toFixed(1)}度，${band.label}">
         <path d="${describeArc(cx, cy, r + 14, 180, 360)}" fill="none" stroke="${pal.gridStrong}" stroke-width="1.5" stroke-dasharray="3 4"/>
         ${arcsHtml}
         ${ticksHtml}
@@ -99,30 +109,83 @@
         <text x="${cx - r}" y="${cy + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284C7">冷 · 买</text>
         <text x="${cx + r}" y="${cy + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">热 · 卖</text>
 
-        <!-- 外圈双轴实时落点 -->
-        <circle cx="${pStrat.x.toFixed(1)}" cy="${pStrat.y.toFixed(1)}" r="5.5" fill="#0D9488" stroke="${pal.bg}" stroke-width="2"/>
-        <circle cx="${pTact.x.toFixed(1)}" cy="${pTact.y.toFixed(1)}" r="5.5" fill="#EA580C" stroke="${pal.bg}" stroke-width="2"/>
+        <!-- 外圈双轴实时落点（支持弧线滑行） -->
+        <circle id="gauge-strat-dot" cx="${pStrat.x.toFixed(1)}" cy="${pStrat.y.toFixed(1)}" r="5.5" fill="#0D9488" stroke="${pal.bg}" stroke-width="2"/>
+        <circle id="gauge-tact-dot" cx="${pTact.x.toFixed(1)}" cy="${pTact.y.toFixed(1)}" r="5.5" fill="#EA580C" stroke="${pal.bg}" stroke-width="2"/>
 
-        <!-- 主指针 -->
-        <polygon points="${leftBase.x.toFixed(1)},${leftBase.y.toFixed(1)} ${rightBase.x.toFixed(1)},${rightBase.y.toFixed(1)} ${tip.x.toFixed(1)},${tip.y.toFixed(1)}" fill="${pal.ink}" opacity="0.92"/>
+        <!-- 中央温带徽章 -->
+        <rect id="gauge-band-rect" x="${cx - 52}" y="${cy - 52}" width="104" height="21" rx="10.5" fill="${band.bg}"/>
+        <text id="gauge-band-text" x="${cx}" y="${cy - 38}" text-anchor="middle" font-size="11" font-weight="700" fill="${band.color}">${band.label}</text>
+
+        <!-- 旋转指针组（绕轴心旋转，支持可打断平滑补间） -->
+        <g id="gauge-needle-group" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})">
+          <polygon points="${cx - 5.8},${cy} ${cx + 5.8},${cy} ${cx},${cy - (r - 8)}" fill="${pal.ink}" opacity="0.92"/>
+        </g>
         <circle cx="${cx}" cy="${cy}" r="8" fill="${pal.ink}"/>
-        <circle cx="${cx}" cy="${cy}" r="3.6" fill="${band.color}"/>
+        <circle id="gauge-hub-dot" cx="${cx}" cy="${cy}" r="3.6" fill="${band.color}"/>
 
-        <!-- 中央数字与温带徽章 -->
-        <rect x="${cx - 52}" y="${cy - 52}" width="104" height="21" rx="10.5" fill="${band.bg}"/>
-        <text x="${cx}" y="${cy - 38}" text-anchor="middle" font-size="11" font-weight="700" fill="${band.color}">${band.label}</text>
-        <text x="${cx}" y="${cy + 33}" text-anchor="middle" font-size="33" font-weight="800" fill="${pal.ink}" style="font-variant-numeric:tabular-nums">${temp.total.toFixed(1)}°</text>
+        <!-- 数字温度读数 -->
+        <text id="gauge-digital-val" x="${cx}" y="${cy + 33}" text-anchor="middle" font-size="33" font-weight="800" fill="${pal.ink}" style="font-variant-numeric:tabular-nums">${temp.total.toFixed(1)}°</text>
       </svg>
     `;
   }
 
+  /**
+   * 原地丝滑驱动表盘指针、双轴外圈圆点与数字读数（可随时打断续接）
+   */
+  function animateGaugeSVG(fromTemp, toTemp, duration = 460) {
+    const svg = document.getElementById('main-gauge-svg');
+    if (!svg || !global.DividendMotion) return;
+    const eng = global.DividendEngine;
+    const M = global.DividendMotion;
+
+    const needle = document.getElementById('gauge-needle-group');
+    const stratDot = document.getElementById('gauge-strat-dot');
+    const tactDot = document.getElementById('gauge-tact-dot');
+    const valText = document.getElementById('gauge-digital-val');
+    const bandRect = document.getElementById('gauge-band-rect');
+    const bandText = document.getElementById('gauge-band-text');
+    const hubDot = document.getElementById('gauge-hub-dot');
+
+    const applyTotal = (v) => {
+      const band = eng.getTempBand(v);
+      if (needle) needle.setAttribute('transform', `rotate(${tempToNeedleAngle(v).toFixed(2)} ${GAUGE_CX} ${GAUGE_CY})`);
+      if (valText) valText.textContent = v.toFixed(1) + '°';
+      if (bandRect) bandRect.setAttribute('fill', band.bg);
+      if (bandText) {
+        bandText.setAttribute('fill', band.color);
+        bandText.textContent = band.label;
+      }
+      if (hubDot) hubDot.setAttribute('fill', band.color);
+      svg.setAttribute('aria-label', `综合温度 ${v.toFixed(1)}度，${band.label}`);
+    };
+
+    M.tween('gauge-total', fromTemp.total, toTemp.total, duration, applyTotal);
+    M.tween('gauge-strat', fromTemp.strategic, toTemp.strategic, duration, (v) => {
+      if (!stratDot) return;
+      const p = tempToOuterXY(v);
+      stratDot.setAttribute('cx', p.x.toFixed(1));
+      stratDot.setAttribute('cy', p.y.toFixed(1));
+    });
+    M.tween('gauge-tact', fromTemp.tactical, toTemp.tactical, duration, (v) => {
+      if (!tactDot) return;
+      const p = tempToOuterXY(v);
+      tactDot.setAttribute('cx', p.x.toFixed(1));
+      tactDot.setAttribute('cy', p.y.toFixed(1));
+    });
+  }
+
+  /**
+   * 60fps rAF 节流触摸与鼠标十字星绑定
+   */
   function bindScrub(canvas, count, padLeft, plotW, onHoverIdx) {
+    const throttled = global.DividendMotion ? global.DividendMotion.rafThrottle(onHoverIdx) : onHoverIdx;
     if (canvas._scrubBound) {
-      canvas._scrubMeta = { count, padLeft, plotW, onHoverIdx };
+      canvas._scrubMeta = { count, padLeft, plotW, onHoverIdx: throttled };
       return;
     }
     canvas._scrubBound = true;
-    canvas._scrubMeta = { count, padLeft, plotW, onHoverIdx };
+    canvas._scrubMeta = { count, padLeft, plotW, onHoverIdx: throttled };
 
     const pick = (clientX) => {
       const m = canvas._scrubMeta;
@@ -165,7 +228,6 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // 极寒买区 (0-20) 与 过热卖区 (80-100) 阴影 + 自解释水印
       ctx.fillStyle = pal.dark ? 'rgba(2,132,199,0.11)' : 'rgba(2,132,199,0.065)';
       ctx.fillRect(pad.left, yOf(20), plotW, yOf(0) - yOf(20));
       ctx.fillStyle = pal.dark ? 'rgba(220,38,38,0.11)' : 'rgba(220,38,38,0.06)';
@@ -274,9 +336,9 @@
   }
 
   /**
-   * 3. 股债比值 (x) / 股债利差 (%) 历史锚图
+   * 3. 股债比值 (x) / 股债利差 (%) 历史锚图（切换模式时平滑过渡曲线，绝不闪屏）
    */
-  function renderBondAnchorChart(canvas, readoutEl, monthly, mode = 'ratio') {
+  function renderBondAnchorChart(canvas, readoutEl, monthly, mode = 'ratio', animateFromPrev = false) {
     if (!canvas || !monthly || !monthly.length) return;
     const pal = getPalette();
     const pad = { top: 14, right: 12, bottom: 26, left: 38 };
@@ -285,13 +347,16 @@
     const vals = monthly.map((m) => m[key]);
     const minV = isRatio ? 0.4 : Math.min(-1.5, Math.min(...vals) - 0.4);
     const maxV = isRatio ? Math.max(3.4, Math.max(...vals) + 0.3) : Math.max(4.6, Math.max(...vals) + 0.4);
+    const targetNorm = vals.map((v) => (v - minV) / (maxV - minV));
+    const prevNorm = canvas._bondLastNorm && canvas._bondLastNorm.length === targetNorm.length ? canvas._bondLastNorm : null;
 
-    function draw(activeIdx) {
+    function drawFrame(normVals, activeIdx) {
       const { ctx, width, height } = setupCanvas(canvas, 188);
       const plotW = width - pad.left - pad.right;
       const plotH = height - pad.top - pad.bottom;
       const n = monthly.length;
       const xOf = (i) => pad.left + (i / Math.max(n - 1, 1)) * plotW;
+      const yFromNorm = (nv) => pad.top + (1 - nv) * plotH;
       const yOf = (v) => pad.top + (1 - (v - minV) / (maxV - minV)) * plotH;
 
       ctx.clearRect(0, 0, width, height);
@@ -323,8 +388,8 @@
       });
 
       ctx.beginPath();
-      monthly.forEach((m, i) => {
-        const x = xOf(i), y = yOf(m[key]);
+      normVals.forEach((nv, i) => {
+        const x = xOf(i), y = yFromNorm(nv);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
@@ -340,8 +405,8 @@
       ctx.beginPath();
       ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 2.2;
-      monthly.forEach((m, i) => {
-        const x = xOf(i), y = yOf(m[key]);
+      normVals.forEach((nv, i) => {
+        const x = xOf(i), y = yFromNorm(nv);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
@@ -365,7 +430,7 @@
       const idx = activeIdx === null ? n - 1 : activeIdx;
       const pt = monthly[idx];
       if (pt) {
-        const cx = xOf(idx), cy = yOf(pt[key]);
+        const cx = xOf(idx), cy = yFromNorm(normVals[idx]);
         if (activeIdx !== null) {
           ctx.beginPath();
           ctx.strokeStyle = pal.gridStrong;
@@ -383,15 +448,26 @@
             <span><strong>${pt.date}</strong></span>
             <span>股息率2 <strong class="num">${pt.dy2.toFixed(2)}%</strong></span>
             <span>10Y国债 <strong class="num">${pt.cn10y.toFixed(2)}%</strong></span>
-            <span>比值 <strong class="num" style="color:${pal.accent}">${pt.ratio.toFixed(2)}x</strong></span>
-            <span>利差 <strong class="num">${pt.spread >= 0 ? '+' : ''}${pt.spread.toFixed(2)}%</strong></span>
+            <span>比值 <strong class="num" style="color:${isRatio ? pal.accent : pal.ink}">${pt.ratio.toFixed(2)}x</strong></span>
+            <span>利差 <strong class="num" style="color:${!isRatio ? pal.accent : pal.ink}">${pt.spread >= 0 ? '+' : ''}${pt.spread.toFixed(2)}%</strong></span>
           `;
         }
       }
-      bindScrub(canvas, n, pad.left, plotW, draw);
+      bindScrub(canvas, n, pad.left, plotW, (hoverIdx) => drawFrame(targetNorm, hoverIdx));
     }
 
-    draw(null);
+    if (animateFromPrev && prevNorm && global.DividendMotion && !global.DividendMotion.prefersReduced()) {
+      global.DividendMotion.tween('bond-morph', 0, 1, 260, (p) => {
+        const blended = targetNorm.map((tv, i) => prevNorm[i] + (tv - prevNorm[i]) * p);
+        canvas._bondLastNorm = blended;
+        drawFrame(blended, null);
+      }, () => {
+        canvas._bondLastNorm = targetNorm;
+      });
+    } else {
+      canvas._bondLastNorm = targetNorm;
+      drawFrame(targetNorm, null);
+    }
   }
 
   /**
@@ -551,7 +627,6 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // 38.2% - 61.8% 黄金支撑带 + 柔和水印（右对齐靠下，不遮挡 K 线）
       const lv382 = fibInfo.levels.find((l) => l.r === 0.382);
       const lv618 = fibInfo.levels.find((l) => l.r === 0.618);
       if (lv382 && lv618) {
@@ -740,6 +815,7 @@
 
   global.DividendCharts = {
     renderGaugeSVG,
+    animateGaugeSVG,
     renderHistoryTempChart,
     renderBondAnchorChart,
     renderSeesawChart,

@@ -1,10 +1,15 @@
 /**
- * 中国红利指数温度仪表盘 - 体验优先主控制器 (iOS PWA)
- * 遵循八项产品原则：系统自动判断、此刻无用不出现、自动保存与代劳、
- * 处处一致、按下去有回应再按可收回、绝不打断输入与拖动、防误碰可撤销、界面自解释。
+ * 中国红利指数温度仪表盘 - 苹果级丝滑体验主控制器 (iOS PWA)
+ * -----------------------------------------------------------
+ * 1. 遵循八项产品原则：系统自动判断、此刻无用不出现、自动保存代劳、处处一致、
+ *    按下去有回应再按可收回、绝不打断拖动/输入、防误碰可撤销、界面自解释。
+ * 2. 遵循统一动效语言：按状态变化设计过渡，全链路可打断、不重排不闪烁、
+ *    跟手下拉抽屉、共享滑块指示器、表盘指针与数字原地补间、尊重减少动态效果。
  */
 (function () {
   'use strict';
+
+  const TAB_ORDER = ['gauge', 'history', 'seesaw', 'fib', 'ledger'];
 
   const STORAGE_KEYS = {
     THEME: 'divtemp_theme_v1',
@@ -26,7 +31,7 @@
   };
 
   const DEFAULT_DUMBBELL = {
-    customDividendValue: null, // null 表示自动联动 20 份账本，不让用户重复填写
+    customDividendValue: null,
     techValue: 32000,
   };
 
@@ -43,6 +48,7 @@
     pendingSilentRefresh: false,
     activeTab: 'gauge',
     tabScroll: { gauge: 0, history: 0, seesaw: 0, fib: 0, ledger: 0 },
+    lastGaugeTemp: null,
     activeSheetTab: 'update',
     sheetOpen: false,
     weightMode: localStorage.getItem(STORAGE_KEYS.WEIGHT_MODE) || '50_50',
@@ -53,7 +59,7 @@
     fibLowIdx: null,
     fibHighIdx: null,
     openDisclosures: new Set(),
-    openInfoTip: null,
+    openInfoTips: new Set(),
     txFormOpen: false,
     pendingBackupData: null,
     manualOverride: loadJSON(STORAGE_KEYS.MANUAL_OVERRIDE, null),
@@ -99,7 +105,7 @@
     }
   }
 
-  // ---------------- Non-Blocking Undo Toast ----------------
+  // ---------------- Non-Blocking Spring Undo Toast ----------------
   let toastTimer = null;
   let toastUndoHandler = null;
 
@@ -117,14 +123,22 @@
     } else {
       undoBtn.classList.add('hidden');
     }
-    toast.classList.remove('hidden');
+    toast.setAttribute('aria-hidden', 'false');
+    toast.classList.add('is-visible');
 
     clearTimeout(toastTimer);
-    const ms = options.duration || (toastUndoHandler ? 5000 : 2500);
+    const ms = options.duration || (toastUndoHandler ? 5000 : 2400);
     toastTimer = setTimeout(() => {
-      toast.classList.add('hidden');
-      toastUndoHandler = null;
+      hideToast();
     }, ms);
+  }
+
+  function hideToast() {
+    const toast = document.getElementById('app-toast');
+    if (!toast) return;
+    toast.classList.remove('is-visible');
+    toast.setAttribute('aria-hidden', 'true');
+    toastUndoHandler = null;
   }
 
   function fmtMoney(n) {
@@ -144,7 +158,7 @@
     return state.sheetOpen || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'));
   }
 
-  // ---------------- Reusable UI Helpers ----------------
+  // ---------------- Reusable Smooth UI Primitives ----------------
   function renderDisclosure(id, title, summary, innerHtml) {
     const isOpen = state.openDisclosures.has(id);
     return `
@@ -158,22 +172,32 @@
             <path d="m6 9 6 6 6-6"/>
           </svg>
         </button>
-        <div class="disclosure-panel">${innerHtml}</div>
+        <div class="disclosure-shell">
+          <div class="disclosure-panel">
+            <div class="disclosure-panel-body">${innerHtml}</div>
+          </div>
+        </div>
       </div>
     `;
   }
 
   function renderInfoBtn(tipKey) {
-    const active = state.openInfoTip === tipKey;
+    const active = state.openInfoTips.has(tipKey);
     return `<button class="info-btn ${active ? 'active' : ''}" type="button" data-info-tip="${tipKey}" aria-label="查看说明" aria-expanded="${active ? 'true' : 'false'}">?</button>`;
   }
 
-  function renderInfoBox(tipKey) {
-    if (state.openInfoTip !== tipKey) return '';
-    return `<div class="info-tip-box">${esc(INFO_TIPS[tipKey] || '')}</div>`;
+  function renderInfoTray(tipKey) {
+    const active = state.openInfoTips.has(tipKey);
+    return `
+      <div class="collapsible-tray ${active ? 'open' : ''}" data-info-tray="${tipKey}">
+        <div class="collapsible-inner">
+          <div class="info-tip-box">${esc(INFO_TIPS[tipKey] || '')}</div>
+        </div>
+      </div>`;
   }
 
   function bindCommonInteractions(root) {
+    // 1. 统一折叠抽屉（原地展开/收回，绝不重建页面 DOM）
     root.querySelectorAll('[data-toggle-disclosure]').forEach((btn) => {
       btn.addEventListener('click', () => {
         haptic();
@@ -191,15 +215,34 @@
       });
     });
 
+    // 2. 原地展开/收回 (?) 说明气泡（零闪烁、零重排、不销毁表盘或表单）
     root.querySelectorAll('[data-info-tip]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         haptic();
         const key = btn.getAttribute('data-info-tip');
-        state.openInfoTip = state.openInfoTip === key ? null : key;
-        renderActiveTab();
+        const tray = root.querySelector(`[data-info-tray="${key}"]`);
+        const isOpen = state.openInfoTips.has(key);
+        if (isOpen) {
+          state.openInfoTips.delete(key);
+          btn.classList.remove('active');
+          btn.setAttribute('aria-expanded', 'false');
+          if (tray) tray.classList.remove('open');
+        } else {
+          state.openInfoTips.add(key);
+          btn.classList.add('active');
+          btn.setAttribute('aria-expanded', 'true');
+          if (tray) tray.classList.add('open');
+        }
       });
     });
+
+    // 3. 初始化页面内所有 iOS 分段滑动滑块
+    if (window.DividendMotion) {
+      root.querySelectorAll('.segmented').forEach((seg) => {
+        window.DividendMotion.syncSegmentedThumb(seg, true);
+      });
+    }
   }
 
   // ---------------- Theme & iOS PWA ----------------
@@ -210,15 +253,26 @@
   function initTheme() {
     const saved = localStorage.getItem(STORAGE_KEYS.THEME);
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(saved || (prefersDark ? 'dark' : 'light'), false);
+    applyTheme(saved || (prefersDark ? 'dark' : 'light'), false, false);
   }
 
-  function applyTheme(theme, persist = true) {
-    document.documentElement.setAttribute('data-theme', theme);
-    const meta = document.getElementById('meta-theme-color');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D1219' : '#F6F5F0');
-    if (persist) localStorage.setItem(STORAGE_KEYS.THEME, theme);
-    if (state.rawData && !isUserEditing()) renderActiveTab();
+  function applyTheme(theme, persist = true, animate = true) {
+    const doApply = () => {
+      document.documentElement.setAttribute('data-theme', theme);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D1219' : '#F6F5F0');
+      if (persist) localStorage.setItem(STORAGE_KEYS.THEME, theme);
+    };
+
+    if (animate && window.DividendMotion) {
+      window.DividendMotion.withThemeTransition(doApply);
+    } else {
+      doApply();
+    }
+
+    if (state.rawData && !state.sheetOpen) {
+      renderActiveTab(false);
+    }
   }
 
   function initIOSInstallTip() {
@@ -232,7 +286,9 @@
     const closeBtn = document.getElementById('btn-dismiss-install');
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
-        banner.classList.add('hidden');
+        banner.style.opacity = '0';
+        banner.style.transform = 'translate3d(0, -6px, 0)';
+        setTimeout(() => banner.classList.add('hidden'), 180);
         localStorage.setItem(STORAGE_KEYS.INSTALL_DISMISSED, '1');
       });
     }
@@ -244,11 +300,13 @@
     }
   }
 
-  // ---------------- Cloud Data Loading (Auto + Non-Interrupting) ----------------
+  // ---------------- Cloud Data Loading ----------------
   async function loadDashboardData(mode = 'init') {
-    // mode: 'init' | 'manual' | 'silent'
     const refreshBtn = document.getElementById('btn-refresh-cloud');
-    if (mode === 'manual' && refreshBtn) refreshBtn.classList.add('spinning');
+    if (mode === 'manual' && refreshBtn) {
+      refreshBtn.classList.remove('is-done');
+      refreshBtn.classList.add('spinning');
+    }
     try {
       const bypass = mode !== 'init';
       const url = bypass ? `./data/dashboard_data.json?t=${Date.now()}` : './data/dashboard_data.json';
@@ -266,21 +324,22 @@
       }
 
       if (mode === 'silent' && isUserEditing()) {
-        // 不打断用户正在进行的输入或弹窗，等关闭后再静默刷新界面
         state.pendingSilentRefresh = true;
         return;
       }
 
       updateHeaderMeta();
-      renderActiveTab();
+      renderActiveTab(true);
 
       if (mode === 'manual') {
         haptic();
+        if (window.DividendMotion) window.DividendMotion.flashRefreshSuccess(refreshBtn);
         showToast(isNewer ? `已更新至最新交易日（${json.meta.trade_date}）` : `已是最新数据（${json.meta.trade_date}）`);
       } else if (mode === 'silent' && isNewer) {
         showToast(`后台已自动同步最新数据（${json.meta.trade_date}）`);
       }
-    } catch (err) {
+    } catch {
+      if (refreshBtn) refreshBtn.classList.remove('spinning');
       if (mode === 'init' && !state.rawData) {
         const g = document.getElementById('gauge-content');
         if (g) {
@@ -296,11 +355,11 @@
         showToast('同步失败，当前继续展示本机已缓存数据');
       }
     } finally {
-      if (refreshBtn) refreshBtn.classList.remove('spinning');
+      if (mode !== 'manual' && refreshBtn) refreshBtn.classList.remove('spinning');
     }
   }
 
-  // ---------------- Derived Effective View Model ----------------
+  // ---------------- Effective Derived Model ----------------
   function macroStatusPreset(code, baseMacro) {
     if (code === 'red') {
       return { status: 'red', status_label: '紧缩红灯', quadrant_name: '警惕：信用紧缩或熊市初期破位', bear_market_warning: true };
@@ -370,14 +429,19 @@
     }
   }
 
-  // ---------------- TAB 1: 核心温度计（10秒看懂决策，其余按需展开） ----------------
-  function renderGaugeTab() {
+  // ---------------- TAB 1: 核心温度计（指针丝滑补间 + 原地折叠） ----------------
+  function renderGaugeTab(animateGauge = false) {
     const container = document.getElementById('gauge-content');
     if (!container || !state.rawData) return;
     const eff = getEffectiveViewData();
     const { temp, directive, inputs, raw, isManual } = eff;
     const stratBand = window.DividendEngine.getTempBand(temp.strategic);
     const tactBand = window.DividendEngine.getTempBand(temp.tactical);
+
+    // 决定表盘初始起始帧，让首次载入/校准/权重切换时指针有来有去
+    const startTemp = animateGauge
+      ? (state.lastGaugeTemp || { total: 50, strategic: 50, tactical: 50 })
+      : temp;
 
     const overrideHtml = isManual
       ? `<div class="override-banner">
@@ -386,7 +450,6 @@
          </div>`
       : '';
 
-    // 仅在 12 月调样期或 5–7 月除息季自动出现对应提示，平时零打扰
     const monthNum = Number((inputs.date || '').slice(5, 7));
     let seasonalHtml = '';
     if (raw.meta.is_rebalance_window) {
@@ -395,7 +458,6 @@
       seasonalHtml = `<div class="rebalance-notice"><span class="rebalance-tag">分红除息季</span><span>中证红利 78% 分红集中在 5–7 月，价格指数回落含自然除息，请以全收益基准研判。</span></div>`;
     }
 
-    // 此刻触发的风控警报直接前置；安全通过项收进折叠抽屉
     const triggeredHtml = directive.triggeredGuardrails.length
       ? `<div class="active-alert-strip">
            ${directive.triggeredGuardrails
@@ -412,7 +474,7 @@
     ];
 
     const breakdownHtml = `
-      <div class="kpi-grid kpi-grid-4" style="margin-bottom:14px">
+      <div class="kpi-grid kpi-grid-4" style="margin-bottom:10px">
         <div class="kpi-tile">
           <div class="kpi-label">股息率2 ${renderInfoBtn('dy2')}</div>
           <div class="kpi-value num">${Number(inputs.dy2).toFixed(2)}%</div>
@@ -434,8 +496,8 @@
           <div class="kpi-sub">40日超额 ${Number(inputs.excess_40d) >= 0 ? '+' : ''}${Number(inputs.excess_40d).toFixed(2)}%</div>
         </div>
       </div>
-      ${renderInfoBox('dy2')}
-      <div class="factor-list">
+      ${renderInfoTray('dy2')}
+      <div class="factor-list" style="margin-top:6px">
         ${factors
           .map((f) => {
             const col = window.DividendEngine.getTempColor(f.val);
@@ -492,13 +554,13 @@
             <p class="card-subtitle">${state.weightMode === '60_40' ? '纯收息偏好（战略60% × 战术40%）' : '均衡模式（战略50% × 战术50%）'} · 温度越低越便宜</p>
           </div>
         </div>
-        ${renderInfoBox('dual_axis')}
+        ${renderInfoTray('dual_axis')}
 
         <div class="gauge-wrap">
-          ${window.DividendCharts.renderGaugeSVG(temp)}
+          ${window.DividendCharts.renderGaugeSVG(startTemp)}
           <div class="gauge-legend-dots">
-            <span class="legend-dot-item"><span class="dot" style="background:#0D9488"></span>战略估值 <strong class="num">${temp.strategic.toFixed(1)}°</strong></span>
-            <span class="legend-dot-item"><span class="dot" style="background:#EA580C"></span>战术拥挤 <strong class="num">${temp.tactical.toFixed(1)}°</strong></span>
+            <span class="legend-dot-item"><span class="dot" style="background:#0D9488"></span>战略估值 <strong class="num" id="legend-strat-val">${temp.strategic.toFixed(1)}°</strong></span>
+            <span class="legend-dot-item"><span class="dot" style="background:#EA580C"></span>战术拥挤 <strong class="num" id="legend-tact-val">${temp.tactical.toFixed(1)}°</strong></span>
           </div>
         </div>
 
@@ -539,7 +601,7 @@
       <div class="card directive-card" style="border-left-color:${directive.band.color}">
         <span class="directive-regime" style="background:${directive.band.bg};color:${directive.band.color}">${esc(directive.regime)}</span>
         <h3 class="directive-headline">${esc(directive.headline)}</h3>
-        <div class="unit-target-strip" style="border-top:none;padding-top:4px;margin-bottom:8px">
+        <div class="unit-target-strip">
           <div class="unit-pill">
             <div class="unit-pill-label">建议核心底仓</div>
             <div class="unit-pill-val num" style="color:#0F4C5C">${directive.recommended_core_units}/12 份</div>
@@ -554,11 +616,10 @@
           </div>
         </div>
         ${triggeredHtml}
-        <p class="directive-detail" style="margin:10px 0 0">${esc(directive.action_detail)}</p>
+        <p class="directive-detail" style="margin-top:10px">${esc(directive.action_detail)}</p>
         ${seasonalHtml}
       </div>
 
-      <!-- 按需展开的细项，不占首屏视线 -->
       ${renderDisclosure(
         'gauge_factors',
         '四维因子与估值明细',
@@ -569,6 +630,13 @@
     `;
 
     bindCommonInteractions(container);
+
+    if (animateGauge) {
+      requestAnimationFrame(() => {
+        window.DividendCharts.animateGaugeSVG(startTemp, temp, 460);
+      });
+    }
+    state.lastGaugeTemp = { total: temp.total, strategic: temp.strategic, tactical: temp.tactical };
 
     const resetBtn = document.getElementById('btn-reset-override');
     if (resetBtn) {
@@ -583,25 +651,24 @@
     state.manualOverride = null;
     saveJSON(STORAGE_KEYS.MANUAL_OVERRIDE, null);
     updateHeaderMeta();
-    renderActiveTab();
+    renderActiveTab(true);
     showToast('已恢复云端最新数据', {
       onUndo: () => {
         state.manualOverride = prev;
         saveJSON(STORAGE_KEYS.MANUAL_OVERRIDE, prev);
         updateHeaderMeta();
-        renderActiveTab();
+        renderActiveTab(true);
         showToast('已恢复刚才的手动校准');
       },
     });
   }
 
-  // ---------------- TAB 2: 双轴历史走势与股债锚 ----------------
+  // ---------------- TAB 2: 双轴历史走势与股债锚（零闪烁局部切换） ----------------
   function renderHistoryTab() {
     const container = document.getElementById('history-content');
     if (!container || !state.rawData) return;
     const raw = state.rawData;
     const scenarios = raw.historical_scenarios || [];
-    const sc = scenarios[state.selectedScenarioIdx] || scenarios[scenarios.length - 1];
 
     container.innerHTML = `
       <div class="card">
@@ -628,7 +695,7 @@
             <h3 class="card-title">股债类债定价锚</h3>
             <p class="card-subtitle">高于 1.5x 为机会区，跌破 1.0x 无条件清仓</p>
           </div>
-          <div class="segmented">
+          <div class="segmented" id="seg-bond-mode">
             <button class="seg-btn ${state.bondChartMode === 'ratio' ? 'active' : ''}" data-bond-mode="ratio" type="button">比值 (x)</button>
             <button class="seg-btn ${state.bondChartMode === 'spread' ? 'active' : ''}" data-bond-mode="spread" type="button">利差 (%)</button>
           </div>
@@ -646,7 +713,7 @@
             <p class="card-subtitle">点选任意拐点，对比纯估值方案为何失效、双轴如何补盲</p>
           </div>
         </div>
-        <div class="scenario-pills">
+        <div class="scenario-pills" id="scenario-pills">
           ${scenarios
             .map(
               (s, idx) =>
@@ -654,33 +721,29 @@
             )
             .join('')}
         </div>
-        ${
-          sc
-            ? `
-            <div class="scenario-compare-grid">
-              <div class="scenario-box">
-                <div class="unit-pill-label">传统纯估值</div>
-                <div class="unit-pill-val num" style="color:${window.DividendEngine.getTempColor(sc.plan_a)}">${sc.plan_a.toFixed(1)}°</div>
-                <div class="kpi-sub">PE+PB+股息率</div>
-              </div>
-              <div class="scenario-box">
-                <div class="unit-pill-label">股债估值</div>
-                <div class="unit-pill-val num" style="color:${window.DividendEngine.getTempColor(sc.plan_b)}">${sc.plan_b.toFixed(1)}°</div>
-                <div class="kpi-sub">股债锚+PB+股息</div>
-              </div>
-              <div class="scenario-box recommended">
-                <div class="unit-pill-label">双轴四维</div>
-                <div class="unit-pill-val num" style="color:${window.DividendEngine.getTempColor(sc.plan_c)}">${sc.plan_c.toFixed(1)}°</div>
-                <div class="kpi-sub">战 ${sc.plan_c_strat}° · 术 ${sc.plan_c_tact}°</div>
-              </div>
-            </div>
-            <div class="card-subtle" style="font-size:12.5px;line-height:1.55">
-              <strong>${sc.date} ${esc(sc.event)}：</strong>${esc(sc.verdict)}
-            </div>`
-            : ''
-        }
+        <div class="scenario-compare-grid">
+          <div class="scenario-box">
+            <div class="unit-pill-label">传统纯估值</div>
+            <div class="unit-pill-val num" id="sc-val-a">—</div>
+            <div class="kpi-sub">PE+PB+股息率</div>
+          </div>
+          <div class="scenario-box">
+            <div class="unit-pill-label">股债估值</div>
+            <div class="unit-pill-val num" id="sc-val-b">—</div>
+            <div class="kpi-sub">股债锚+PB+股息</div>
+          </div>
+          <div class="scenario-box recommended">
+            <div class="unit-pill-label">双轴四维</div>
+            <div class="unit-pill-val num" id="sc-val-c">—</div>
+            <div class="kpi-sub" id="sc-sub-c">—</div>
+          </div>
+        </div>
+        <div class="card-subtle scenario-verdict-box" id="sc-verdict"></div>
       </div>
     `;
+
+    bindCommonInteractions(container);
+    updateScenarioInPlace(false);
 
     window.DividendCharts.renderHistoryTempChart(
       document.getElementById('chart-hist-temp'),
@@ -691,24 +754,81 @@
       document.getElementById('chart-hist-bond'),
       document.getElementById('hist-bond-readout'),
       raw.monthly_history,
-      state.bondChartMode
+      state.bondChartMode,
+      false
     );
 
+    // 切换比值/利差：滑动胶囊 + 原地曲线过渡，绝不重绘上方图！
+    const segBond = document.getElementById('seg-bond-mode');
     container.querySelectorAll('[data-bond-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const nextMode = btn.getAttribute('data-bond-mode');
+        if (nextMode === state.bondChartMode) return;
         haptic();
-        state.bondChartMode = btn.getAttribute('data-bond-mode');
-        renderHistoryTab();
+        state.bondChartMode = nextMode;
+        container.querySelectorAll('[data-bond-mode]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-bond-mode') === nextMode);
+        });
+        if (window.DividendMotion) window.DividendMotion.syncSegmentedThumb(segBond, false);
+        window.DividendCharts.renderBondAnchorChart(
+          document.getElementById('chart-hist-bond'),
+          document.getElementById('hist-bond-readout'),
+          raw.monthly_history,
+          state.bondChartMode,
+          true
+        );
       });
     });
 
+    // 切换历史拐点：原地补间 3 个温度数字 + 平滑滚动标签入视野，零闪烁！
     container.querySelectorAll('[data-sc-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-sc-idx'));
+        if (idx === state.selectedScenarioIdx) return;
         haptic();
-        state.selectedScenarioIdx = Number(btn.getAttribute('data-sc-idx'));
-        renderHistoryTab();
+        state.selectedScenarioIdx = idx;
+        container.querySelectorAll('[data-sc-idx]').forEach((b) => {
+          b.classList.toggle('active', Number(b.getAttribute('data-sc-idx')) === idx);
+        });
+        btn.scrollIntoView({ behavior: window.DividendMotion && window.DividendMotion.prefersReduced() ? 'auto' : 'smooth', inline: 'nearest', block: 'nearest' });
+        updateScenarioInPlace(true);
       });
     });
+  }
+
+  let prevScenarioVals = null;
+  function updateScenarioInPlace(animate = false) {
+    const scenarios = state.rawData && state.rawData.historical_scenarios ? state.rawData.historical_scenarios : [];
+    const sc = scenarios[state.selectedScenarioIdx] || scenarios[scenarios.length - 1];
+    if (!sc) return;
+
+    const elA = document.getElementById('sc-val-a');
+    const elB = document.getElementById('sc-val-b');
+    const elC = document.getElementById('sc-val-c');
+    const subC = document.getElementById('sc-sub-c');
+    const verd = document.getElementById('sc-verdict');
+
+    const applyNum = (el, v) => {
+      if (!el) return;
+      el.textContent = v.toFixed(1) + '°';
+      el.style.color = window.DividendEngine.getTempColor(v);
+    };
+
+    if (animate && prevScenarioVals && window.DividendMotion) {
+      window.DividendMotion.tween('sc-a', prevScenarioVals.a, sc.plan_a, 280, (v) => applyNum(elA, v));
+      window.DividendMotion.tween('sc-b', prevScenarioVals.b, sc.plan_b, 280, (v) => applyNum(elB, v));
+      window.DividendMotion.tween('sc-c', prevScenarioVals.c, sc.plan_c, 280, (v) => applyNum(elC, v));
+    } else {
+      applyNum(elA, sc.plan_a);
+      applyNum(elB, sc.plan_b);
+      applyNum(elC, sc.plan_c);
+    }
+    prevScenarioVals = { a: sc.plan_a, b: sc.plan_b, c: sc.plan_c };
+
+    if (subC) subC.textContent = `战 ${sc.plan_c_strat}° · 术 ${sc.plan_c_tact}°`;
+    if (verd) {
+      verd.innerHTML = `<strong>${sc.date} ${esc(sc.event)}：</strong>${esc(sc.verdict)}`;
+    }
   }
 
   // ---------------- TAB 3: 市场跷跷板与高切低雷达 ----------------
@@ -720,7 +840,6 @@
     const tmtVal = Number(inputs.tmt_share);
     const tmtAlert = tmtVal >= 40;
 
-    // 自动找出最热与最冷子板块，直接给出一句话轮动建议
     const sortedSectors = raw.subsectors.slice().sort((a, b) => b.crowding - a.crowding);
     const hottest = sortedSectors[0];
     const coldest = sortedSectors[sortedSectors.length - 1];
@@ -747,7 +866,6 @@
           .join('')}
       </div>`;
 
-    // 港股通默认且自动显示税后实得股息率（消除误导性开关），次行静默标明税前参考
     const indicesHtml = `
       <div class="scroll-table-wrap">
         <table class="data-table">
@@ -802,7 +920,6 @@
         </div>
       </div>
 
-      <!-- 内部高切低：直接给出谁过热、谁在左侧 -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -834,7 +951,6 @@
         </div>
       </div>
 
-      <!-- 科技对手盘与虹吸监测 -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -896,7 +1012,7 @@
     );
   }
 
-  // ---------------- TAB 4: 全收益斐波那契（自动选坐标 + 拖动不打断） ----------------
+  // ---------------- TAB 4: 全收益斐波那契（零重绘展开滑块 + 60fps 跟手） ----------------
   function renderFibTab() {
     const container = document.getElementById('fib-content');
     if (!container || !state.rawData) return;
@@ -908,19 +1024,6 @@
     const lowIdx = state.fibManual && state.fibLowIdx != null ? Math.max(0, Math.min(state.fibLowIdx, n - 1)) : autoLow;
     const highIdx = state.fibManual && state.fibHighIdx != null ? Math.max(0, Math.min(state.fibHighIdx, n - 1)) : autoHigh;
 
-    const manualControlsHtml = state.fibManual
-      ? `<div class="fib-manual-row">
-           <div class="form-field">
-             <label class="form-label" id="fib-low-label" for="fib-low-range"></label>
-             <input id="fib-low-range" type="range" min="0" max="${n - 1}" value="${lowIdx}">
-           </div>
-           <div class="form-field">
-             <label class="form-label" id="fib-high-label" for="fib-high-range"></label>
-             <input id="fib-high-range" type="range" min="0" max="${n - 1}" value="${highIdx}">
-           </div>
-         </div>`
-      : '';
-
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
@@ -929,17 +1032,31 @@
             <p class="card-subtitle">已锁定 515080 后复权（等价 H00922），自动消除除息失真</p>
           </div>
         </div>
-        ${renderInfoBox('hfq_fib')}
+        ${renderInfoTray('hfq_fib')}
 
         <div class="fib-controls">
-          <div class="segmented">
+          <div class="segmented" id="seg-fib-mode">
             <button class="seg-btn ${!state.fibManual ? 'active' : ''}" data-fib-mode="auto" type="button">自动波段</button>
             <button class="seg-btn ${state.fibManual ? 'active' : ''}" data-fib-mode="manual" type="button">手动选点</button>
           </div>
           <span class="fib-auto-pill" id="fib-scale-badge"></span>
         </div>
 
-        ${manualControlsHtml}
+        <!-- 原地平滑展开/收起的手动选点托盘，绝不销毁画布 -->
+        <div class="collapsible-tray ${state.fibManual ? 'open' : ''}" id="fib-manual-tray">
+          <div class="collapsible-inner">
+            <div class="fib-manual-row">
+              <div class="form-field">
+                <label class="form-label" id="fib-low-label" for="fib-low-range"></label>
+                <input id="fib-low-range" type="range" min="0" max="${n - 1}" value="${lowIdx}">
+              </div>
+              <div class="form-field">
+                <label class="form-label" id="fib-high-label" for="fib-high-range"></label>
+                <input id="fib-high-range" type="range" min="0" max="${n - 1}" value="${highIdx}">
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="chart-readout" id="fib-readout"></div>
         <div class="chart-container">
@@ -949,43 +1066,55 @@
         <div class="chart-legend" id="fib-legend"></div>
       </div>
 
-      <!-- 立刻最关心的两个价位（上方最近阻力 + 下方最近买点） -->
       <div class="grid-2-compact" id="fib-focus-pair"></div>
-
-      <!-- 三步共振诊断 -->
       <div class="card" id="fib-resonance-card"></div>
 
-      <!-- 完整 9 档参考位折叠收纳 -->
       ${renderDisclosure('fib_all_levels', '查看全部斐波那契挂单参考位', '含 23.6%–78.6% 回撤支撑与 1.272/1.618 延伸阻力', '<div class="fib-level-grid" id="fib-all-grid"></div>')}
     `;
 
     bindCommonInteractions(container);
     updateFibInPlace(lowIdx, highIdx);
 
+    const segFib = document.getElementById('seg-fib-mode');
+    const tray = document.getElementById('fib-manual-tray');
+    const lowRange = document.getElementById('fib-low-range');
+    const highRange = document.getElementById('fib-high-range');
+
     container.querySelectorAll('[data-fib-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const nextManual = btn.getAttribute('data-fib-mode') === 'manual';
+        if (nextManual === state.fibManual) return;
         haptic();
-        state.fibManual = btn.getAttribute('data-fib-mode') === 'manual';
-        if (state.fibManual) {
-          state.fibLowIdx = lowIdx;
-          state.fibHighIdx = highIdx;
+        state.fibManual = nextManual;
+        container.querySelectorAll('[data-fib-mode]').forEach((b) => {
+          b.classList.toggle('active', (b.getAttribute('data-fib-mode') === 'manual') === nextManual);
+        });
+        if (window.DividendMotion) window.DividendMotion.syncSegmentedThumb(segFib, false);
+        if (tray) tray.classList.toggle('open', nextManual);
+
+        if (nextManual) {
+          state.fibLowIdx = Number(lowRange.value);
+          state.fibHighIdx = Number(highRange.value);
+          updateFibInPlace(state.fibLowIdx, state.fibHighIdx);
+        } else {
+          lowRange.value = String(autoLow);
+          highRange.value = String(autoHigh);
+          updateFibInPlace(autoLow, autoHigh);
         }
-        renderFibTab();
       });
     });
 
-    // 原地刷新画布与数字，绝不重建滑块 DOM（彻底解决 iPhone 拖动中断！）
-    const lowRange = document.getElementById('fib-low-range');
-    const highRange = document.getElementById('fib-high-range');
-    if (lowRange && highRange) {
-      const onSlide = () => {
-        state.fibLowIdx = Number(lowRange.value);
-        state.fibHighIdx = Number(highRange.value);
-        updateFibInPlace(state.fibLowIdx, state.fibHighIdx);
-      };
-      lowRange.addEventListener('input', onSlide);
-      highRange.addEventListener('input', onSlide);
-    }
+    const throttledSlide = window.DividendMotion
+      ? window.DividendMotion.rafThrottle((lo, hi) => updateFibInPlace(lo, hi))
+      : (lo, hi) => updateFibInPlace(lo, hi);
+
+    const onSlide = () => {
+      state.fibLowIdx = Number(lowRange.value);
+      state.fibHighIdx = Number(highRange.value);
+      throttledSlide(state.fibLowIdx, state.fibHighIdx);
+    };
+    lowRange.addEventListener('input', onSlide);
+    highRange.addEventListener('input', onSlide);
   }
 
   function updateFibInPlace(lowIdx, highIdx) {
@@ -994,7 +1123,6 @@
     const lowBar = ohlc[lowIdx];
     const highBar = ohlc[highIdx];
     const lastBar = ohlc[ohlc.length - 1];
-    // 系统自动选择算术 / 对数坐标（涨幅 <=50% 算术，>50% 对数）
     const fibInfo = window.DividendEngine.computeFibonacciLevels(lowBar.low, highBar.high, lastBar.close, 'auto');
 
     const scaleBadge = document.getElementById('fib-scale-badge');
@@ -1028,7 +1156,6 @@
       state.fibShowExt
     );
 
-    // 两个最关键触发价位卡
     const pairEl = document.getElementById('fib-focus-pair');
     if (pairEl) {
       const res = fibInfo.nearestResistance;
@@ -1046,7 +1173,6 @@
         </div>`;
     }
 
-    // 三步共振闭环
     const resCard = document.getElementById('fib-resonance-card');
     if (resCard) {
       const step1 =
@@ -1102,7 +1228,68 @@
     }
   }
 
-  // ---------------- TAB 5: 20 份仓位账本（自动保存 + 步进器 + 一键调仓 + 撤销） ----------------
+  // ---------------- TAB 5: 20 份仓位账本（丝滑步进 + 单行增删动画 + 原地保存） ----------------
+  function renderTxRowHtml(tx, entering = false) {
+    return `
+      <div class="tx-row-shell ${entering ? 'is-entering' : ''}" data-tx-row="${tx.id}">
+        <div class="tx-row-inner">
+          <div class="guardrail-item" style="justify-content:space-between;align-items:center">
+            <div style="min-width:0">
+              <div class="guardrail-title">${esc(tx.type)} · <span class="num">${fmtMoney(tx.amount)}</span></div>
+              <div class="guardrail-desc">${esc(tx.date)}${tx.note ? ' · ' + esc(tx.note) : ''}</div>
+            </div>
+            <button class="tx-del-btn" data-del-tx="${tx.id}" type="button">删除</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderTxListInPlace(enteringId = null) {
+    const wrap = document.getElementById('tx-list-wrap');
+    if (!wrap) return;
+    if (!state.txLog.length) {
+      wrap.innerHTML = '<div class="card-subtle" style="font-size:12.5px;color:var(--ink-secondary);text-align:center">还没有记录，点右上角「＋ 记一笔」即可追踪每次加减仓与分红复利。</div>';
+      return;
+    }
+    wrap.innerHTML = state.txLog.slice(0, 15).map((tx) => renderTxRowHtml(tx, tx.id === enteringId)).join('');
+    bindTxDeleteButtons(wrap);
+  }
+
+  function bindTxDeleteButtons(wrap) {
+    wrap.querySelectorAll('[data-del-tx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-del-tx'));
+        const idx = state.txLog.findIndex((t) => t.id === id);
+        if (idx === -1) return;
+        haptic();
+        const removed = state.txLog[idx];
+        const rowShell = wrap.querySelector(`[data-tx-row="${id}"]`);
+        const reduced = window.DividendMotion && window.DividendMotion.prefersReduced();
+
+        const finalize = () => {
+          state.txLog = state.txLog.filter((t) => t.id !== id);
+          saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
+          renderTxListInPlace(null);
+          showToast(`已删除「${removed.type}」记录`, {
+            onUndo: () => {
+              state.txLog.splice(Math.min(idx, state.txLog.length), 0, removed);
+              saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
+              renderTxListInPlace(removed.id);
+              showToast('已恢复该笔流水');
+            },
+          });
+        };
+
+        if (rowShell && !reduced) {
+          rowShell.classList.add('is-removing');
+          setTimeout(finalize, 220);
+        } else {
+          finalize();
+        }
+      });
+    });
+  }
+
   function renderLedgerTab() {
     const container = document.getElementById('ledger-content');
     if (!container || !state.rawData) return;
@@ -1123,7 +1310,6 @@
         <div class="units-visual-grid" id="ledger-grid" aria-label="20份仓位状态网格"></div>
         <div class="chart-legend" id="ledger-legend" style="margin-bottom:12px"></div>
 
-        <!-- iOS 触感步进器：高频调仓一指搞定 -->
         <div class="grid-2-compact" style="margin-bottom:12px">
           <div class="stepper-card">
             <div class="stepper-head"><span>核心底仓</span><span class="kpi-sub">上限 12 份</span></div>
@@ -1143,10 +1329,8 @@
           </div>
         </div>
 
-        <!-- 今日调仓测算 + 一键按建议对齐 -->
         <div class="card-subtle" id="ledger-advice-box" style="margin-bottom:12px"></div>
 
-        <!-- 预算/成本/分红原地自动保存，绝不丢失焦点 -->
         <div class="form-grid">
           <div class="form-field full">
             <label class="form-label" for="in-budget">红利总预算资金（元，自动等分 20 份）</label>
@@ -1163,7 +1347,6 @@
         </div>
       </div>
 
-      <!-- 80/20 哑铃：自动联动红利端市值，无需重复输入 -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -1171,10 +1354,10 @@
             <p class="card-subtitle">红利端默认按上方 20 份账本自动折算，也可手动微调</p>
           </div>
         </div>
-        ${renderInfoBox('dumbbell')}
+        ${renderInfoTray('dumbbell')}
         <div class="form-grid" style="margin-bottom:10px">
           <div class="form-field">
-            <label class="form-label" for="in-dumb-div">红利端市值 ${D.customDividendValue === null ? '(已自动联动)' : '(自定义)'}</label>
+            <label class="form-label" id="lbl-dumb-div" for="in-dumb-div"></label>
             <input class="form-input" id="in-dumb-div" type="number" step="1000" min="0" value="${effDivVal}">
           </div>
           <div class="form-field">
@@ -1185,9 +1368,8 @@
         <div class="card-subtle" id="dumbbell-result-box" style="font-size:12.5px;line-height:1.6"></div>
       </div>
 
-      <!-- 调仓与分红流水：表单平时收起，点「＋ 记一笔」才展开 -->
       <div class="card">
-        <div class="card-header" style="margin-bottom:${state.txFormOpen ? '12px' : '8px'}">
+        <div class="card-header" style="margin-bottom:10px">
           <div>
             <h3 class="card-title">调仓与分红流水</h3>
             <p class="card-subtitle">所有删改均支持 5 秒内一键撤销</p>
@@ -1197,59 +1379,48 @@
           </button>
         </div>
 
-        ${
-          state.txFormOpen
-            ? `<form id="form-tx" class="form-grid card-subtle" style="margin-bottom:12px">
-                 <div class="form-field">
-                   <label class="form-label" for="tx-type">类型</label>
-                   <select class="form-select" id="tx-type">
-                     <option value="买入核心">买入核心</option>
-                     <option value="买入卫星">买入卫星</option>
-                     <option value="止盈卫星">止盈卫星</option>
-                     <option value="现金分红">现金分红</option>
-                   </select>
-                 </div>
-                 <div class="form-field">
-                   <label class="form-label" for="tx-amount">金额 (元)</label>
-                   <input class="form-input" id="tx-amount" type="number" placeholder="如 10000" required>
-                 </div>
-                 <div class="form-field full">
-                   <label class="form-label" for="tx-note">备注（可选）</label>
-                   <input class="form-input" id="tx-note" type="text" placeholder="如：战术过热，卫星止盈落袋">
-                 </div>
-                 <div class="form-field full">
-                   <button class="btn btn-primary" type="submit">保存这笔记录</button>
-                 </div>
-               </form>`
-            : ''
-        }
-
-        <div class="guardrail-list" id="tx-list-wrap">
-          ${
-            state.txLog.length
-              ? state.txLog
-                  .slice(0, 15)
-                  .map(
-                    (tx) => `
-                    <div class="guardrail-item" style="justify-content:space-between;align-items:center">
-                      <div style="min-width:0">
-                        <div class="guardrail-title">${esc(tx.type)} · <span class="num">${fmtMoney(tx.amount)}</span></div>
-                        <div class="guardrail-desc">${esc(tx.date)}${tx.note ? ' · ' + esc(tx.note) : ''}</div>
-                      </div>
-                      <button class="tx-del-btn" data-del-tx="${tx.id}" type="button">删除</button>
-                    </div>`
-                  )
-                  .join('')
-              : '<div class="card-subtle" style="font-size:12.5px;color:var(--ink-secondary);text-align:center">还没有记录，点右上角「＋ 记一笔」即可追踪每次加减仓与分红复利。</div>'
-          }
+        <div class="collapsible-tray ${state.txFormOpen ? 'open' : ''}" id="tx-form-tray" style="margin-bottom:${state.txFormOpen ? '12px' : '0'}">
+          <div class="collapsible-inner">
+            <form id="form-tx" class="form-grid card-subtle">
+              <div class="form-field">
+                <label class="form-label" for="tx-type">类型</label>
+                <select class="form-select" id="tx-type">
+                  <option value="买入核心">买入核心</option>
+                  <option value="买入卫星">买入卫星</option>
+                  <option value="止盈卫星">止盈卫星</option>
+                  <option value="现金分红">现金分红</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="tx-amount">金额 (元)</label>
+                <input class="form-input" id="tx-amount" type="number" placeholder="如 10000" required>
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="tx-note">备注（可选）</label>
+                <input class="form-input" id="tx-note" type="text" placeholder="如：战术过热，卫星止盈落袋">
+              </div>
+              <div class="form-field full">
+                <button class="btn btn-primary" type="submit">保存这笔记录</button>
+              </div>
+            </form>
+          </div>
         </div>
+
+        <div class="guardrail-list" id="tx-list-wrap"></div>
       </div>
     `;
 
     bindCommonInteractions(container);
-    updateLedgerLiveInPlace();
+    updateLedgerLiveInPlace(null);
+    renderTxListInPlace(null);
 
-    // 步进器：即时生效 + 自动保存 + 可撤销
+    const animateBump = (el, dir) => {
+      if (!el || (window.DividendMotion && window.DividendMotion.prefersReduced())) return;
+      el.classList.remove('bump-up', 'bump-down');
+      void el.offsetWidth;
+      el.classList.add(dir > 0 ? 'bump-up' : 'bump-down');
+    };
+
     const bindStep = (id, key, delta, min, max) => {
       const btn = document.getElementById(id);
       if (!btn) return;
@@ -1264,7 +1435,9 @@
           const divIn = document.getElementById('in-dumb-div');
           if (divIn) divIn.value = getAutoDividendValue();
         }
-        updateLedgerLiveInPlace();
+        const changedCell = key === 'coreHeld' ? Math.max(prev, next) : 12 + Math.max(prev, next);
+        updateLedgerLiveInPlace(changedCell);
+        animateBump(document.getElementById(key === 'coreHeld' ? 'val-core-held' : 'val-sat-held'), delta);
         showToast(`${key === 'coreHeld' ? '核心底仓' : '卫星波段'}已调至 ${next} 份`, {
           onUndo: () => {
             state.ledger[key] = prev;
@@ -1273,7 +1446,8 @@
               const divIn = document.getElementById('in-dumb-div');
               if (divIn) divIn.value = getAutoDividendValue();
             }
-            updateLedgerLiveInPlace();
+            updateLedgerLiveInPlace(changedCell);
+            animateBump(document.getElementById(key === 'coreHeld' ? 'val-core-held' : 'val-sat-held'), -delta);
           },
         });
       });
@@ -1283,17 +1457,15 @@
     bindStep('step-sat-minus', 'satHeld', -1, 0, 8);
     bindStep('step-sat-plus', 'satHeld', 1, 0, 8);
 
-    // 输入框原地自动保存，绝不重建 DOM、绝不打断输入！
-    const onBudgetInput = () => {
-      state.ledger.totalBudget = Math.max(0, Number(document.getElementById('in-budget').value) || 0);
+    document.getElementById('in-budget').addEventListener('input', (e) => {
+      state.ledger.totalBudget = Math.max(0, Number(e.target.value) || 0);
       saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
       if (state.dumbbell.customDividendValue === null) {
         const divIn = document.getElementById('in-dumb-div');
         if (divIn) divIn.value = getAutoDividendValue();
       }
-      updateLedgerLiveInPlace();
-    };
-    document.getElementById('in-budget').addEventListener('input', onBudgetInput);
+      updateLedgerLiveInPlace(null);
+    });
     document.getElementById('in-cost').addEventListener('input', (e) => {
       state.ledger.avgCost = Math.max(0, Number(e.target.value) || 0);
       saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
@@ -1307,73 +1479,69 @@
       const v = Number(e.target.value);
       state.dumbbell.customDividendValue = Number.isFinite(v) && v >= 0 ? v : null;
       saveJSON(STORAGE_KEYS.DUMBBELL, state.dumbbell);
-      updateLedgerLiveInPlace();
+      updateLedgerLiveInPlace(null);
     });
     document.getElementById('in-dumb-tech').addEventListener('input', (e) => {
       state.dumbbell.techValue = Math.max(0, Number(e.target.value) || 0);
       saveJSON(STORAGE_KEYS.DUMBBELL, state.dumbbell);
-      updateLedgerLiveInPlace();
+      updateLedgerLiveInPlace(null);
     });
 
-    // 展开/收起流水录入表单
-    document.getElementById('btn-toggle-tx-form').addEventListener('click', () => {
+    // 原地平滑展开/收起「＋ 记一笔」表单（绝不重绘账本！）
+    const toggleTxBtn = document.getElementById('btn-toggle-tx-form');
+    const txTray = document.getElementById('tx-form-tray');
+    toggleTxBtn.addEventListener('click', () => {
       haptic();
       state.txFormOpen = !state.txFormOpen;
-      renderLedgerTab();
+      txTray.classList.toggle('open', state.txFormOpen);
+      txTray.style.marginBottom = state.txFormOpen ? '12px' : '0';
+      toggleTxBtn.textContent = state.txFormOpen ? '收起' : '＋ 记一笔';
+      toggleTxBtn.classList.toggle('btn-primary', !state.txFormOpen);
+      if (state.txFormOpen) {
+        setTimeout(() => {
+          const amt = document.getElementById('tx-amount');
+          if (amt) amt.focus({ preventScroll: true });
+        }, 160);
+      }
     });
 
-    const txForm = document.getElementById('form-tx');
-    if (txForm) {
-      txForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const amount = Number(document.getElementById('tx-amount').value);
-        if (!amount || amount <= 0) return;
-        haptic();
-        const entry = {
-          id: Date.now(),
-          date: new Date().toISOString().slice(0, 10),
-          type: document.getElementById('tx-type').value,
-          amount,
-          note: document.getElementById('tx-note').value.trim(),
-        };
-        state.txLog.unshift(entry);
-        saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
-        state.txFormOpen = false;
-        renderLedgerTab();
-        showToast('已记入流水', {
-          onUndo: () => {
-            state.txLog = state.txLog.filter((t) => t.id !== entry.id);
-            saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
-            renderLedgerTab();
-          },
-        });
-      });
-    }
+    document.getElementById('form-tx').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amountIn = document.getElementById('tx-amount');
+      const noteIn = document.getElementById('tx-note');
+      const amount = Number(amountIn.value);
+      if (!amount || amount <= 0) return;
+      haptic();
+      const entry = {
+        id: Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        type: document.getElementById('tx-type').value,
+        amount,
+        note: noteIn.value.trim(),
+      };
+      state.txLog.unshift(entry);
+      saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
 
-    // 删除流水：绝不悄悄丢数据，提供 5 秒原位撤销
-    container.querySelectorAll('[data-del-tx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = Number(btn.getAttribute('data-del-tx'));
-        const idx = state.txLog.findIndex((t) => t.id === id);
-        if (idx === -1) return;
-        haptic();
-        const removed = state.txLog[idx];
-        state.txLog.splice(idx, 1);
-        saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
-        renderLedgerTab();
-        showToast(`已删除「${removed.type}」记录`, {
-          onUndo: () => {
-            state.txLog.splice(idx, 0, removed);
-            saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
-            renderLedgerTab();
-            showToast('已恢复该笔流水');
-          },
-        });
+      amountIn.value = '';
+      noteIn.value = '';
+      state.txFormOpen = false;
+      txTray.classList.remove('open');
+      txTray.style.marginBottom = '0';
+      toggleTxBtn.textContent = '＋ 记一笔';
+      toggleTxBtn.classList.add('btn-primary');
+
+      renderTxListInPlace(entry.id);
+      showToast('已记入流水', {
+        onUndo: () => {
+          state.txLog = state.txLog.filter((t) => t.id !== entry.id);
+          saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
+          renderTxListInPlace(null);
+        },
       });
     });
   }
 
-  function updateLedgerLiveInPlace() {
+  function updateLedgerLiveInPlace(changedCellIdx = null) {
     const eff = getEffectiveViewData();
     const { directive, temp } = eff;
     const L = state.ledger;
@@ -1401,6 +1569,11 @@
     if (mSat) mSat.disabled = L.satHeld <= 0;
     if (pSat) pSat.disabled = L.satHeld >= 8;
 
+    const lblDumbDiv = document.getElementById('lbl-dumb-div');
+    if (lblDumbDiv) {
+      lblDumbDiv.textContent = `红利端市值 ${D.customDividendValue === null ? '(已自动联动)' : '(自定义)'}`;
+    }
+
     const gridEl = document.getElementById('ledger-grid');
     if (gridEl) {
       let html = '';
@@ -1415,6 +1588,7 @@
           isHeld ? (isCoreSlot ? 'held-core' : 'held-sat') : '',
           !isHeld && isTarget && !isCapped ? 'target-outline' : '',
           isCapped ? 'capped' : '',
+          changedCellIdx === i ? 'just-changed' : '',
         ].join(' ');
         html += `<div class="${cls}">${i}</div>`;
       }
@@ -1467,18 +1641,25 @@
           state.ledger.coreHeld = directive.recommended_core_units;
           state.ledger.satHeld = directive.recommended_sat_units;
           saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
+          if (state.dumbbell.customDividendValue === null) {
+            const divIn = document.getElementById('in-dumb-div');
+            if (divIn) divIn.value = getAutoDividendValue();
+          }
 
           const totalDiffUnits = Math.abs(diffCore) + Math.abs(diffSat);
           const actionLabel = diffSat < 0 ? '止盈卫星' : diffSat > 0 ? '买入卫星' : diffCore > 0 ? '买入核心' : '调整底仓';
-          state.txLog.unshift({
+          const newEntry = {
             id: Date.now(),
             date: new Date().toISOString().slice(0, 10),
             type: actionLabel,
             amount: Math.round(totalDiffUnits * unitSize),
             note: `按温度 ${temp.total}°（战略${temp.strategic}°/战术${temp.tactical}°）一键对齐至核心${directive.recommended_core_units}份+卫星${directive.recommended_sat_units}份`,
-          });
+          };
+          state.txLog.unshift(newEntry);
           saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
-          renderLedgerTab();
+
+          updateLedgerLiveInPlace(null);
+          renderTxListInPlace(newEntry.id);
           showToast('已按建议对齐仓位并记入流水', {
             onUndo: () => {
               state.ledger.coreHeld = prevCore;
@@ -1486,7 +1667,12 @@
               state.txLog = prevLog;
               saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
               saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
-              renderLedgerTab();
+              if (state.dumbbell.customDividendValue === null) {
+                const divIn = document.getElementById('in-dumb-div');
+                if (divIn) divIn.value = getAutoDividendValue();
+              }
+              updateLedgerLiveInPlace(null);
+              renderTxListInPlace(null);
               showToast('已撤销一键对齐');
             },
           });
@@ -1529,40 +1715,59 @@
           saveJSON(STORAGE_KEYS.DUMBBELL, state.dumbbell);
           const divIn = document.getElementById('in-dumb-div');
           if (divIn) divIn.value = getAutoDividendValue();
-          renderLedgerTab();
+          updateLedgerLiveInPlace(null);
         });
       }
     }
   }
 
-  // ---------------- Bottom Sheet: 更新数据 / 偏好设置 / 备份与来源 ----------------
+  // ---------------- Two-Phase Spring Bottom Sheet (with 1:1 Swipe) ----------------
   function openUpdateSheet(tabName = 'update') {
     haptic();
     state.activeSheetTab = tabName;
     state.sheetOpen = true;
     state.pendingBackupData = null;
-    document.getElementById('update-sheet-backdrop').classList.remove('hidden');
+
+    const backdrop = document.getElementById('update-sheet-backdrop');
+    backdrop.setAttribute('aria-hidden', 'false');
+    backdrop.classList.add('is-open');
     document.body.style.overflow = 'hidden';
-    renderSheetTabs();
-    renderSheetBody();
+
+    renderSheetTabs(true);
+    renderSheetBody(false);
+    // Double rAF guarantees layout width is measured cleanly for the sliding sheet-tab thumb
+    requestAnimationFrame(() => {
+      if (window.DividendMotion) window.DividendMotion.syncSegmentedThumb(document.getElementById('sheet-tabs'), true);
+    });
   }
 
   function closeUpdateSheet() {
+    if (!state.sheetOpen) return;
     state.sheetOpen = false;
     state.pendingBackupData = null;
-    document.getElementById('update-sheet-backdrop').classList.add('hidden');
+
+    const backdrop = document.getElementById('update-sheet-backdrop');
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+
     if (state.pendingSilentRefresh) {
       state.pendingSilentRefresh = false;
       updateHeaderMeta();
-      renderActiveTab();
+      renderActiveTab(true);
+    } else if (state._themeChangedInSheet) {
+      state._themeChangedInSheet = false;
+      renderActiveTab(false);
     }
   }
 
-  function renderSheetTabs() {
+  function renderSheetTabs(immediate = false) {
     document.querySelectorAll('[data-sheet-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-sheet-tab') === state.activeSheetTab);
     });
+    if (window.DividendMotion) {
+      window.DividendMotion.syncSegmentedThumb(document.getElementById('sheet-tabs'), immediate);
+    }
   }
 
   function humanizeSourceStatus(key, info) {
@@ -1574,19 +1779,22 @@
       manual_override: '云端手动校准参数',
     };
     const title = names[key] || info.source || key;
-    if (info.ok) {
-      return { ok: true, title, desc: info.msg };
-    }
+    if (info.ok) return { ok: true, title, desc: info.msg };
     return { ok: false, title, desc: '本次未拉取到最新值，系统已自动沿用上期可靠数据' };
   }
 
-  function renderSheetBody() {
+  function renderSheetBody(animatePane = true) {
     const body = document.getElementById('sheet-body');
     if (!body || !state.rawData) return;
     const eff = getEffectiveViewData();
     const { inputs, raw, ohlc, isManual } = eff;
     const lastPrice = ohlc[ohlc.length - 1].close;
     const repo = raw.meta.repo || 'ppqaf/china-dividend-temp-pwa';
+
+    if (animatePane) {
+      body.classList.remove('sheet-pane-enter');
+      requestAnimationFrame(() => body.classList.add('sheet-pane-enter'));
+    }
 
     if (state.activeSheetTab === 'update') {
       const advFieldsHtml = `
@@ -1671,8 +1879,8 @@
       bindCommonInteractions(body);
 
       document.getElementById('btn-pull-json').addEventListener('click', async () => {
-        await loadDashboardData('manual');
         closeUpdateSheet();
+        await loadDashboardData('manual');
       });
 
       document.getElementById('form-manual-cal').addEventListener('submit', (e) => {
@@ -1694,14 +1902,14 @@
         };
         saveJSON(STORAGE_KEYS.MANUAL_OVERRIDE, state.manualOverride);
         updateHeaderMeta();
-        renderActiveTab();
         closeUpdateSheet();
+        renderActiveTab(true);
         showToast('已应用手动校准并重算温度', {
           onUndo: () => {
             state.manualOverride = prev;
             saveJSON(STORAGE_KEYS.MANUAL_OVERRIDE, prev);
             updateHeaderMeta();
-            renderActiveTab();
+            renderActiveTab(true);
             showToast('已撤销手动校准');
           },
         });
@@ -1746,7 +1954,7 @@
           <div style="border-top:1px solid var(--border);padding-top:12px">
             <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">投资风格（双轴权重）</div>
             <div class="kpi-sub" style="margin-bottom:8px">长期收息选 60/40，兼顾波段止盈选 50/50</div>
-            <div class="segmented" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
+            <div class="segmented" id="seg-pref-weight" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
               <button class="seg-btn ${state.weightMode === '50_50' ? 'active' : ''}" data-pref-weight="50_50" type="button">均衡 50/50</button>
               <button class="seg-btn ${state.weightMode === '60_40' ? 'active' : ''}" data-pref-weight="60_40" type="button">纯收息 60/40</button>
             </div>
@@ -1760,17 +1968,24 @@
 
       document.getElementById('pref-dark-mode').addEventListener('change', (e) => {
         haptic();
-        applyTheme(e.target.checked ? 'dark' : 'light', true);
+        state._themeChangedInSheet = true;
+        applyTheme(e.target.checked ? 'dark' : 'light', true, true);
       });
 
+      const segWeight = document.getElementById('seg-pref-weight');
       body.querySelectorAll('[data-pref-weight]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          const nextW = btn.getAttribute('data-pref-weight');
+          if (nextW === state.weightMode) return;
           haptic();
-          state.weightMode = btn.getAttribute('data-pref-weight');
-          localStorage.setItem(STORAGE_KEYS.WEIGHT_MODE, state.weightMode);
-          renderSheetBody();
-          renderActiveTab();
-          showToast(state.weightMode === '60_40' ? '已切换为纯收息偏好 (60/40)' : '已切换为均衡模式 (50/50)');
+          state.weightMode = nextW;
+          localStorage.setItem(STORAGE_KEYS.WEIGHT_MODE, nextW);
+          body.querySelectorAll('[data-pref-weight]').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-pref-weight') === nextW);
+          });
+          if (window.DividendMotion) window.DividendMotion.syncSegmentedThumb(segWeight, false);
+          renderActiveTab(true);
+          showToast(nextW === '60_40' ? '已切换为纯收息偏好 (60/40)' : '已切换为均衡模式 (50/50)');
         });
       });
 
@@ -1895,7 +2110,7 @@
             const parsed = JSON.parse(String(reader.result));
             if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
             state.pendingBackupData = parsed;
-            renderSheetBody();
+            renderSheetBody(false);
           } catch {
             showToast('该文件不是有效的备份 JSON');
           }
@@ -1921,7 +2136,7 @@
           if ('manualOverride' in parsed) { state.manualOverride = parsed.manualOverride; saveJSON(STORAGE_KEYS.MANUAL_OVERRIDE, state.manualOverride); }
           closeUpdateSheet();
           updateHeaderMeta();
-          renderActiveTab();
+          renderActiveTab(true);
           showToast('备份已恢复', {
             onUndo: () => {
               state.ledger = snapshot.ledger;
@@ -1933,7 +2148,7 @@
               saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
               saveJSON(STORAGE_KEYS.MANUAL_OVERRIDE, state.manualOverride);
               updateHeaderMeta();
-              renderActiveTab();
+              renderActiveTab(true);
               showToast('已撤销备份导入');
             },
           });
@@ -1944,40 +2159,56 @@
       if (cancelBtn) {
         cancelBtn.addEventListener('click', () => {
           state.pendingBackupData = null;
-          renderSheetBody();
+          renderSheetBody(false);
         });
       }
     }
   }
 
-  // ---------------- Tab Navigation (Remember Scroll + Tap Active to Top) ----------------
+  // ---------------- Directional Tab Navigation + Shared Sliding Pill ----------------
   function switchTab(tabName) {
     haptic();
     if (tabName === state.activeTab) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({
+        top: 0,
+        behavior: window.DividendMotion && window.DividendMotion.prefersReduced() ? 'auto' : 'smooth',
+      });
       return;
     }
+
+    const prevIdx = TAB_ORDER.indexOf(state.activeTab);
+    const nextIdx = TAB_ORDER.indexOf(tabName);
+    const enterClass = nextIdx > prevIdx ? 'enter-right' : 'enter-left';
+
     state.tabScroll[state.activeTab] = window.scrollY || 0;
     state.activeTab = tabName;
-    state.openInfoTip = null;
 
     document.querySelectorAll('.tab-view').forEach((sec) => {
-      sec.classList.toggle('active', sec.getAttribute('data-tab') === tabName);
+      const isTarget = sec.getAttribute('data-tab') === tabName;
+      sec.classList.remove('enter-right', 'enter-left', 'enter-fade');
+      sec.classList.toggle('active', isTarget);
+      if (isTarget) {
+        void sec.offsetWidth;
+        sec.classList.add(enterClass);
+      }
     });
+
+    const tabBar = document.querySelector('.tab-bar');
     document.querySelectorAll('.tab-item').forEach((btn) => {
       const isAct = btn.getAttribute('data-tab') === tabName;
       btn.classList.toggle('active', isAct);
       btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
     });
+    if (window.DividendMotion) window.DividendMotion.syncTabIndicator(tabBar, false);
 
-    renderActiveTab();
+    renderActiveTab(false);
     const savedY = state.tabScroll[tabName] || 0;
     requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'instant' }));
   }
 
-  function renderActiveTab() {
+  function renderActiveTab(animateGauge = false) {
     if (!state.rawData) return;
-    if (state.activeTab === 'gauge') renderGaugeTab();
+    if (state.activeTab === 'gauge') renderGaugeTab(animateGauge);
     else if (state.activeTab === 'history') renderHistoryTab();
     else if (state.activeTab === 'seesaw') renderSeesawTab();
     else if (state.activeTab === 'fib') renderFibTab();
@@ -1985,9 +2216,19 @@
   }
 
   function bindGlobalEvents() {
+    const tabBar = document.querySelector('.tab-bar');
     document.querySelectorAll('.tab-item').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
+
+    if (window.DividendMotion) {
+      requestAnimationFrame(() => window.DividendMotion.syncTabIndicator(tabBar, true));
+      window.DividendMotion.bindSheetSwipe(
+        document.getElementById('update-sheet-backdrop'),
+        document.getElementById('update-sheet'),
+        closeUpdateSheet
+      );
+    }
 
     document.getElementById('btn-refresh-cloud').addEventListener('click', () => loadDashboardData('manual'));
     document.getElementById('btn-open-update').addEventListener('click', () => openUpdateSheet('update'));
@@ -2003,24 +2244,24 @@
 
     document.querySelectorAll('[data-sheet-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const nextTab = btn.getAttribute('data-sheet-tab');
+        if (nextTab === state.activeSheetTab) return;
         haptic();
-        state.activeSheetTab = btn.getAttribute('data-sheet-tab');
-        renderSheetTabs();
-        renderSheetBody();
+        state.activeSheetTab = nextTab;
+        renderSheetTabs(false);
+        renderSheetBody(true);
       });
     });
 
     document.getElementById('toast-undo-btn').addEventListener('click', () => {
       if (typeof toastUndoHandler === 'function') {
         const fn = toastUndoHandler;
-        toastUndoHandler = null;
-        document.getElementById('app-toast').classList.add('hidden');
+        hideToast();
         haptic();
         fn();
       }
     });
 
-    // 切回 iPhone App 且距上次同步超过 15 分钟时，静默检查最新云端数据
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - state.lastSyncAt > 15 * 60 * 1000) {
         loadDashboardData('silent');
@@ -2031,10 +2272,16 @@
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        if (!isUserEditing() && (state.activeTab === 'history' || state.activeTab === 'seesaw' || state.activeTab === 'fib')) {
-          renderActiveTab();
+        if (window.DividendMotion) {
+          window.DividendMotion.syncTabIndicator(tabBar, true);
+          document.querySelectorAll('.segmented, .sheet-tabs').forEach((el) => {
+            window.DividendMotion.syncSegmentedThumb(el, true);
+          });
         }
-      }, 160);
+        if (!isUserEditing() && (state.activeTab === 'history' || state.activeTab === 'seesaw' || state.activeTab === 'fib')) {
+          renderActiveTab(false);
+        }
+      }, 150);
     });
   }
 
