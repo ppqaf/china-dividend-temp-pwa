@@ -670,40 +670,49 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     latest = history["latest_inputs"]
     today_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d")
 
-    # 1. 中证红利 000922 官方估值（严格锁定「股息率2」「市盈率2」）
+    # 1. 中证红利 000922 官方估值（严格锁定「股息率2」「市盈率2」，带自动重试防瞬时断连）
     try:
-        df_val = ak.index_value_csindex(symbol="000922")
-        if df_val is not None and not df_val.empty:
-            df_val = df_val.sort_values(by=df_val.columns[0])
-            row = df_val.iloc[-1]
-            date_col = df_val.columns[0]
-            date_str = str(row[date_col])[:10]
-            # 严禁读取 股息率1，必须匹配 股息率2 与 市盈率2
-            dy2_val = None
-            pe2_val = None
-            for col in df_val.columns:
-                c_str = str(col)
-                if "股息率2" in c_str:
-                    dy2_val = float(row[col])
-                elif "市盈率2" in c_str:
-                    pe2_val = float(row[col])
-            if dy2_val and dy2_val > 0.5:
-                latest["dy2"] = round(dy2_val, 2)
-                latest["date"] = date_str
-                history["last_trade_date"] = date_str
-            if pe2_val and pe2_val > 1.0:
-                latest["pe_ttm"] = round(pe2_val, 2)
-            # 同步更新主基准对比表
-            for item in history.get("indices_comparison", []):
-                if item.get("code") == "000922":
-                    item["dy_raw"] = latest["dy2"]
-                    item["dy_after_tax"] = latest["dy2"]
-                    item["pe"] = latest["pe_ttm"]
-            status["csindex_valuation"] = {
-                "ok": True,
-                "source": "AKShare index_value_csindex(000922 · 股息率2/市盈率2)",
-                "msg": f"更新成功 ({date_str}): DY2={latest['dy2']}%, PE2={latest['pe_ttm']}",
-            }
+        import time as _t1
+        df_val = None
+        last_err = None
+        for attempt in range(3):
+            try:
+                df_val = ak.index_value_csindex(symbol="000922")
+                if df_val is not None and not df_val.empty:
+                    break
+            except Exception as e:
+                last_err = e
+                _t1.sleep(2.0 * (attempt + 1))
+        if df_val is None or df_val.empty:
+            raise last_err or RuntimeError("empty csindex response")
+        df_val = df_val.sort_values(by=df_val.columns[0])
+        row = df_val.iloc[-1]
+        date_col = df_val.columns[0]
+        date_str = str(row[date_col])[:10]
+        dy2_val = None
+        pe2_val = None
+        for col in df_val.columns:
+            c_str = str(col)
+            if "股息率2" in c_str:
+                dy2_val = float(row[col])
+            elif "市盈率2" in c_str:
+                pe2_val = float(row[col])
+        if dy2_val and dy2_val > 0.5:
+            latest["dy2"] = round(dy2_val, 2)
+            latest["date"] = date_str
+            history["last_trade_date"] = date_str
+        if pe2_val and pe2_val > 1.0:
+            latest["pe_ttm"] = round(pe2_val, 2)
+        for item in history.get("indices_comparison", []):
+            if item.get("code") == "000922":
+                item["dy_raw"] = latest["dy2"]
+                item["dy_after_tax"] = latest["dy2"]
+                item["pe"] = latest["pe_ttm"]
+        status["csindex_valuation"] = {
+            "ok": True,
+            "source": "AKShare index_value_csindex(000922 · 股息率2/市盈率2)",
+            "msg": f"更新成功 ({date_str}): DY2={latest['dy2']}%, PE2={latest['pe_ttm']}",
+        }
     except Exception as exc:
         status["csindex_valuation"]["msg"] = f"降级保留基线：{exc}"
 
@@ -721,7 +730,7 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 for col in df_bond.columns:
                     cs = str(col).strip()
                     if "-" in cs or "日期" in cs:
-                        continue  # 跳过日期列与 "10年-2年" 利差列，防止类型异常或覆盖绝对收益率
+                        continue
                     if cs not in {"中国国债收益率10年", "中国国债收益率2年", "中国国债收益率30年", "美国国债收益率10年"}:
                         continue
                     val = row[col]
@@ -781,7 +790,7 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     except Exception as exc:
         status["etf_hfq_ohlc"]["msg"] = f"降级保留基线：{exc}"
 
-    # 4. 跷跷板对手盘与成交额占比（四级容错瀑布：中证官网直连 -> 腾讯财经 -> 新浪 -> 东财）
+    # 4. 跷跷板对手盘与成交额占比（五级容错：中证官网 -> 腾讯 -> 新浪 -> 东财指数 -> 头部ETF后复权代理）
     try:
         import time
         import requests  # type: ignore
@@ -818,8 +827,20 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                     recs.append({"日期": td[:10], "收盘": float(cl), "成交额": float(amt)})
             return pd.DataFrame(recs) if len(recs) > 60 else None
 
-        def fetch_idx(code_num: str, sina_sym: str):
-            # Tier 1: 中证指数官方接口（000922/000985/000688 均为中证/上证指数，含真实成交额）
+        def fetch_etf_proxy(etf_code: str):
+            time.sleep(0.6)
+            d = ak.fund_etf_hist_em(symbol=etf_code, period="daily", start_date=start_3y, end_date=end_d, adjust="hfq")
+            if d is not None and len(d) > 60:
+                out = pd.DataFrame({
+                    "日期": d["日期"].astype(str).str[:10],
+                    "收盘": d["收盘"].astype(float),
+                    "成交额": d["成交额"].astype(float) if "成交额" in d.columns else d["成交量"].astype(float) * d["收盘"].astype(float),
+                })
+                print(f"[seesaw] proxy ETF {etf_code} ok ({len(out)} rows)")
+                return out
+            return None
+
+        def fetch_idx(code_num: str, sina_sym: str, etf_proxy: str):
             if not code_num.startswith("399"):
                 try:
                     d = fetch_csindex_perf(code_num)
@@ -829,10 +850,9 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 except Exception as e:
                     print(f"[seesaw] {code_num} csindex skip: {e}")
 
-            # Tier 2: 腾讯财经日线接口（对海外 Runner 稳定）
             if hist_tx is not None:
                 try:
-                    time.sleep(0.5)
+                    time.sleep(0.4)
                     d = hist_tx(symbol=sina_sym)
                     if d is not None and len(d) > 60:
                         d = d.tail(760).copy()
@@ -845,10 +865,9 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 except Exception as e:
                     print(f"[seesaw] {code_num} tencent skip: {e}")
 
-            # Tier 3: 新浪接口
             if hist_sina is not None:
                 try:
-                    time.sleep(0.5)
+                    time.sleep(0.4)
                     d = hist_sina(symbol=sina_sym)
                     if d is not None and len(d) > 60:
                         d = d.tail(760).copy()
@@ -860,10 +879,9 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 except Exception as e:
                     print(f"[seesaw] {code_num} sina skip: {e}")
 
-            # Tier 4: 东方财富接口
             if hist_em is not None:
                 try:
-                    time.sleep(1.0)
+                    time.sleep(0.8)
                     d = hist_em(symbol=code_num, period="daily", start_date=start_3y, end_date=end_d)
                     if d is not None and len(d) > 60:
                         out = d[["日期", "收盘", "成交额"]].copy()
@@ -872,14 +890,19 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                         return out
                 except Exception as e:
                     print(f"[seesaw] {code_num} eastmoney skip: {e}")
+
+            # Tier 5: 头部场内 ETF 后复权高可靠代理（515080/510300/588000/159915）
+            if etf_proxy:
+                try:
+                    return fetch_etf_proxy(etf_proxy)
+                except Exception as e:
+                    print(f"[seesaw] {code_num} etf proxy {etf_proxy} skip: {e}")
             return None
 
-        df_div = fetch_idx("000922", "sh000922")
-        df_all = fetch_idx("000985", "sh000985")
-        if df_all is None or len(df_all) <= 60:
-            df_all = fetch_idx("000001", "sh000001")
-        df_star = fetch_idx("000688", "sh000688")
-        df_cyb = fetch_idx("399006", "sz399006")
+        df_div = fetch_idx("000922", "sh000922", "515080")
+        df_all = fetch_idx("000985", "sh000985", "510300")
+        df_star = fetch_idx("000688", "sh000688", "588000")
+        df_cyb = fetch_idx("399006", "sz399006", "159915")
 
         if df_div is not None and df_all is not None and len(df_div) > 60 and len(df_all) > 60:
             m = pd.merge(
