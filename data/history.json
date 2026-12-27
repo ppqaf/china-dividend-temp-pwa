@@ -1803,8 +1803,8 @@
       "pe": 10.47,
       "pb": 0.88,
       "t_strat": 36.3,
-      "t_tact": 91.4,
-      "t_total": 63.9,
+      "t_tact": 69.6,
+      "t_total": 52.9,
       "spread": 3.21,
       "ratio": 3.07,
       "rebalance_event": true
@@ -3894,1587 +3894,1563 @@
   ],
   "daily_seesaw": [
     {
-      "date": "2025-11-20",
-      "excess_40d": 2.4,
-      "turnover_pct_3y": 52.0,
-      "tmt_share": 29.5
-    },
-    {
-      "date": "2025-11-21",
-      "excess_40d": 2.59,
-      "turnover_pct_3y": 52.4,
-      "tmt_share": 29.5
-    },
-    {
-      "date": "2025-11-24",
-      "excess_40d": 2.63,
-      "turnover_pct_3y": 52.9,
-      "tmt_share": 29.1
-    },
-    {
-      "date": "2025-11-25",
-      "excess_40d": 2.64,
-      "turnover_pct_3y": 54.4,
-      "tmt_share": 29.3
-    },
-    {
-      "date": "2025-11-26",
-      "excess_40d": 2.74,
-      "turnover_pct_3y": 53.6,
-      "tmt_share": 29.3
-    },
-    {
-      "date": "2025-11-27",
-      "excess_40d": 3.38,
-      "turnover_pct_3y": 54.2,
-      "tmt_share": 29.4
-    },
-    {
-      "date": "2025-11-28",
-      "excess_40d": 2.85,
-      "turnover_pct_3y": 55.2,
-      "tmt_share": 28.2
-    },
-    {
-      "date": "2025-12-01",
-      "excess_40d": 3.04,
-      "turnover_pct_3y": 57.1,
-      "tmt_share": 29.3
-    },
-    {
       "date": "2025-12-02",
-      "excess_40d": 3.34,
-      "turnover_pct_3y": 54.6,
-      "tmt_share": 29.1
+      "excess_40d": 3.56,
+      "turnover_pct_3y": 23.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-03",
-      "excess_40d": 3.94,
-      "turnover_pct_3y": 56.8,
-      "tmt_share": 28.9
+      "excess_40d": 4.87,
+      "turnover_pct_3y": 18.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-04",
-      "excess_40d": 3.0,
-      "turnover_pct_3y": 57.8,
-      "tmt_share": 27.8
+      "excess_40d": 4.97,
+      "turnover_pct_3y": 10.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-05",
-      "excess_40d": 3.67,
-      "turnover_pct_3y": 58.7,
-      "tmt_share": 29.5
+      "excess_40d": 1.33,
+      "turnover_pct_3y": 32.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-08",
-      "excess_40d": 3.93,
-      "turnover_pct_3y": 56.3,
-      "tmt_share": 28.5
+      "excess_40d": -0.15,
+      "turnover_pct_3y": 15.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-09",
-      "excess_40d": 4.18,
-      "turnover_pct_3y": 59.7,
-      "tmt_share": 28.3
+      "excess_40d": -3.21,
+      "turnover_pct_3y": 12.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-10",
-      "excess_40d": 3.43,
-      "turnover_pct_3y": 59.8,
-      "tmt_share": 27.8
+      "excess_40d": -2.17,
+      "turnover_pct_3y": 24.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-11",
-      "excess_40d": 4.34,
-      "turnover_pct_3y": 60.0,
-      "tmt_share": 29.1
+      "excess_40d": -2.66,
+      "turnover_pct_3y": 21.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-12",
-      "excess_40d": 4.34,
-      "turnover_pct_3y": 59.1,
-      "tmt_share": 27.9
+      "excess_40d": -5.43,
+      "turnover_pct_3y": 59.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-15",
-      "excess_40d": 4.38,
-      "turnover_pct_3y": 61.9,
-      "tmt_share": 28.0
+      "excess_40d": -4.16,
+      "turnover_pct_3y": 50.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-16",
-      "excess_40d": 4.2,
-      "turnover_pct_3y": 61.4,
-      "tmt_share": 27.9
+      "excess_40d": -1.92,
+      "turnover_pct_3y": 38.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-17",
-      "excess_40d": 4.73,
-      "turnover_pct_3y": 61.9,
-      "tmt_share": 28.3
+      "excess_40d": -3.68,
+      "turnover_pct_3y": 31.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-18",
-      "excess_40d": 4.68,
-      "turnover_pct_3y": 62.3,
-      "tmt_share": 27.8
+      "excess_40d": -3.15,
+      "turnover_pct_3y": 33.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-19",
-      "excess_40d": 4.8,
-      "turnover_pct_3y": 63.0,
-      "tmt_share": 27.8
+      "excess_40d": -1.92,
+      "turnover_pct_3y": 31.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-22",
-      "excess_40d": 4.67,
-      "turnover_pct_3y": 62.8,
-      "tmt_share": 28.0
+      "excess_40d": -2.62,
+      "turnover_pct_3y": 19.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-23",
-      "excess_40d": 4.84,
-      "turnover_pct_3y": 62.7,
-      "tmt_share": 28.3
+      "excess_40d": -2.36,
+      "turnover_pct_3y": 17.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-24",
-      "excess_40d": 4.47,
-      "turnover_pct_3y": 62.6,
-      "tmt_share": 27.8
+      "excess_40d": -1.91,
+      "turnover_pct_3y": 11.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-25",
-      "excess_40d": 4.43,
-      "turnover_pct_3y": 63.8,
-      "tmt_share": 28.6
+      "excess_40d": -2.89,
+      "turnover_pct_3y": 7.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-26",
-      "excess_40d": 4.34,
-      "turnover_pct_3y": 61.6,
-      "tmt_share": 28.7
+      "excess_40d": -3.25,
+      "turnover_pct_3y": 6.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-29",
-      "excess_40d": 4.83,
-      "turnover_pct_3y": 62.6,
-      "tmt_share": 28.9
+      "excess_40d": -3.66,
+      "turnover_pct_3y": 31.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-30",
-      "excess_40d": 3.86,
-      "turnover_pct_3y": 62.7,
-      "tmt_share": 28.0
+      "excess_40d": -5.25,
+      "turnover_pct_3y": 27.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2025-12-31",
-      "excess_40d": 4.19,
-      "turnover_pct_3y": 63.8,
-      "tmt_share": 29.6
+      "excess_40d": -5.05,
+      "turnover_pct_3y": 13.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-05",
-      "excess_40d": 4.19,
-      "turnover_pct_3y": 60.4,
-      "tmt_share": 29.2
+      "excess_40d": -5.82,
+      "turnover_pct_3y": 33.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-06",
-      "excess_40d": 4.52,
-      "turnover_pct_3y": 63.0,
-      "tmt_share": 29.2
+      "excess_40d": -6.68,
+      "turnover_pct_3y": 32.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-07",
-      "excess_40d": 3.31,
-      "turnover_pct_3y": 62.7,
-      "tmt_share": 28.6
+      "excess_40d": -7.14,
+      "turnover_pct_3y": 25.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-08",
-      "excess_40d": 4.13,
-      "turnover_pct_3y": 62.9,
-      "tmt_share": 30.6
+      "excess_40d": -7.84,
+      "turnover_pct_3y": 21.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-09",
-      "excess_40d": 3.98,
-      "turnover_pct_3y": 60.1,
-      "tmt_share": 29.5
+      "excess_40d": -9.24,
+      "turnover_pct_3y": 13.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-12",
-      "excess_40d": 3.96,
-      "turnover_pct_3y": 63.5,
-      "tmt_share": 29.6
+      "excess_40d": -9.64,
+      "turnover_pct_3y": 6.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-13",
-      "excess_40d": 3.09,
-      "turnover_pct_3y": 62.2,
-      "tmt_share": 29.7
+      "excess_40d": -9.5,
+      "turnover_pct_3y": 5.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-14",
-      "excess_40d": 4.0,
-      "turnover_pct_3y": 61.9,
-      "tmt_share": 31.0
+      "excess_40d": -10.19,
+      "turnover_pct_3y": 14.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-15",
-      "excess_40d": 3.59,
-      "turnover_pct_3y": 60.7,
-      "tmt_share": 29.9
+      "excess_40d": -9.84,
+      "turnover_pct_3y": 10.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-16",
-      "excess_40d": 3.45,
-      "turnover_pct_3y": 63.1,
-      "tmt_share": 30.3
+      "excess_40d": -10.92,
+      "turnover_pct_3y": 22.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-19",
-      "excess_40d": 3.13,
-      "turnover_pct_3y": 61.5,
-      "tmt_share": 30.6
+      "excess_40d": -11.05,
+      "turnover_pct_3y": 12.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-20",
-      "excess_40d": 3.58,
-      "turnover_pct_3y": 61.5,
-      "tmt_share": 31.1
+      "excess_40d": -10.81,
+      "turnover_pct_3y": 26.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-21",
-      "excess_40d": 3.21,
-      "turnover_pct_3y": 61.4,
-      "tmt_share": 30.7
+      "excess_40d": -10.88,
+      "turnover_pct_3y": 34.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-22",
-      "excess_40d": 3.15,
-      "turnover_pct_3y": 61.9,
-      "tmt_share": 31.1
+      "excess_40d": -9.8,
+      "turnover_pct_3y": 37.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-23",
-      "excess_40d": 3.1,
-      "turnover_pct_3y": 61.5,
-      "tmt_share": 31.2
+      "excess_40d": -10.26,
+      "turnover_pct_3y": 23.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-26",
-      "excess_40d": 2.96,
-      "turnover_pct_3y": 61.1,
-      "tmt_share": 31.5
+      "excess_40d": -9.03,
+      "turnover_pct_3y": 50.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-27",
-      "excess_40d": 2.49,
-      "turnover_pct_3y": 60.8,
-      "tmt_share": 31.3
+      "excess_40d": -9.33,
+      "turnover_pct_3y": 41.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-28",
-      "excess_40d": 2.31,
-      "turnover_pct_3y": 61.1,
-      "tmt_share": 32.1
+      "excess_40d": -7.7,
+      "turnover_pct_3y": 71.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-29",
-      "excess_40d": 2.13,
-      "turnover_pct_3y": 58.9,
-      "tmt_share": 32.3
+      "excess_40d": -6.81,
+      "turnover_pct_3y": 70.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-01-30",
-      "excess_40d": 2.25,
-      "turnover_pct_3y": 59.7,
-      "tmt_share": 32.3
+      "excess_40d": -7.34,
+      "turnover_pct_3y": 60.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-02",
-      "excess_40d": 1.16,
-      "turnover_pct_3y": 59.7,
-      "tmt_share": 31.9
+      "excess_40d": -7.15,
+      "turnover_pct_3y": 67.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-03",
-      "excess_40d": 1.43,
-      "turnover_pct_3y": 59.6,
-      "tmt_share": 33.4
+      "excess_40d": -7.52,
+      "turnover_pct_3y": 34.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-04",
-      "excess_40d": 1.31,
-      "turnover_pct_3y": 56.6,
-      "tmt_share": 33.0
+      "excess_40d": -3.68,
+      "turnover_pct_3y": 52.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-05",
-      "excess_40d": 1.16,
-      "turnover_pct_3y": 59.0,
-      "tmt_share": 32.8
+      "excess_40d": -2.6,
+      "turnover_pct_3y": 59.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-06",
-      "excess_40d": 0.02,
-      "turnover_pct_3y": 58.3,
-      "tmt_share": 33.0
+      "excess_40d": -2.61,
+      "turnover_pct_3y": 37.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-09",
-      "excess_40d": 0.7,
-      "turnover_pct_3y": 57.3,
-      "tmt_share": 34.5
+      "excess_40d": -4.27,
+      "turnover_pct_3y": 16.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-10",
-      "excess_40d": 0.34,
-      "turnover_pct_3y": 55.5,
-      "tmt_share": 33.6
+      "excess_40d": -2.97,
+      "turnover_pct_3y": 13.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-11",
-      "excess_40d": -0.1,
-      "turnover_pct_3y": 58.0,
-      "tmt_share": 33.7
+      "excess_40d": -3.32,
+      "turnover_pct_3y": 23.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-12",
-      "excess_40d": -0.75,
-      "turnover_pct_3y": 56.4,
-      "tmt_share": 34.3
+      "excess_40d": -4.91,
+      "turnover_pct_3y": 26.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-13",
-      "excess_40d": -0.22,
-      "turnover_pct_3y": 55.4,
-      "tmt_share": 35.0
-    },
-    {
-      "date": "2026-02-23",
-      "excess_40d": -0.79,
-      "turnover_pct_3y": 55.0,
-      "tmt_share": 34.4
+      "excess_40d": -3.79,
+      "turnover_pct_3y": 33.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-24",
-      "excess_40d": -1.16,
-      "turnover_pct_3y": 55.9,
-      "tmt_share": 34.8
+      "excess_40d": -4.67,
+      "turnover_pct_3y": 35.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-25",
-      "excess_40d": -1.39,
-      "turnover_pct_3y": 54.6,
-      "tmt_share": 35.3
+      "excess_40d": -4.58,
+      "turnover_pct_3y": 46.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-26",
-      "excess_40d": -1.47,
-      "turnover_pct_3y": 54.2,
-      "tmt_share": 35.4
+      "excess_40d": -3.53,
+      "turnover_pct_3y": 24.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-02-27",
-      "excess_40d": -1.8,
-      "turnover_pct_3y": 54.0,
-      "tmt_share": 35.6
+      "excess_40d": -2.99,
+      "turnover_pct_3y": 16.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-02",
-      "excess_40d": -1.87,
-      "turnover_pct_3y": 54.4,
-      "tmt_share": 35.7
+      "excess_40d": -0.45,
+      "turnover_pct_3y": 66.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-03",
-      "excess_40d": -1.86,
-      "turnover_pct_3y": 54.0,
-      "tmt_share": 36.0
+      "excess_40d": 3.93,
+      "turnover_pct_3y": 84.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-04",
-      "excess_40d": -1.7,
-      "turnover_pct_3y": 54.4,
-      "tmt_share": 36.0
+      "excess_40d": 2.76,
+      "turnover_pct_3y": 91.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-05",
-      "excess_40d": -2.14,
-      "turnover_pct_3y": 55.2,
-      "tmt_share": 35.7
+      "excess_40d": 1.46,
+      "turnover_pct_3y": 64.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-06",
-      "excess_40d": -2.07,
-      "turnover_pct_3y": 55.5,
-      "tmt_share": 36.5
+      "excess_40d": 1.12,
+      "turnover_pct_3y": 53.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-09",
-      "excess_40d": -1.79,
-      "turnover_pct_3y": 54.0,
-      "tmt_share": 36.7
+      "excess_40d": 1.81,
+      "turnover_pct_3y": 79.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-10",
-      "excess_40d": -1.81,
-      "turnover_pct_3y": 55.5,
-      "tmt_share": 36.1
+      "excess_40d": 1.03,
+      "turnover_pct_3y": 51.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-11",
-      "excess_40d": -2.5,
-      "turnover_pct_3y": 56.5,
-      "tmt_share": 36.3
+      "excess_40d": 2.66,
+      "turnover_pct_3y": 43.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-12",
-      "excess_40d": -2.04,
-      "turnover_pct_3y": 55.6,
-      "tmt_share": 37.3
+      "excess_40d": 4.63,
+      "turnover_pct_3y": 60.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-13",
-      "excess_40d": -1.77,
-      "turnover_pct_3y": 54.6,
-      "tmt_share": 37.0
+      "excess_40d": 5.59,
+      "turnover_pct_3y": 61.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-16",
-      "excess_40d": -2.2,
-      "turnover_pct_3y": 56.9,
-      "tmt_share": 36.3
+      "excess_40d": 5.73,
+      "turnover_pct_3y": 54.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-17",
-      "excess_40d": -2.61,
-      "turnover_pct_3y": 57.2,
-      "tmt_share": 37.2
+      "excess_40d": 7.83,
+      "turnover_pct_3y": 58.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-18",
-      "excess_40d": -1.96,
-      "turnover_pct_3y": 55.6,
-      "tmt_share": 37.8
+      "excess_40d": 5.63,
+      "turnover_pct_3y": 53.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-19",
-      "excess_40d": -1.99,
-      "turnover_pct_3y": 56.0,
-      "tmt_share": 37.2
+      "excess_40d": 8.13,
+      "turnover_pct_3y": 68.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-20",
-      "excess_40d": -2.53,
-      "turnover_pct_3y": 57.9,
-      "tmt_share": 37.0
+      "excess_40d": 8.86,
+      "turnover_pct_3y": 47.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-23",
-      "excess_40d": -2.48,
-      "turnover_pct_3y": 57.3,
-      "tmt_share": 38.0
+      "excess_40d": 10.8,
+      "turnover_pct_3y": 75.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-24",
-      "excess_40d": -2.08,
-      "turnover_pct_3y": 56.4,
-      "tmt_share": 38.0
+      "excess_40d": 9.97,
+      "turnover_pct_3y": 62.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-25",
-      "excess_40d": -2.32,
-      "turnover_pct_3y": 57.6,
-      "tmt_share": 37.6
+      "excess_40d": 6.65,
+      "turnover_pct_3y": 54.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-26",
-      "excess_40d": -2.58,
-      "turnover_pct_3y": 58.1,
-      "tmt_share": 37.9
+      "excess_40d": 9.23,
+      "turnover_pct_3y": 49.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-27",
-      "excess_40d": -2.42,
-      "turnover_pct_3y": 57.7,
-      "tmt_share": 38.4
+      "excess_40d": 8.18,
+      "turnover_pct_3y": 40.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-30",
-      "excess_40d": -2.41,
-      "turnover_pct_3y": 57.8,
-      "tmt_share": 38.3
+      "excess_40d": 10.07,
+      "turnover_pct_3y": 57.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-03-31",
-      "excess_40d": -2.5,
-      "turnover_pct_3y": 58.2,
-      "tmt_share": 38.4
+      "excess_40d": 8.89,
+      "turnover_pct_3y": 65.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-01",
-      "excess_40d": -2.74,
-      "turnover_pct_3y": 57.5,
-      "tmt_share": 38.6
+      "excess_40d": 8.31,
+      "turnover_pct_3y": 53.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-02",
-      "excess_40d": -2.77,
-      "turnover_pct_3y": 56.4,
-      "tmt_share": 39.0
+      "excess_40d": 8.45,
+      "turnover_pct_3y": 44.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-03",
-      "excess_40d": -2.97,
-      "turnover_pct_3y": 55.6,
-      "tmt_share": 38.7
+      "excess_40d": 6.48,
+      "turnover_pct_3y": 30.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-07",
-      "excess_40d": -3.41,
-      "turnover_pct_3y": 56.0,
-      "tmt_share": 39.0
+      "excess_40d": 6.59,
+      "turnover_pct_3y": 44.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-08",
-      "excess_40d": -3.58,
-      "turnover_pct_3y": 54.2,
-      "tmt_share": 39.5
+      "excess_40d": 4.12,
+      "turnover_pct_3y": 46.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-09",
-      "excess_40d": -3.22,
-      "turnover_pct_3y": 52.8,
-      "tmt_share": 39.9
+      "excess_40d": 5.26,
+      "turnover_pct_3y": 10.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-10",
-      "excess_40d": -3.88,
-      "turnover_pct_3y": 52.8,
-      "tmt_share": 38.9
+      "excess_40d": 2.15,
+      "turnover_pct_3y": 3.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-13",
-      "excess_40d": -4.27,
-      "turnover_pct_3y": 53.5,
-      "tmt_share": 40.0
+      "excess_40d": 1.2,
+      "turnover_pct_3y": 13.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-14",
-      "excess_40d": -4.17,
-      "turnover_pct_3y": 50.1,
-      "tmt_share": 40.4
+      "excess_40d": 0.19,
+      "turnover_pct_3y": 4.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-15",
-      "excess_40d": -3.86,
-      "turnover_pct_3y": 50.0,
-      "tmt_share": 40.3
+      "excess_40d": 2.2,
+      "turnover_pct_3y": 10.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-16",
-      "excess_40d": -4.91,
-      "turnover_pct_3y": 50.3,
-      "tmt_share": 39.4
+      "excess_40d": 0.78,
+      "turnover_pct_3y": 12.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-17",
-      "excess_40d": -4.89,
-      "turnover_pct_3y": 50.0,
-      "tmt_share": 41.1
+      "excess_40d": -1.0,
+      "turnover_pct_3y": 3.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-20",
-      "excess_40d": -4.74,
-      "turnover_pct_3y": 46.5,
-      "tmt_share": 40.9
+      "excess_40d": -0.86,
+      "turnover_pct_3y": 6.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-21",
-      "excess_40d": -4.8,
-      "turnover_pct_3y": 47.7,
-      "tmt_share": 40.7
+      "excess_40d": 0.36,
+      "turnover_pct_3y": 9.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-22",
-      "excess_40d": -5.72,
-      "turnover_pct_3y": 47.2,
-      "tmt_share": 40.5
+      "excess_40d": -1.02,
+      "turnover_pct_3y": 3.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-23",
-      "excess_40d": -5.4,
-      "turnover_pct_3y": 46.1,
-      "tmt_share": 41.9
+      "excess_40d": 0.83,
+      "turnover_pct_3y": 11.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-24",
-      "excess_40d": -5.52,
-      "turnover_pct_3y": 44.0,
-      "tmt_share": 41.3
+      "excess_40d": 1.74,
+      "turnover_pct_3y": 7.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-27",
-      "excess_40d": -5.79,
-      "turnover_pct_3y": 44.8,
-      "tmt_share": 41.4
+      "excess_40d": 0.52,
+      "turnover_pct_3y": 16.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-28",
-      "excess_40d": -6.2,
-      "turnover_pct_3y": 43.7,
-      "tmt_share": 41.6
+      "excess_40d": 0.73,
+      "turnover_pct_3y": 26.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-29",
-      "excess_40d": -6.16,
-      "turnover_pct_3y": 42.7,
-      "tmt_share": 42.1
+      "excess_40d": -3.41,
+      "turnover_pct_3y": 62.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-04-30",
-      "excess_40d": -6.4,
-      "turnover_pct_3y": 42.0,
-      "tmt_share": 42.1
+      "excess_40d": -3.09,
+      "turnover_pct_3y": 36.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-06",
-      "excess_40d": -6.38,
-      "turnover_pct_3y": 42.0,
-      "tmt_share": 42.2
+      "excess_40d": -3.58,
+      "turnover_pct_3y": 24.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-07",
-      "excess_40d": -6.49,
-      "turnover_pct_3y": 41.3,
-      "tmt_share": 42.4
+      "excess_40d": -5.74,
+      "turnover_pct_3y": 17.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-08",
-      "excess_40d": -6.0,
-      "turnover_pct_3y": 40.8,
-      "tmt_share": 43.0
+      "excess_40d": -7.02,
+      "turnover_pct_3y": 3.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-11",
-      "excess_40d": -6.33,
-      "turnover_pct_3y": 40.3,
-      "tmt_share": 42.1
+      "excess_40d": -5.99,
+      "turnover_pct_3y": 5.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-12",
-      "excess_40d": -6.38,
-      "turnover_pct_3y": 42.0,
-      "tmt_share": 43.0
+      "excess_40d": -6.85,
+      "turnover_pct_3y": 3.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-13",
-      "excess_40d": -6.4,
-      "turnover_pct_3y": 39.1,
-      "tmt_share": 43.2
+      "excess_40d": -10.31,
+      "turnover_pct_3y": 2.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-14",
-      "excess_40d": -5.55,
-      "turnover_pct_3y": 39.5,
-      "tmt_share": 43.6
+      "excess_40d": -9.71,
+      "turnover_pct_3y": 2.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-15",
-      "excess_40d": -6.51,
-      "turnover_pct_3y": 39.6,
-      "tmt_share": 42.2
+      "excess_40d": -8.17,
+      "turnover_pct_3y": 4.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-18",
-      "excess_40d": -6.22,
-      "turnover_pct_3y": 41.0,
-      "tmt_share": 44.0
+      "excess_40d": -9.49,
+      "turnover_pct_3y": 5.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-19",
-      "excess_40d": -6.06,
-      "turnover_pct_3y": 37.1,
-      "tmt_share": 43.8
+      "excess_40d": -8.71,
+      "turnover_pct_3y": 2.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-20",
-      "excess_40d": -5.52,
-      "turnover_pct_3y": 38.9,
-      "tmt_share": 43.9
+      "excess_40d": -10.73,
+      "turnover_pct_3y": 0.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-21",
-      "excess_40d": -6.53,
-      "turnover_pct_3y": 38.7,
-      "tmt_share": 43.1
+      "excess_40d": -10.52,
+      "turnover_pct_3y": 0.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-22",
-      "excess_40d": -5.9,
-      "turnover_pct_3y": 38.8,
-      "tmt_share": 44.8
+      "excess_40d": -14.65,
+      "turnover_pct_3y": 1.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-25",
-      "excess_40d": -5.84,
-      "turnover_pct_3y": 36.3,
-      "tmt_share": 44.1
+      "excess_40d": -14.71,
+      "turnover_pct_3y": 1.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-26",
-      "excess_40d": -5.74,
-      "turnover_pct_3y": 38.0,
-      "tmt_share": 44.3
+      "excess_40d": -12.43,
+      "turnover_pct_3y": 1.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-27",
-      "excess_40d": -6.1,
-      "turnover_pct_3y": 37.2,
-      "tmt_share": 44.3
+      "excess_40d": -13.46,
+      "turnover_pct_3y": 1.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-28",
-      "excess_40d": -5.77,
-      "turnover_pct_3y": 36.8,
-      "tmt_share": 44.8
+      "excess_40d": -13.41,
+      "turnover_pct_3y": 2.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-05-29",
-      "excess_40d": -5.8,
-      "turnover_pct_3y": 36.5,
-      "tmt_share": 44.8
+      "excess_40d": -11.23,
+      "turnover_pct_3y": 8.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-01",
-      "excess_40d": -6.24,
-      "turnover_pct_3y": 35.9,
-      "tmt_share": 45.1
+      "excess_40d": -8.23,
+      "turnover_pct_3y": 27.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-02",
-      "excess_40d": -7.04,
-      "turnover_pct_3y": 34.1,
-      "tmt_share": 45.3
+      "excess_40d": -7.49,
+      "turnover_pct_3y": 28.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-03",
-      "excess_40d": -6.72,
-      "turnover_pct_3y": 32.8,
-      "tmt_share": 46.5
+      "excess_40d": -9.8,
+      "turnover_pct_3y": 6.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-04",
-      "excess_40d": -7.66,
-      "turnover_pct_3y": 30.8,
-      "tmt_share": 45.3
+      "excess_40d": -9.39,
+      "turnover_pct_3y": 9.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-05",
-      "excess_40d": -8.18,
-      "turnover_pct_3y": 33.0,
-      "tmt_share": 46.3
+      "excess_40d": -7.96,
+      "turnover_pct_3y": 6.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-08",
-      "excess_40d": -8.91,
-      "turnover_pct_3y": 28.7,
-      "tmt_share": 46.8
+      "excess_40d": -2.55,
+      "turnover_pct_3y": 25.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-09",
-      "excess_40d": -8.35,
-      "turnover_pct_3y": 28.2,
-      "tmt_share": 47.6
+      "excess_40d": -4.79,
+      "turnover_pct_3y": 21.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-10",
-      "excess_40d": -9.67,
-      "turnover_pct_3y": 27.1,
-      "tmt_share": 46.5
+      "excess_40d": -3.19,
+      "turnover_pct_3y": 21.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-11",
-      "excess_40d": -9.96,
-      "turnover_pct_3y": 27.4,
-      "tmt_share": 47.8
+      "excess_40d": -2.74,
+      "turnover_pct_3y": 11.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-12",
-      "excess_40d": -10.38,
-      "turnover_pct_3y": 24.7,
-      "tmt_share": 48.0
+      "excess_40d": -1.13,
+      "turnover_pct_3y": 30.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-15",
-      "excess_40d": -10.8,
-      "turnover_pct_3y": 24.0,
-      "tmt_share": 48.2
+      "excess_40d": -5.95,
+      "turnover_pct_3y": 35.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-16",
-      "excess_40d": -11.21,
-      "turnover_pct_3y": 23.5,
-      "tmt_share": 48.0
+      "excess_40d": -7.11,
+      "turnover_pct_3y": 5.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-17",
-      "excess_40d": -11.21,
-      "turnover_pct_3y": 23.8,
-      "tmt_share": 49.0
+      "excess_40d": -8.15,
+      "turnover_pct_3y": 0.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-18",
-      "excess_40d": -11.33,
-      "turnover_pct_3y": 20.4,
-      "tmt_share": 48.8
+      "excess_40d": -9.93,
+      "turnover_pct_3y": 8.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-22",
-      "excess_40d": -11.18,
-      "turnover_pct_3y": 22.5,
-      "tmt_share": 48.7
+      "excess_40d": -11.77,
+      "turnover_pct_3y": 4.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-23",
-      "excess_40d": -12.44,
-      "turnover_pct_3y": 21.6,
-      "tmt_share": 48.3
+      "excess_40d": -9.11,
+      "turnover_pct_3y": 7.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-24",
-      "excess_40d": -11.86,
-      "turnover_pct_3y": 21.0,
-      "tmt_share": 49.8
+      "excess_40d": -12.59,
+      "turnover_pct_3y": 4.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-25",
-      "excess_40d": -12.17,
-      "turnover_pct_3y": 19.3,
-      "tmt_share": 49.2
+      "excess_40d": -15.03,
+      "turnover_pct_3y": 2.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-26",
-      "excess_40d": -12.43,
-      "turnover_pct_3y": 19.5,
-      "tmt_share": 49.4
+      "excess_40d": -13.43,
+      "turnover_pct_3y": 0.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-29",
-      "excess_40d": -15.47,
-      "turnover_pct_3y": 18.4,
-      "tmt_share": 49.3
+      "excess_40d": -15.3,
+      "turnover_pct_3y": 1.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-06-30",
-      "excess_40d": -17.22,
-      "turnover_pct_3y": 16.8,
-      "tmt_share": 49.8
+      "excess_40d": -18.17,
+      "turnover_pct_3y": 1.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-01",
-      "excess_40d": -16.76,
-      "turnover_pct_3y": 17.4,
-      "tmt_share": 49.3
+      "excess_40d": -16.39,
+      "turnover_pct_3y": 0.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-02",
-      "excess_40d": -16.36,
-      "turnover_pct_3y": 19.2,
-      "tmt_share": 49.0
+      "excess_40d": -10.98,
+      "turnover_pct_3y": 2.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-03",
-      "excess_40d": -16.11,
-      "turnover_pct_3y": 19.1,
-      "tmt_share": 48.8
+      "excess_40d": -8.04,
+      "turnover_pct_3y": 2.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-06",
-      "excess_40d": -15.04,
-      "turnover_pct_3y": 19.8,
-      "tmt_share": 48.9
+      "excess_40d": -5.07,
+      "turnover_pct_3y": 5.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-07",
-      "excess_40d": -15.1,
-      "turnover_pct_3y": 20.6,
-      "tmt_share": 47.4
+      "excess_40d": -3.57,
+      "turnover_pct_3y": 5.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-08",
-      "excess_40d": -14.72,
-      "turnover_pct_3y": 23.5,
-      "tmt_share": 47.7
+      "excess_40d": -2.04,
+      "turnover_pct_3y": 6.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-09",
-      "excess_40d": -14.26,
-      "turnover_pct_3y": 21.6,
-      "tmt_share": 47.7
+      "excess_40d": -3.81,
+      "turnover_pct_3y": 1.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-10",
-      "excess_40d": -13.05,
-      "turnover_pct_3y": 23.1,
-      "tmt_share": 47.3
+      "excess_40d": -3.8,
+      "turnover_pct_3y": 0.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-13",
-      "excess_40d": -13.59,
-      "turnover_pct_3y": 24.7,
-      "tmt_share": 45.8
+      "excess_40d": -1.09,
+      "turnover_pct_3y": 14.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-14",
-      "excess_40d": -12.91,
-      "turnover_pct_3y": 26.6,
-      "tmt_share": 46.7
+      "excess_40d": -0.6,
+      "turnover_pct_3y": 26.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-15",
-      "excess_40d": -12.23,
-      "turnover_pct_3y": 24.5,
-      "tmt_share": 46.3
+      "excess_40d": 1.89,
+      "turnover_pct_3y": 28.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-16",
-      "excess_40d": -11.49,
-      "turnover_pct_3y": 27.0,
-      "tmt_share": 45.5
+      "excess_40d": 3.0,
+      "turnover_pct_3y": 15.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-17",
-      "excess_40d": -11.85,
-      "turnover_pct_3y": 28.4,
-      "tmt_share": 44.7
+      "excess_40d": 6.03,
+      "turnover_pct_3y": 36.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-20",
-      "excess_40d": -10.96,
-      "turnover_pct_3y": 29.0,
-      "tmt_share": 45.4
+      "excess_40d": 11.27,
+      "turnover_pct_3y": 61.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-21",
-      "excess_40d": -10.41,
-      "turnover_pct_3y": 28.6,
-      "tmt_share": 44.6
+      "excess_40d": 7.82,
+      "turnover_pct_3y": 50.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-22",
-      "excess_40d": -10.03,
-      "turnover_pct_3y": 30.6,
-      "tmt_share": 44.0
+      "excess_40d": 9.12,
+      "turnover_pct_3y": 33.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-23",
-      "excess_40d": -9.74,
-      "turnover_pct_3y": 31.3,
-      "tmt_share": 43.8
+      "excess_40d": 9.35,
+      "turnover_pct_3y": 36.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-24",
-      "excess_40d": -9.2,
-      "turnover_pct_3y": 32.0,
-      "tmt_share": 43.5
+      "excess_40d": 10.25,
+      "turnover_pct_3y": 50.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-27",
-      "excess_40d": -8.93,
-      "turnover_pct_3y": 32.5,
-      "tmt_share": 43.3
+      "excess_40d": 6.22,
+      "turnover_pct_3y": 45.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-28",
-      "excess_40d": -8.74,
-      "turnover_pct_3y": 33.7,
-      "tmt_share": 43.0
+      "excess_40d": 5.6,
+      "turnover_pct_3y": 53.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-29",
-      "excess_40d": -8.62,
-      "turnover_pct_3y": 34.1,
-      "tmt_share": 43.1
+      "excess_40d": 7.3,
+      "turnover_pct_3y": 44.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-30",
-      "excess_40d": -8.01,
-      "turnover_pct_3y": 34.2,
-      "tmt_share": 43.1
+      "excess_40d": 10.51,
+      "turnover_pct_3y": 58.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-07-31",
-      "excess_40d": -7.92,
-      "turnover_pct_3y": 35.0,
-      "tmt_share": 42.3
+      "excess_40d": 8.82,
+      "turnover_pct_3y": 56.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-03",
-      "excess_40d": -7.94,
-      "turnover_pct_3y": 37.0,
-      "tmt_share": 42.2
+      "excess_40d": 7.8,
+      "turnover_pct_3y": 62.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-04",
-      "excess_40d": -7.61,
-      "turnover_pct_3y": 36.3,
-      "tmt_share": 42.7
+      "excess_40d": 2.67,
+      "turnover_pct_3y": 51.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-05",
-      "excess_40d": -6.83,
-      "turnover_pct_3y": 36.4,
-      "tmt_share": 42.3
+      "excess_40d": 2.73,
+      "turnover_pct_3y": 24.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-06",
-      "excess_40d": -7.12,
-      "turnover_pct_3y": 38.3,
-      "tmt_share": 41.4
+      "excess_40d": 3.14,
+      "turnover_pct_3y": 29.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-07",
-      "excess_40d": -7.08,
-      "turnover_pct_3y": 39.8,
-      "tmt_share": 41.8
+      "excess_40d": 1.57,
+      "turnover_pct_3y": 14.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-10",
-      "excess_40d": -6.38,
-      "turnover_pct_3y": 38.2,
-      "tmt_share": 42.3
+      "excess_40d": 1.45,
+      "turnover_pct_3y": 15.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-11",
-      "excess_40d": -5.89,
-      "turnover_pct_3y": 39.2,
-      "tmt_share": 41.2
+      "excess_40d": 5.42,
+      "turnover_pct_3y": 25.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-12",
-      "excess_40d": -6.36,
-      "turnover_pct_3y": 41.7,
-      "tmt_share": 40.7
+      "excess_40d": 6.55,
+      "turnover_pct_3y": 17.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-13",
-      "excess_40d": -6.0,
-      "turnover_pct_3y": 41.7,
-      "tmt_share": 41.4
+      "excess_40d": 8.34,
+      "turnover_pct_3y": 5.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-14",
-      "excess_40d": -5.2,
-      "turnover_pct_3y": 40.7,
-      "tmt_share": 41.4
+      "excess_40d": 10.86,
+      "turnover_pct_3y": 7.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-17",
-      "excess_40d": -5.17,
-      "turnover_pct_3y": 42.5,
-      "tmt_share": 40.2
+      "excess_40d": 10.08,
+      "turnover_pct_3y": 3.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-18",
-      "excess_40d": -5.4,
-      "turnover_pct_3y": 44.4,
-      "tmt_share": 40.4
+      "excess_40d": 9.55,
+      "turnover_pct_3y": 12.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-19",
-      "excess_40d": -4.81,
-      "turnover_pct_3y": 43.5,
-      "tmt_share": 40.8
+      "excess_40d": 16.01,
+      "turnover_pct_3y": 44.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-20",
-      "excess_40d": -4.27,
-      "turnover_pct_3y": 43.8,
-      "tmt_share": 40.4
+      "excess_40d": 18.12,
+      "turnover_pct_3y": 38.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-21",
-      "excess_40d": -4.41,
-      "turnover_pct_3y": 45.6,
-      "tmt_share": 39.6
+      "excess_40d": 17.5,
+      "turnover_pct_3y": 40.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-24",
-      "excess_40d": -4.24,
-      "turnover_pct_3y": 46.4,
-      "tmt_share": 40.0
+      "excess_40d": 20.1,
+      "turnover_pct_3y": 63.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-25",
-      "excess_40d": -3.76,
-      "turnover_pct_3y": 46.0,
-      "tmt_share": 39.9
+      "excess_40d": 22.85,
+      "turnover_pct_3y": 54.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-26",
-      "excess_40d": -3.5,
-      "turnover_pct_3y": 47.1,
-      "tmt_share": 39.5
+      "excess_40d": 21.38,
+      "turnover_pct_3y": 58.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-27",
-      "excess_40d": -3.39,
-      "turnover_pct_3y": 48.0,
-      "tmt_share": 39.3
+      "excess_40d": 16.66,
+      "turnover_pct_3y": 38.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-28",
-      "excess_40d": -3.1,
-      "turnover_pct_3y": 48.5,
-      "tmt_share": 39.2
+      "excess_40d": 16.62,
+      "turnover_pct_3y": 26.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-08-31",
-      "excess_40d": -2.79,
-      "turnover_pct_3y": 48.9,
-      "tmt_share": 39.1
+      "excess_40d": 13.6,
+      "turnover_pct_3y": 67.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-01",
-      "excess_40d": -2.52,
-      "turnover_pct_3y": 49.9,
-      "tmt_share": 38.8
+      "excess_40d": 14.07,
+      "turnover_pct_3y": 71.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-02",
-      "excess_40d": -2.51,
-      "turnover_pct_3y": 50.7,
-      "tmt_share": 38.6
+      "excess_40d": 11.83,
+      "turnover_pct_3y": 61.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-03",
-      "excess_40d": -1.93,
-      "turnover_pct_3y": 50.8,
-      "tmt_share": 39.2
+      "excess_40d": 15.29,
+      "turnover_pct_3y": 60.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-04",
-      "excess_40d": -1.57,
-      "turnover_pct_3y": 50.6,
-      "tmt_share": 38.4
+      "excess_40d": 15.15,
+      "turnover_pct_3y": 33.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-07",
-      "excess_40d": -1.55,
-      "turnover_pct_3y": 53.2,
-      "tmt_share": 38.2
+      "excess_40d": 9.16,
+      "turnover_pct_3y": 56.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-08",
-      "excess_40d": -1.61,
-      "turnover_pct_3y": 53.0,
-      "tmt_share": 38.3
+      "excess_40d": 10.17,
+      "turnover_pct_3y": 40.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-09",
-      "excess_40d": -0.55,
-      "turnover_pct_3y": 52.7,
-      "tmt_share": 39.0
+      "excess_40d": 9.18,
+      "turnover_pct_3y": 42.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-10",
-      "excess_40d": -0.6,
-      "turnover_pct_3y": 53.2,
-      "tmt_share": 37.4
+      "excess_40d": 8.45,
+      "turnover_pct_3y": 50.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-11",
-      "excess_40d": -0.65,
-      "turnover_pct_3y": 56.5,
-      "tmt_share": 37.8
+      "excess_40d": 3.94,
+      "turnover_pct_3y": 59.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-14",
-      "excess_40d": -0.42,
-      "turnover_pct_3y": 54.6,
-      "tmt_share": 38.0
+      "excess_40d": -0.02,
+      "turnover_pct_3y": 51.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-15",
-      "excess_40d": 0.7,
-      "turnover_pct_3y": 55.1,
-      "tmt_share": 38.3
+      "excess_40d": 4.54,
+      "turnover_pct_3y": 30.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-16",
-      "excess_40d": 0.2,
-      "turnover_pct_3y": 56.4,
-      "tmt_share": 36.6
+      "excess_40d": 0.82,
+      "turnover_pct_3y": 25.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-17",
-      "excess_40d": 0.44,
-      "turnover_pct_3y": 58.7,
-      "tmt_share": 37.7
+      "excess_40d": 0.07,
+      "turnover_pct_3y": 20.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-18",
-      "excess_40d": 0.89,
-      "turnover_pct_3y": 56.5,
-      "tmt_share": 37.5
+      "excess_40d": -2.01,
+      "turnover_pct_3y": 12.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-21",
-      "excess_40d": 1.61,
-      "turnover_pct_3y": 58.1,
-      "tmt_share": 37.3
+      "excess_40d": -0.25,
+      "turnover_pct_3y": 20.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-22",
-      "excess_40d": 1.15,
-      "turnover_pct_3y": 59.2,
-      "tmt_share": 36.4
+      "excess_40d": -3.21,
+      "turnover_pct_3y": 8.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-23",
-      "excess_40d": 1.69,
-      "turnover_pct_3y": 60.2,
-      "tmt_share": 37.3
+      "excess_40d": -4.24,
+      "turnover_pct_3y": 6.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-24",
-      "excess_40d": 2.06,
-      "turnover_pct_3y": 59.3,
-      "tmt_share": 36.8
+      "excess_40d": -5.68,
+      "turnover_pct_3y": 26.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-28",
-      "excess_40d": 2.37,
-      "turnover_pct_3y": 60.9,
-      "tmt_share": 36.6
+      "excess_40d": -1.43,
+      "turnover_pct_3y": 37.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-29",
-      "excess_40d": 2.44,
-      "turnover_pct_3y": 61.5,
-      "tmt_share": 36.4
+      "excess_40d": -2.13,
+      "turnover_pct_3y": 48.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-09-30",
-      "excess_40d": 2.8,
-      "turnover_pct_3y": 62.0,
-      "tmt_share": 36.4
+      "excess_40d": 2.67,
+      "turnover_pct_3y": 52.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-08",
-      "excess_40d": 3.05,
-      "turnover_pct_3y": 62.4,
-      "tmt_share": 36.3
+      "excess_40d": 7.45,
+      "turnover_pct_3y": 59.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-09",
-      "excess_40d": 3.29,
-      "turnover_pct_3y": 64.0,
-      "tmt_share": 36.1
+      "excess_40d": 7.12,
+      "turnover_pct_3y": 58.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-12",
-      "excess_40d": 3.12,
-      "turnover_pct_3y": 64.3,
-      "tmt_share": 35.9
+      "excess_40d": 10.19,
+      "turnover_pct_3y": 76.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-13",
-      "excess_40d": 3.98,
-      "turnover_pct_3y": 64.7,
-      "tmt_share": 36.7
+      "excess_40d": 9.95,
+      "turnover_pct_3y": 70.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-14",
-      "excess_40d": 3.94,
-      "turnover_pct_3y": 64.4,
-      "tmt_share": 35.4
+      "excess_40d": 11.98,
+      "turnover_pct_3y": 76.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-15",
-      "excess_40d": 4.05,
-      "turnover_pct_3y": 68.1,
-      "tmt_share": 35.7
+      "excess_40d": 12.7,
+      "turnover_pct_3y": 77.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-16",
-      "excess_40d": 3.87,
-      "turnover_pct_3y": 66.5,
-      "tmt_share": 35.7
+      "excess_40d": 13.58,
+      "turnover_pct_3y": 70.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-19",
-      "excess_40d": 5.19,
+      "excess_40d": 14.31,
       "turnover_pct_3y": 67.3,
-      "tmt_share": 36.5
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-20",
-      "excess_40d": 4.59,
-      "turnover_pct_3y": 67.7,
-      "tmt_share": 34.5
+      "excess_40d": 14.2,
+      "turnover_pct_3y": 72.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-21",
-      "excess_40d": 4.83,
-      "turnover_pct_3y": 71.2,
-      "tmt_share": 35.7
+      "excess_40d": 12.68,
+      "turnover_pct_3y": 63.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-22",
-      "excess_40d": 4.99,
-      "turnover_pct_3y": 68.7,
-      "tmt_share": 35.5
+      "excess_40d": 9.19,
+      "turnover_pct_3y": 74.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-23",
-      "excess_40d": 5.95,
-      "turnover_pct_3y": 70.4,
-      "tmt_share": 35.6
+      "excess_40d": 7.35,
+      "turnover_pct_3y": 71.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-26",
-      "excess_40d": 5.33,
-      "turnover_pct_3y": 71.3,
-      "tmt_share": 34.4
+      "excess_40d": 9.61,
+      "turnover_pct_3y": 73.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-27",
-      "excess_40d": 5.81,
-      "turnover_pct_3y": 72.9,
-      "tmt_share": 35.4
+      "excess_40d": 9.62,
+      "turnover_pct_3y": 76.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-28",
-      "excess_40d": 6.07,
-      "turnover_pct_3y": 72.0,
-      "tmt_share": 35.0
+      "excess_40d": 9.1,
+      "turnover_pct_3y": 64.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-10-29",
-      "excess_40d": 6.38,
-      "turnover_pct_3y": 73.6,
+      "excess_40d": 11.6,
+      "turnover_pct_3y": 74.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-30",
-      "excess_40d": 6.5,
-      "turnover_pct_3y": 74.2,
-      "tmt_share": 34.8
+      "excess_40d": 15.42,
+      "turnover_pct_3y": 74.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-02",
-      "excess_40d": 6.69,
-      "turnover_pct_3y": 75.0,
-      "tmt_share": 35.1
+      "excess_40d": 13.35,
+      "turnover_pct_3y": 83.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-03",
-      "excess_40d": 6.87,
-      "turnover_pct_3y": 74.7,
-      "tmt_share": 35.0
+      "excess_40d": 14.33,
+      "turnover_pct_3y": 87.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-04",
-      "excess_40d": 7.13,
-      "turnover_pct_3y": 76.6,
-      "tmt_share": 35.1
+      "excess_40d": 11.1,
+      "turnover_pct_3y": 69.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-05",
-      "excess_40d": 6.75,
-      "turnover_pct_3y": 76.8,
-      "tmt_share": 35.0
+      "excess_40d": 9.0,
+      "turnover_pct_3y": 65.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-06",
-      "excess_40d": 7.6,
-      "turnover_pct_3y": 77.3,
-      "tmt_share": 36.2
+      "excess_40d": 10.99,
+      "turnover_pct_3y": 68.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-09",
-      "excess_40d": 7.57,
-      "turnover_pct_3y": 76.4,
-      "tmt_share": 35.2
+      "excess_40d": 10.66,
+      "turnover_pct_3y": 64.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-10",
-      "excess_40d": 7.69,
-      "turnover_pct_3y": 80.2,
-      "tmt_share": 35.5
+      "excess_40d": 11.51,
+      "turnover_pct_3y": 56.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-11",
-      "excess_40d": 7.27,
-      "turnover_pct_3y": 78.9,
-      "tmt_share": 35.8
+      "excess_40d": 9.41,
+      "turnover_pct_3y": 35.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-12",
-      "excess_40d": 8.58,
-      "turnover_pct_3y": 79.3,
-      "tmt_share": 36.9
+      "excess_40d": 8.94,
+      "turnover_pct_3y": 25.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-13",
-      "excess_40d": 8.08,
-      "turnover_pct_3y": 79.2,
-      "tmt_share": 35.3
+      "excess_40d": 10.63,
+      "turnover_pct_3y": 67.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-16",
-      "excess_40d": 8.19,
-      "turnover_pct_3y": 83.0,
-      "tmt_share": 36.3
+      "excess_40d": 14.2,
+      "turnover_pct_3y": 78.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-17",
-      "excess_40d": 8.15,
-      "turnover_pct_3y": 80.6,
-      "tmt_share": 36.6
+      "excess_40d": 14.44,
+      "turnover_pct_3y": 74.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-18",
-      "excess_40d": 9.26,
-      "turnover_pct_3y": 81.7,
-      "tmt_share": 37.1
+      "excess_40d": 14.74,
+      "turnover_pct_3y": 73.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-19",
-      "excess_40d": 8.55,
-      "turnover_pct_3y": 82.6,
-      "tmt_share": 35.9
+      "excess_40d": 16.68,
+      "turnover_pct_3y": 73.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-20",
-      "excess_40d": 8.87,
-      "turnover_pct_3y": 84.7,
-      "tmt_share": 37.1
+      "excess_40d": 18.9,
+      "turnover_pct_3y": 89.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-23",
-      "excess_40d": 9.1,
-      "turnover_pct_3y": 83.0,
-      "tmt_share": 37.1
+      "excess_40d": 18.45,
+      "turnover_pct_3y": 83.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-24",
-      "excess_40d": 9.58,
-      "turnover_pct_3y": 84.6,
-      "tmt_share": 37.2
+      "excess_40d": 17.29,
+      "turnover_pct_3y": 75.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-25",
-      "excess_40d": 9.3,
-      "turnover_pct_3y": 85.3,
-      "tmt_share": 36.9
+      "excess_40d": 19.16,
+      "turnover_pct_3y": 83.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-26",
-      "excess_40d": 9.63,
-      "turnover_pct_3y": 86.0,
-      "tmt_share": 37.5
+      "excess_40d": 20.7,
+      "turnover_pct_3y": 78.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-27",
-      "excess_40d": 9.8,
-      "turnover_pct_3y": 86.4,
-      "tmt_share": 37.5
+      "excess_40d": 14.71,
+      "turnover_pct_3y": 72.6,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-11-30",
-      "excess_40d": 10.14,
-      "turnover_pct_3y": 87.4,
-      "tmt_share": 37.3
+      "excess_40d": 10.07,
+      "turnover_pct_3y": 69.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-01",
-      "excess_40d": 9.88,
-      "turnover_pct_3y": 88.4,
-      "tmt_share": 36.9
+      "excess_40d": 12.01,
+      "turnover_pct_3y": 60.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-02",
-      "excess_40d": 10.67,
-      "turnover_pct_3y": 89.1,
-      "tmt_share": 37.8
+      "excess_40d": 9.68,
+      "turnover_pct_3y": 43.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-03",
-      "excess_40d": 10.91,
-      "turnover_pct_3y": 87.9,
-      "tmt_share": 36.8
+      "excess_40d": 6.97,
+      "turnover_pct_3y": 39.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-04",
-      "excess_40d": 11.03,
-      "turnover_pct_3y": 91.9,
-      "tmt_share": 36.4
+      "excess_40d": 8.21,
+      "turnover_pct_3y": 55.3,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-07",
-      "excess_40d": 10.63,
-      "turnover_pct_3y": 91.6,
-      "tmt_share": 36.6
+      "excess_40d": 8.59,
+      "turnover_pct_3y": 65.1,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-08",
-      "excess_40d": 11.77,
-      "turnover_pct_3y": 91.7,
-      "tmt_share": 37.3
+      "excess_40d": 7.19,
+      "turnover_pct_3y": 69.7,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-09",
-      "excess_40d": 11.7,
-      "turnover_pct_3y": 92.3,
-      "tmt_share": 36.1
+      "excess_40d": 5.27,
+      "turnover_pct_3y": 78.4,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-10",
-      "excess_40d": 11.82,
-      "turnover_pct_3y": 94.3,
-      "tmt_share": 36.2
+      "excess_40d": 4.89,
+      "turnover_pct_3y": 67.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-11",
-      "excess_40d": 12.1,
-      "turnover_pct_3y": 94.6,
-      "tmt_share": 36.2
+      "excess_40d": 4.73,
+      "turnover_pct_3y": 91.2,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-14",
-      "excess_40d": 13.1,
-      "turnover_pct_3y": 94.8,
-      "tmt_share": 36.4
+      "excess_40d": 5.02,
+      "turnover_pct_3y": 82.8,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-15",
-      "excess_40d": 13.01,
-      "turnover_pct_3y": 96.2,
-      "tmt_share": 35.0
+      "excess_40d": 6.82,
+      "turnover_pct_3y": 72.0,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-16",
-      "excess_40d": 13.6,
-      "turnover_pct_3y": 97.4,
-      "tmt_share": 35.4
+      "excess_40d": 6.98,
+      "turnover_pct_3y": 59.5,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-17",
-      "excess_40d": 12.92,
-      "turnover_pct_3y": 97.1,
-      "tmt_share": 35.7
+      "excess_40d": 5.56,
+      "turnover_pct_3y": 59.9,
+      "tmt_share": 34.9
     },
     {
       "date": "2026-12-18",
-      "excess_40d": 12.4,
-      "turnover_pct_3y": 98.9,
+      "excess_40d": 8.57,
+      "turnover_pct_3y": 61.8,
+      "tmt_share": 34.9
+    },
+    {
+      "date": "2026-12-21",
+      "excess_40d": 5.04,
+      "turnover_pct_3y": 58.9,
+      "tmt_share": 34.9
+    },
+    {
+      "date": "2026-12-22",
+      "excess_40d": 4.16,
+      "turnover_pct_3y": 55.8,
+      "tmt_share": 34.9
+    },
+    {
+      "date": "2026-12-23",
+      "excess_40d": 7.52,
+      "turnover_pct_3y": 73.0,
+      "tmt_share": 34.9
+    },
+    {
+      "date": "2026-12-24",
+      "excess_40d": 3.72,
+      "turnover_pct_3y": 62.2,
+      "tmt_share": 34.9
+    },
+    {
+      "date": "2026-12-25",
+      "excess_40d": 2.54,
+      "turnover_pct_3y": 63.8,
       "tmt_share": 34.9
     }
   ],
@@ -5487,11 +5463,11 @@
     "us10y": 4.28,
     "pe_ttm": 10.47,
     "pb": 0.88,
-    "turnover_pct_3y": 98.9,
-    "composite_crowding": 89.9,
-    "excess_40d": 12.4,
-    "excess_40d_temp": 86.9,
-    "seesaw_bias_temp": 86.9,
+    "turnover_pct_3y": 63.8,
+    "composite_crowding": 64.6,
+    "excess_40d": 2.54,
+    "excess_40d_temp": 64.52,
+    "seesaw_bias_temp": 97.26,
     "tmt_share": 34.9,
     "tmt_share_pct": 90.9,
     "rebalance_note": "2026-12-14 年度调样生效：煤炭权重 17.0%→6.6%，消费 10.2%→20.4%，股息率2由4.45%抬升至4.61%-4.77%（调样效应，非暴跌买点）",
@@ -5615,8 +5591,8 @@
       "code": "000688",
       "tier": "第一梯队 · 硬科技进攻",
       "corr": 0.31,
-      "chg_1d": -1.42,
-      "chg_20d": -6.85,
+      "chg_1d": -2.25,
+      "chg_20d": -8.29,
       "chg_h2": -38.35,
       "signal": "下半年大幅回撤，避险资金回流红利"
     },
@@ -5625,8 +5601,8 @@
       "code": "399006",
       "tier": "第一梯队 · 成长龙头",
       "corr": 0.34,
-      "chg_1d": -1.18,
-      "chg_20d": -5.4,
+      "chg_1d": -2.17,
+      "chg_20d": -10.72,
       "chg_h2": -45.79,
       "signal": "与红利日频呈鲜明反向跷跷板"
     },
