@@ -122,6 +122,10 @@
     }
   }
 
+  function hasRealAnomaly(item) {
+    return item.anomaly_max_level === 'critical' || item.anomaly_max_level === 'warn';
+  }
+
   function getFilteredItems() {
     if (!uiState.data || !Array.isArray(uiState.data.items)) return [];
     const q = uiState.searchQuery.trim().toLowerCase();
@@ -133,8 +137,9 @@
       if (uiState.safetyFilter === 'safe' && item.safety_level !== 'safe') return false;
       if (uiState.safetyFilter === 'warning' && item.safety_level !== 'warning') return false;
       if (uiState.safetyFilter === 'danger' && item.safety_level !== 'danger') return false;
+      if (uiState.safetyFilter === 'anomalous' && !hasRealAnomaly(item)) return false;
       if (q) {
-        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
+        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${item.anomaly_top_tag || ''} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -168,13 +173,15 @@
     let warning = 0;
     let danger = 0;
     let lowCrowdSafe = 0;
+    let anomalous = 0;
     for (const x of scoped) {
       if (x.safety_level === 'safe') safe += 1;
       else if (x.safety_level === 'warning') warning += 1;
       else if (x.safety_level === 'danger') danger += 1;
       if (isLowCrowdingSafe(x)) lowCrowdSafe += 1;
+      if (hasRealAnomaly(x)) anomalous += 1;
     }
-    return { total: scoped.length, safe, warning, danger, lowCrowdSafe };
+    return { total: scoped.length, safe, warning, danger, lowCrowdSafe, anomalous };
   }
 
   function renderSectorInsightHtml() {
@@ -232,6 +239,12 @@
         label: `伪高息红灯 ${c.danger}`,
         activeCls: 'active-danger',
         show: c.danger > 0,
+      },
+      {
+        id: 'anomalous',
+        label: `财报异常 ${c.anomalous}`,
+        activeCls: 'active-warn',
+        show: c.anomalous > 0,
       },
     ];
 
@@ -298,6 +311,16 @@
         const isExt = item.pool === 'core_leader';
         const hkTag = isHK ? '<span class="stock-hk-tag">港股通</span>' : '';
         const lowTag = isLowCrowdingSafe(item) ? '<span class="stock-low-tag">低拥挤</span>' : '';
+        const anomLvl = item.anomaly_max_level || 'none';
+        const anomTag =
+          anomLvl === 'critical'
+            ? `<span class="stock-anom-tag is-critical">! ${esc(item.anomaly_top_tag || '财报异常')}</span>`
+            : anomLvl === 'warn'
+              ? `<span class="stock-anom-tag is-warn">▲ ${esc(item.anomaly_top_tag || '需核实')}</span>`
+              : anomLvl === 'info'
+                ? `<span class="stock-anom-tag is-info">${esc(item.anomaly_top_tag || '周期提示')}</span>`
+                : '';
+
         const weightDisplay = isHK ? '港股通' : isExt ? '质量/低波' : `${Number(item.weight).toFixed(2)}%`;
         const priceDisplay = isHK ? `HK$${Number(item.price).toFixed(2)}` : Number(item.price).toFixed(2);
         const codeDisplay = isHK ? `${item.code}.HK` : item.code;
@@ -307,7 +330,7 @@
             <td>
               <div class="stock-name-main">
                 <span>${esc(item.name)}</span>
-                ${hkTag}${lowTag}
+                ${hkTag}${lowTag}${anomTag}
               </div>
               <div class="stock-sub-line">
                 <span class="num">${esc(codeDisplay)}</span>
@@ -376,7 +399,8 @@
     if (
       (uiState.safetyFilter === 'low_crowd_safe' && (counts.lowCrowdSafe === 0 || uiState.selectedSectorId)) ||
       (uiState.safetyFilter === 'danger' && counts.danger === 0) ||
-      (uiState.safetyFilter === 'warning' && counts.warning === 0)
+      (uiState.safetyFilter === 'warning' && counts.warning === 0) ||
+      (uiState.safetyFilter === 'anomalous' && counts.anomalous === 0)
     ) {
       uiState.safetyFilter = 'all';
     }
@@ -740,18 +764,38 @@
 
     const redCount = frauds.filter((f) => f.effTriggered).length;
     const passCount = factors.filter((f) => f.effPassed).length;
-    const score = factors.reduce((acc, f) => acc + (f.effPassed ? Number(f.weight) : 0), 0);
+    const rawScore = factors.reduce((acc, f) => acc + (f.effPassed ? Number(f.weight) : 0), 0);
+    const anomalies = Array.isArray(base.anomalies) ? base.anomalies : [];
+    const critAnoms = anomalies.filter((a) => a.severity === 'critical');
 
+    const isModified =
+      frauds.some((f) => f.effTriggered !== Boolean(f.triggered)) ||
+      factors.some((f) => f.effPassed !== Boolean(f.passed));
+
+    let score = rawScore;
     let level = 'safe';
-    if (redCount > 0) level = 'danger';
-    else if (score < 70) level = 'warning';
+    if (redCount > 0) {
+      score = 0;
+      level = 'danger';
+    } else if (!isModified && critAnoms.length > 0) {
+      score = Math.min(rawScore, 58);
+      level = 'warning';
+    } else if (rawScore < 70) {
+      level = 'warning';
+    }
 
     const spread = getStockSpread(item);
     let verdictTitle = '';
     let verdictAdvice = '';
     if (level === 'danger') {
-      verdictTitle = `触发 ${redCount} 项伪高息红灯 · 一票否决`;
-      verdictAdvice = '高息表象下存在盈利断崖、透支派息或高杠杆偿债隐患，建议回避，切勿仅因静态股息率高而接飞刀。';
+      verdictTitle = base.verdict_title && !isModified ? base.verdict_title : `触发 ${redCount} 项伪高息红灯 · 一票否决`;
+      verdictAdvice =
+        base.verdict_advice && !isModified
+          ? base.verdict_advice
+          : '高息表象下存在分红中断、盈利断崖、透支派息或高杠杆偿债隐患，建议回避，切勿仅因静态股息率高而接飞刀。';
+    } else if (!isModified && critAnoms.length > 0) {
+      verdictTitle = `检出 ${critAnoms.length} 项高危财报异常 · 已自动降级拦截`;
+      verdictAdvice = `核心异常：${critAnoms.slice(0, 2).map((a) => a.title).join('、')}。系统已自动拦截高分评价，请务必先查看下方「财报异常提醒」拆解内情。`;
     } else if (level === 'warning') {
       verdictTitle = `质地得分 ${score} 分 · 存在短板需留意`;
       verdictAdvice = '未触发一票否决红灯，但股债息差、现金流覆盖或风险补偿尚有缺口，建议等待回调或对比同板块高分标的。';
@@ -765,10 +809,6 @@
       verdictTitle = `质地过关（${score}分）· 稳健红利底仓`;
       verdictAdvice = `无排雷红灯，6 项硬指标通过 ${passCount}/6 项，股债利差 ${spread >= 0 ? '+' : ''}${spread.toFixed(2)}%，可作为中证红利稳健配置观察。`;
     }
-
-    const isModified =
-      frauds.some((f) => f.effTriggered !== Boolean(f.triggered)) ||
-      factors.some((f) => f.effPassed !== Boolean(f.passed));
 
     return { frauds, factors, redCount, passCount, score, level, verdictTitle, verdictAdvice, isModified };
   }
@@ -929,6 +969,93 @@
       .join('');
 
     const logic = item.audit.logic || {};
+    const anomalies = Array.isArray(item.audit.anomalies) ? item.audit.anomalies : [];
+    const critCount = anomalies.filter((a) => a.severity === 'critical').length;
+    const warnCount = anomalies.filter((a) => a.severity === 'warn').length;
+    const hasProfitDistortion = anomalies.some((a) =>
+      ['low_base_surge', 'non_recurring_boost', 'rev_profit_diverge'].includes(a.id)
+    );
+
+    const ANOM_RULES_HTML = `
+      <div class="info-tip-box anom-rules-box">
+        <div style="font-weight:700;color:var(--ink-primary);margin-bottom:4px">系统自动为您交叉排查的 10 类财报异常（财务小白避坑清单）</div>
+        <div><strong>1. 分红断供 / 缩水</strong>：近 18 个月停发分红，或年度每股分红较上年锐减 ≥40%。</div>
+        <div><strong>2. 上年 / 本期亏损</strong>：上一完整财年或本期出现亏损，盈利底座脆弱。</div>
+        <div><strong>3. 非经常损益注水</strong>：扣非主业亏损、暴跌或非经常收益占净利 ≥45%（卖资产/炒股假暴增）。</div>
+        <div><strong>4. 低基数暴增幻觉</strong>：去年亏损或微利基数极低，算出三四位数增速但年化 ROE 仍很低。</div>
+        <div><strong>5. 营收与利润背离</strong>：营业收入在下滑（≤-5%），净利润却反向暴涨（≥+40%）。</div>
+        <div><strong>6. 纸面富贵（现金流偏弱）</strong>：经营现金流不到账面利润的一半，或不足以覆盖现金分红。</div>
+        <div><strong>7. 盈利孱弱</strong>：年化 ROE 过低（非银行 &lt;5%、银行 &lt;6%），赚钱效率不如稳健理财。</div>
+        <div><strong>8. 超额透支派息</strong>：非金融分红率 &gt;95%，属于分光甚至吃老本式分红。</div>
+        <div><strong>9. 股息率畸高（≥8%）</strong>：市场往往在用下跌提前定价来年业绩或分红下调。</div>
+        <div><strong>10. 业绩骤降 / 周期高景气</strong>：区分主业真暴增的周期高点（勿线性外推）与业绩滑坡（≤-25%）。</div>
+      </div>`;
+
+    let anomalySectionHtml = '';
+    if (!anomalies.length) {
+      anomalySectionHtml = `
+        <div class="anom-section-wrap">
+          <div class="anom-clear-strip">
+            <div class="anom-clear-left">
+              <span class="check-status-dot ok" aria-hidden="true">✓</span>
+              <span><strong>财报异常排查通过</strong> · 无上年亏损、低基数暴增或非经常注水</span>
+            </div>
+            <button class="info-btn" type="button" data-audit-tip="anom-rules" aria-label="查看十维异常排查标准" aria-expanded="false">?</button>
+          </div>
+          <div class="collapsible-tray" data-audit-tip-tray="anom-rules">
+            <div class="collapsible-inner">${ANOM_RULES_HTML}</div>
+          </div>
+        </div>`;
+    } else {
+      const countSummary = [
+        critCount > 0 ? `${critCount} 项高危` : '',
+        warnCount > 0 ? `${warnCount} 项核实` : '',
+        critCount === 0 && warnCount === 0 ? `${anomalies.length} 项提示` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
+      const anomCardsHtml = anomalies
+        .map((a) => {
+          const icon = a.severity === 'critical' ? '!' : a.severity === 'warn' ? '▲' : 'i';
+          const sevCls = a.severity === 'critical' ? 'sev-critical' : a.severity === 'warn' ? 'sev-warn' : 'sev-info';
+          return `
+            <div class="anom-card ${sevCls}">
+              <div class="anom-card-head">
+                <span class="anom-sev-dot ${sevCls}" aria-hidden="true">${icon}</span>
+                <span class="anom-card-title">${esc(a.title)}</span>
+                <span class="anom-card-tag ${sevCls}">${esc(a.tag)}</span>
+              </div>
+              <div class="anom-card-detail">${esc(a.detail)}</div>
+              <div class="anom-card-action"><strong>避坑建议：</strong>${esc(a.action)}</div>
+            </div>`;
+        })
+        .join('');
+
+      anomalySectionHtml = `
+        <div class="anom-section-wrap">
+          <div class="audit-section-head">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="audit-section-title">财报异常提醒</span>
+              <span class="anom-summary-pill ${critCount > 0 ? 'is-critical' : warnCount > 0 ? 'is-warn' : 'is-info'}">${countSummary}</span>
+            </div>
+            <button class="idx-help-trigger" type="button" data-audit-tip="anom-rules" aria-label="查看十维异常排查标准" aria-expanded="false" style="padding:2px 5px 2px 8px;font-size:11px">
+              <span>排查标准</span>
+              <span class="info-btn" aria-hidden="true">?</span>
+            </button>
+          </div>
+          <div class="collapsible-tray" data-audit-tip-tray="anom-rules">
+            <div class="collapsible-inner">${ANOM_RULES_HTML}</div>
+          </div>
+          <div class="anom-card-list">${anomCardsHtml}</div>
+        </div>`;
+    }
+
+    const profitSubText = hasProfitDistortion
+      ? item.ded_profit_yoy != null && Number(item.ded_profit_yoy) < 0
+        ? `归母 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}% · 扣非 ${Number(item.ded_profit_yoy).toFixed(1)}%`
+        : `净利 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}%（异常失真）`
+      : `净利同比 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}%`;
 
     body.classList.toggle('sim-active', uiState.auditSimMode);
     body.innerHTML = `
@@ -950,6 +1077,8 @@
         </div>
       </div>
 
+      ${anomalySectionHtml}
+
       <div>
         <div class="audit-kpi-grid">
           <div class="audit-kpi-tile">
@@ -965,10 +1094,10 @@
             <div class="audit-kpi-val" style="color:${spread >= 2.2 ? '#0D9488' : 'var(--status-warn)'}">${spread >= 0 ? '+' : ''}${spread.toFixed(2)}%</div>
             <div class="audit-kpi-sub">10Y国债 ${effectiveCn10y().toFixed(2)}%</div>
           </div>
-          <div class="audit-kpi-tile">
+          <div class="audit-kpi-tile ${hasProfitDistortion ? 'is-anom-kpi' : ''}">
             <div class="audit-kpi-label">盈利与增速</div>
             <div class="audit-kpi-val">ROE ${Number(item.roe).toFixed(1)}%</div>
-            <div class="audit-kpi-sub">净利同比 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}%</div>
+            <div class="audit-kpi-sub" ${hasProfitDistortion ? 'style="color:var(--status-danger);font-weight:700"' : ''}>${profitSubText}</div>
           </div>
           <div class="audit-kpi-tile">
             <div class="audit-kpi-head">

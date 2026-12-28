@@ -3327,6 +3327,251 @@ body {
   line-height: 1.45;
 }
 
+/* ---------------- Financial Anomaly Radar (Dark-Cockpit 3-Tier Alerts) ---------------- */
+.idx-help-trigger.active .info-btn {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.stock-anom-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 5px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.stock-anom-tag.is-critical {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+}
+
+.stock-anom-tag.is-warn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
+.stock-anom-tag.is-info {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284C7;
+}
+
+[data-theme="dark"] .stock-anom-tag.is-info {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38BDF8;
+}
+
+.anom-section-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.anom-clear-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--status-ok-bg);
+  border: 1px solid rgba(21, 128, 61, 0.18);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.anom-clear-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.anom-clear-left strong {
+  color: var(--status-ok);
+}
+
+.anom-summary-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.anom-summary-pill.is-critical {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+}
+
+.anom-summary-pill.is-warn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
+.anom-summary-pill.is-info {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284C7;
+}
+
+[data-theme="dark"] .anom-summary-pill.is-info {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38BDF8;
+}
+
+.anom-rules-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.anom-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.anom-card {
+  border-radius: var(--radius-sm);
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.anom-card.sev-critical {
+  background: rgba(220, 38, 38, 0.055);
+  border-color: rgba(220, 38, 38, 0.30);
+}
+
+.anom-card.sev-warn {
+  background: rgba(180, 83, 9, 0.055);
+  border-color: rgba(180, 83, 9, 0.28);
+}
+
+.anom-card.sev-info {
+  background: rgba(2, 132, 199, 0.055);
+  border-color: rgba(2, 132, 199, 0.24);
+}
+
+[data-theme="dark"] .anom-card.sev-critical {
+  background: rgba(248, 113, 113, 0.10);
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+[data-theme="dark"] .anom-card.sev-warn {
+  background: rgba(251, 191, 36, 0.09);
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+[data-theme="dark"] .anom-card.sev-info {
+  background: rgba(56, 189, 248, 0.09);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.anom-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.anom-sev-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.anom-sev-dot.sev-critical {
+  background: var(--status-danger);
+  color: #FFFFFF;
+}
+
+.anom-sev-dot.sev-warn {
+  background: var(--status-warn);
+  color: #FFFFFF;
+}
+
+.anom-sev-dot.sev-info {
+  background: #0284C7;
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .anom-sev-dot.sev-critical,
+[data-theme="dark"] .anom-sev-dot.sev-warn,
+[data-theme="dark"] .anom-sev-dot.sev-info {
+  color: #0D1219;
+}
+
+.anom-card-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.3;
+  flex: 1;
+  min-width: 0;
+}
+
+.anom-card-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.anom-card-tag.sev-critical {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+}
+
+.anom-card-tag.sev-warn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
+.anom-card-tag.sev-info {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0284C7;
+}
+
+[data-theme="dark"] .anom-card-tag.sev-info {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38BDF8;
+}
+
+.anom-card-detail {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.anom-card-action {
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--ink-primary);
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.audit-kpi-tile.is-anom-kpi {
+  border-color: rgba(220, 38, 38, 0.34);
+  background: rgba(220, 38, 38, 0.04);
+}
+
 @media (max-width: 355px) {
   .sector-row-btn {
     grid-template-columns: 78px 1fr 44px;
