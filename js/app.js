@@ -60,6 +60,10 @@
     fibHighIdx: null,
     openDisclosures: new Set(),
     openInfoTips: new Set(),
+    indicesWindow: '5y',
+    indicesSort: 'steadiness',
+    openIndexCards: new Set(),
+    indicesGlossaryOpen: false,
     txFormOpen: false,
     pendingBackupData: null,
     manualOverride: loadJSON(STORAGE_KEYS.MANUAL_OVERRIDE, null),
@@ -210,7 +214,14 @@
           btn.setAttribute('aria-expanded', 'false');
         } else {
           state.openDisclosures.add(id);
-          if (wrap) wrap.classList.add('open');
+          if (wrap) {
+            wrap.classList.add('open');
+            if (window.DividendMotion) {
+              requestAnimationFrame(() => {
+                wrap.querySelectorAll('.segmented').forEach((seg) => window.DividendMotion.syncSegmentedThumb(seg, true));
+              });
+            }
+          }
           btn.setAttribute('aria-expanded', 'true');
         }
       });
@@ -914,40 +925,268 @@
           .join('')}
       </div>`;
 
+    // ---------------- 七大主流红利指数：跨领域全收益稳健度对比模块 ----------------
+    function mmScore(val, halfPoint) {
+      if (val <= 0) return Math.max(4, Math.min(15, 15 + val * 32));
+      return Math.max(15, Math.min(100, 15 + 85 * (val / (val + halfPoint))));
+    }
+
+    function getIndexMetrics(idx, winKey, cn10yVal) {
+      const rm = idx.risk_metrics || {};
+      const base = rm[winKey] || rm['5y'] || {
+        cagr: 0,
+        ann_vol: 16,
+        down_dev: 11,
+        max_dd: Number(idx.max_dd_6y) || -20,
+        sharpe: 0,
+        sortino: 0,
+        calmar: 0,
+        steadiness: 50,
+        rf_used: cn10yVal,
+        span: '',
+      };
+      const rfClamped = Math.max(1.0, Math.min(3.5, Number(cn10yVal) || 1.55));
+      const rfBase = Number(base.rf_used) || rfClamped;
+      let sharpe = Number(base.sharpe) || 0;
+      let sortino = Number(base.sortino) || 0;
+      const calmar = Number(base.calmar) || 0;
+      const cagr = Number(base.cagr) || 0;
+      const annVol = Number(base.ann_vol) || 16;
+      const downDev = Number(base.down_dev) || 11;
+      const maxDd = Number(base.max_dd);
+      let steadiness = Number(base.steadiness) || 50;
+
+      // 当用户手动校准 10Y 国债收益率时，同步重算夏普/索提诺与稳健分，保持全局口径一致
+      if (Math.abs(rfClamped - rfBase) >= 0.05) {
+        sharpe = annVol > 0.1 ? Math.round(((cagr - rfClamped) / annVol) * 100) / 100 : 0;
+        sortino = downDev > 0.1 ? Math.round(((cagr - rfClamped) / downDev) * 100) / 100 : 0;
+        const sCa = mmScore(calmar, 0.28);
+        const sSo = mmScore(sortino, 0.40);
+        const sSh = mmScore(sharpe, 0.28);
+        const sDd = Math.max(12, Math.min(100, 100 - Math.max(0, Math.abs(maxDd) - 10) * 2.8));
+        steadiness = Math.round(0.35 * sCa + 0.25 * sSo + 0.20 * sSh + 0.20 * sDd);
+      }
+
+      const spread = Number(idx.dy_after_tax) - Number(cn10yVal);
+      let tier = { cls: 'tier-weak', label: '偏弱/左侧' };
+      if (steadiness >= 75) tier = { cls: 'tier-best', label: '稳健首选' };
+      else if (steadiness >= 65) tier = { cls: 'tier-good', label: '均衡稳健' };
+      else if (steadiness >= 45) tier = { cls: 'tier-mid', label: '高波权衡' };
+
+      return {
+        cagr,
+        annVol,
+        downDev,
+        maxDd,
+        sharpe,
+        sortino,
+        calmar,
+        steadiness,
+        rfUsed: rfClamped,
+        span: base.span || '',
+        spread,
+        tier,
+      };
+    }
+
+    function ratioTone(key, val) {
+      if (key === 'sharpe') return val >= 0.7 ? 'ok' : val >= 0.45 ? 'cool' : val >= 0.2 ? 'warn' : 'danger';
+      if (key === 'sortino') return val >= 1.0 ? 'ok' : val >= 0.65 ? 'cool' : val >= 0.3 ? 'warn' : 'danger';
+      return val >= 0.7 ? 'ok' : val >= 0.5 ? 'cool' : val >= 0.25 ? 'warn' : 'danger';
+    }
+
+    function buildIndicesDynamicParts(winKey, sortKey, cn10yVal) {
+      const enriched = raw.indices_comparison.map((idx) => ({
+        idx,
+        m: getIndexMetrics(idx, winKey, cn10yVal),
+      }));
+
+      const bestSteadiness = enriched.slice().sort((a, b) => b.m.steadiness - a.m.steadiness || b.m.calmar - a.m.calmar)[0];
+      const shallowestDd = enriched.slice().sort((a, b) => b.m.maxDd - a.m.maxDd)[0];
+      const maxSharpe = Math.max(...enriched.map((x) => x.m.sharpe));
+      const maxSortino = Math.max(...enriched.map((x) => x.m.sortino));
+      const maxCalmar = Math.max(...enriched.map((x) => x.m.calmar));
+      const barBaseSh = Math.max(0.6, maxSharpe);
+      const barBaseSo = Math.max(0.85, maxSortino);
+      const barBaseCa = Math.max(0.75, maxCalmar);
+
+      const hkItem = enriched.find((x) => x.idx.code === '930914');
+      const winLabel = winKey === '5y' ? '近5年全周期' : '近3年阶段';
+      const verdictHint =
+        winKey === '5y'
+          ? hkItem && hkItem.m.maxDd <= -25
+            ? `${bestSteadiness.idx.name}综合稳健居首（卡玛 ${bestSteadiness.m.calmar.toFixed(2)}）；${hkItem.idx.name}虽年化更高，但5年回撤 ${hkItem.m.maxDd.toFixed(1)}% 拉低卡玛至 ${hkItem.m.calmar.toFixed(2)}，宜作卫星仓分批配置。`
+            : `${bestSteadiness.idx.name}在完整牛熊与风格切换周期中风险收益比最优，适合作为压舱底仓参考。`
+          : `近3年${bestSteadiness.idx.name}领跑（夏普 ${bestSteadiness.m.sharpe.toFixed(2)} · 卡玛 ${bestSteadiness.m.calmar.toFixed(2)}）；阶段弹性偏强，建议切回「近5年全周期」交叉检验深回撤承压能力。`;
+
+      const verdictHtml = `
+        <div class="idx-verdict-top">
+          <span class="idx-verdict-pill">${winLabel}系统结论</span>
+          <span class="idx-verdict-rf num">Rf = 10Y国债 ${Number(cn10yVal).toFixed(2)}%</span>
+        </div>
+        <div class="idx-verdict-headline">
+          稳健榜首 <strong>${esc(bestSteadiness.idx.name)}</strong>（${bestSteadiness.m.steadiness}分）· 回撤最浅 <strong>${esc(shallowestDd.idx.name)}</strong>（${shallowestDd.m.maxDd.toFixed(1)}%）
+        </div>
+        <div class="idx-verdict-note">${esc(verdictHint)}</div>`;
+
+      const sorted = enriched.slice().sort((a, b) => {
+        const getVal = (x) => {
+          if (sortKey === 'sharpe') return x.m.sharpe;
+          if (sortKey === 'sortino') return x.m.sortino;
+          if (sortKey === 'calmar') return x.m.calmar;
+          if (sortKey === 'dy') return Number(x.idx.dy_after_tax) || 0;
+          return x.m.steadiness;
+        };
+        const diff = getVal(b) - getVal(a);
+        if (Math.abs(diff) > 1e-6) return diff;
+        return b.m.calmar - a.m.calmar;
+      });
+
+      const listHtml = sorted
+        .map(({ idx, m }, rankIdx) => {
+          const isOpen = state.openIndexCards.has(idx.code);
+          const isHK = idx.code === '930914';
+          const shBest = m.sharpe >= maxSharpe - 0.005 && maxSharpe > 0;
+          const soBest = m.sortino >= maxSortino - 0.005 && maxSortino > 0;
+          const caBest = m.calmar >= maxCalmar - 0.005 && maxCalmar > 0;
+          const barW = (val, base) => (val <= 0 ? 4 : Math.max(8, Math.min(100, (val / base) * 100))).toFixed(1);
+
+          const renderRatioCell = (key, label, val, base, isBest) => {
+            const safeVal = Math.abs(val) < 0.005 ? 0 : val;
+            const tone = ratioTone(key, safeVal);
+            const isFocus = sortKey === key;
+            return `
+              <div class="idx-ratio-tile ${isFocus ? 'is-focus' : ''}">
+                <div class="idx-ratio-head">
+                  <span class="idx-ratio-lbl">${label}</span>
+                  ${isBest ? '<span class="idx-best-tag">最高</span>' : ''}
+                </div>
+                <div class="idx-ratio-val num tone-${tone}">${safeVal.toFixed(2)}</div>
+                <div class="idx-ratio-track">
+                  <div class="idx-ratio-fill tone-${tone}" style="width:${barW(safeVal, base)}%"></div>
+                </div>
+              </div>`;
+          };
+
+          return `
+            <div class="idx-card ${rankIdx === 0 ? 'is-leader' : ''} ${isOpen ? 'is-open' : ''}" data-idx-card="${esc(idx.code)}">
+              <button class="idx-card-trigger" type="button" data-toggle-idx-card="${esc(idx.code)}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                <div class="idx-card-head">
+                  <div class="idx-card-title-group">
+                    <span class="idx-rank-num num ${rankIdx === 0 ? 'is-top1' : ''}">#${rankIdx + 1}</span>
+                    <div style="min-width:0">
+                      <div class="idx-card-name-row">
+                        <span class="idx-card-name">${esc(idx.name)}</span>
+                        ${isHK ? '<span class="stock-hk-tag">港股通</span>' : ''}
+                      </div>
+                      <div class="idx-card-sub">ETF ${esc(idx.etf)} · ${esc(idx.role)}</div>
+                    </div>
+                  </div>
+                  <div class="idx-score-group">
+                    <span class="idx-tier-badge ${m.tier.cls}">${m.tier.label} <strong class="num">${m.steadiness}</strong></span>
+                    <svg class="idx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+
+                <div class="idx-ratio-grid">
+                  ${renderRatioCell('sharpe', '夏普', m.sharpe, barBaseSh, shBest)}
+                  ${renderRatioCell('sortino', '索提诺', m.sortino, barBaseSo, soBest)}
+                  ${renderRatioCell('calmar', '卡玛', m.calmar, barBaseCa, caBest)}
+                </div>
+
+                <div class="idx-anchor-strip">
+                  <div class="idx-anchor-item ${sortKey === 'dy' ? 'is-focus' : ''}">
+                    <span class="idx-anchor-lbl">${isHK ? '税后股息' : '实得股息'}</span>
+                    <strong class="num">${Number(idx.dy_after_tax).toFixed(2)}%</strong>
+                  </div>
+                  <div class="idx-anchor-item">
+                    <span class="idx-anchor-lbl">股债利差</span>
+                    <strong class="num" style="color:#0D9488">+${m.spread.toFixed(2)}%</strong>
+                  </div>
+                  <div class="idx-anchor-item">
+                    <span class="idx-anchor-lbl">年化全收益</span>
+                    <strong class="num ${m.cagr >= 0 ? 'up-text' : 'down-text'}">${m.cagr >= 0 ? '+' : ''}${m.cagr.toFixed(1)}%</strong>
+                  </div>
+                  <div class="idx-anchor-item">
+                    <span class="idx-anchor-lbl">区间回撤</span>
+                    <strong class="num down-text">${m.maxDd.toFixed(1)}%</strong>
+                  </div>
+                </div>
+              </button>
+
+              <div class="collapsible-tray ${isOpen ? 'open' : ''}" data-idx-tray="${esc(idx.code)}">
+                <div class="collapsible-inner">
+                  <div class="idx-detail-body">
+                    <div class="idx-detail-grid">
+                      <div><span>年化波动率</span><strong class="num">${m.annVol.toFixed(1)}%</strong></div>
+                      <div><span>下行波动率</span><strong class="num">${m.downDev.toFixed(1)}%</strong></div>
+                      <div><span>PE / PB</span><strong class="num">${Number(idx.pe).toFixed(1)} / ${Number(idx.pb).toFixed(2)}</strong></div>
+                      <div><span>6年深回撤</span><strong class="num down-text">${Number(idx.max_dd_6y).toFixed(1)}%</strong></div>
+                    </div>
+                    ${idx.fit_advice ? `<div class="idx-detail-line"><strong>配置定位：</strong>${esc(idx.fit_advice)}</div>` : ''}
+                    <div class="idx-detail-line"><strong>结构看点：</strong>${esc(idx.highlight)}</div>
+                    <div class="idx-detail-meta">
+                      口径：${esc(idx.tr_source || idx.tr_code || idx.code)}${m.span ? ` · 统计区间 ${esc(m.span)}` : ''}${isHK ? ` · 税前股息 ${Number(idx.dy_raw).toFixed(2)}%（已扣20%–28%税）` : ''}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      return { verdictHtml, listHtml, bestSteadiness };
+    }
+
+    const cn10yNum = Number(inputs.cn10y);
+    const init5ySummary = buildIndicesDynamicParts('5y', 'steadiness', cn10yNum).bestSteadiness;
+    const indicesSummaryLine = `近5年稳健榜首：${init5ySummary.idx.name}（卡玛 ${init5ySummary.m.calmar.toFixed(2)} · 夏普 ${init5ySummary.m.sharpe.toFixed(2)} · 索提诺 ${init5ySummary.m.sortino.toFixed(2)}）`;
+    const initParts = buildIndicesDynamicParts(state.indicesWindow, state.indicesSort, cn10yNum);
+
+    const sortOptions = [
+      { id: 'steadiness', label: '综合稳健' },
+      { id: 'calmar', label: '卡玛' },
+      { id: 'sortino', label: '索提诺' },
+      { id: 'sharpe', label: '夏普' },
+      { id: 'dy', label: '实得股息' },
+    ];
+
     const indicesHtml = `
-      <div class="scroll-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>指数 / ETF</th>
-              <th class="table-num">实得股息率</th>
-              <th class="table-num">股债利差</th>
-              <th class="table-num">6年回撤</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${raw.indices_comparison
-              .map((idx) => {
-                const dy = idx.dy_after_tax;
-                const sp = dy - Number(inputs.cn10y);
-                const isHK = idx.code === '930914';
-                return `
-                  <tr>
-                    <td>
-                      <div style="font-weight:700">${esc(idx.name)}</div>
-                      <div class="sector-sub">${esc(idx.role)} · ETF ${esc(idx.etf)}</div>
-                    </td>
-                    <td class="table-num" style="font-weight:700">
-                      ${dy.toFixed(2)}%
-                      ${isHK ? `<div class="sector-sub">已扣税 · 税前${idx.dy_raw.toFixed(1)}%</div>` : ''}
-                    </td>
-                    <td class="table-num" style="color:#0D9488">+${sp.toFixed(2)}%</td>
-                    <td class="table-num down-text">${idx.max_dd_6y.toFixed(1)}%</td>
-                  </tr>`;
-              })
-              .join('')}
-          </tbody>
-        </table>
+      <div class="idx-cmp-wrap" id="indices-cmp-wrap">
+        <div class="idx-verdict-box" id="indices-cmp-verdict">${initParts.verdictHtml}</div>
+
+        <div class="idx-toolbar">
+          <div class="segmented idx-win-seg" id="seg-indices-win">
+            <button class="seg-btn ${state.indicesWindow === '5y' ? 'active' : ''}" type="button" data-idx-win="5y">近5年全周期</button>
+            <button class="seg-btn ${state.indicesWindow === '3y' ? 'active' : ''}" type="button" data-idx-win="3y">近3年</button>
+          </div>
+          <button class="idx-help-trigger ${state.indicesGlossaryOpen ? 'active' : ''}" id="btn-idx-glossary" type="button" aria-expanded="${state.indicesGlossaryOpen ? 'true' : 'false'}">
+            <span>指标说明</span>
+            <span class="info-btn ${state.indicesGlossaryOpen ? 'active' : ''}" aria-hidden="true">?</span>
+          </button>
+        </div>
+
+        <div class="collapsible-tray ${state.indicesGlossaryOpen ? 'open' : ''}" id="indices-glossary-tray">
+          <div class="collapsible-inner">
+            <div class="info-tip-box idx-glossary-box">
+              <div><strong>夏普比率 (Sharpe)｜总性价比</strong>：<code>(年化全收益 − 无风险利率) ÷ 年化波动率</code>。衡量每承受 1 份总波动换回多少超额收益（≥0.5 良好，≥0.8 优秀）。</div>
+              <div><strong>索提诺比率 (Sortino)｜抗跌性价比</strong>：<code>(年化全收益 − 无风险利率) ÷ 下行波动率</code>。<strong>只惩罚下跌波动、不惩罚上涨拉升</strong>，比夏普更贴合红利长期持有体感（≥0.7 良好，≥1.0 优秀）。</div>
+              <div><strong>卡玛比率 (Calmar)｜抗回撤性价比</strong>：<code>年化全收益 ÷ 区间最大回撤</code>。衡量“最惨挨那一刀”换来的复利效率，挑选稳健底仓最硬核指标（≥0.6 稳健，≥0.8 极佳）。</div>
+              <div class="idx-glossary-foot">统一基于中证官方<strong>全收益指数</strong>（含分红再投资）及 159758 后复权日线计算，无风险利率实时锚定 10Y 国债收益率；综合稳健分由卡玛(35%)+索提诺(25%)+夏普(20%)+回撤防线(20%)非饱和合成。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="idx-sort-row" id="indices-sort-row" role="group" aria-label="排序维度">
+          ${sortOptions
+            .map(
+              (o) =>
+                `<button class="filter-pill idx-sort-pill ${state.indicesSort === o.id ? 'active' : ''}" type="button" data-idx-sort="${o.id}" aria-pressed="${state.indicesSort === o.id ? 'true' : 'false'}">${o.label}</button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="idx-card-list" id="indices-cmp-list">${initParts.listHtml}</div>
       </div>`;
 
     container.innerHTML = `
@@ -1019,11 +1258,95 @@
         </div>
       </div>
 
-      ${renderDisclosure('seesaw_indices', '七大主流红利指数对比', '港股通已自动按 20%–28% 折算税后实得股息率', indicesHtml)}
+      ${renderDisclosure('seesaw_indices', '七大主流红利指数对比', indicesSummaryLine, indicesHtml)}
       ${renderDisclosure('seesaw_etf', '头部红利 ETF 资金流监测', etfSummaryLine, etfFlowsHtml)}
     `;
 
     bindCommonInteractions(container);
+
+    // 绑定七大红利指数稳健对比交互（全程原地更新，绝不跳滚动条或收起抽屉）
+    const bindIndexCards = () => {
+      container.querySelectorAll('[data-toggle-idx-card]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          haptic();
+          const code = btn.getAttribute('data-toggle-idx-card');
+          const card = btn.closest('.idx-card');
+          const tray = container.querySelector(`[data-idx-tray="${code}"]`);
+          const isOpen = state.openIndexCards.has(code);
+          if (isOpen) {
+            state.openIndexCards.delete(code);
+            if (card) card.classList.remove('is-open');
+            if (tray) tray.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+          } else {
+            state.openIndexCards.add(code);
+            if (card) card.classList.add('is-open');
+            if (tray) tray.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+    };
+
+    const refreshIndicesInPlace = () => {
+      const parts = buildIndicesDynamicParts(state.indicesWindow, state.indicesSort, cn10yNum);
+      const vEl = document.getElementById('indices-cmp-verdict');
+      const lEl = document.getElementById('indices-cmp-list');
+      if (vEl) vEl.innerHTML = parts.verdictHtml;
+      if (lEl) {
+        lEl.innerHTML = parts.listHtml;
+        bindIndexCards();
+      }
+    };
+
+    bindIndexCards();
+
+    const segWin = document.getElementById('seg-indices-win');
+    container.querySelectorAll('[data-idx-win]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextWin = btn.getAttribute('data-idx-win');
+        if (nextWin === state.indicesWindow) return;
+        haptic();
+        state.indicesWindow = nextWin;
+        container.querySelectorAll('[data-idx-win]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-idx-win') === nextWin);
+        });
+        if (window.DividendMotion && segWin) {
+          window.DividendMotion.syncSegmentedThumb(segWin, false);
+        }
+        refreshIndicesInPlace();
+      });
+    });
+
+    container.querySelectorAll('[data-idx-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextSort = btn.getAttribute('data-idx-sort');
+        if (nextSort === state.indicesSort) return;
+        haptic();
+        state.indicesSort = nextSort;
+        container.querySelectorAll('[data-idx-sort]').forEach((b) => {
+          const act = b.getAttribute('data-idx-sort') === nextSort;
+          b.classList.toggle('active', act);
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+        });
+        refreshIndicesInPlace();
+      });
+    });
+
+    const glossaryBtn = document.getElementById('btn-idx-glossary');
+    const glossaryTray = document.getElementById('indices-glossary-tray');
+    if (glossaryBtn && glossaryTray) {
+      glossaryBtn.addEventListener('click', () => {
+        haptic();
+        state.indicesGlossaryOpen = !state.indicesGlossaryOpen;
+        glossaryBtn.classList.toggle('active', state.indicesGlossaryOpen);
+        glossaryBtn.setAttribute('aria-expanded', state.indicesGlossaryOpen ? 'true' : 'false');
+        const qDot = glossaryBtn.querySelector('.info-btn');
+        if (qDot) qDot.classList.toggle('active', state.indicesGlossaryOpen);
+        glossaryTray.classList.toggle('open', state.indicesGlossaryOpen);
+      });
+    }
+
     window.DividendCharts.renderSeesawChart(
       document.getElementById('chart-seesaw'),
       document.getElementById('seesaw-readout'),

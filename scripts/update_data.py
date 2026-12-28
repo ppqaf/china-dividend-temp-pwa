@@ -512,6 +512,7 @@ def build_seed_history() -> Dict[str, Any]:
                 "name": "中证红利",
                 "code": "000922",
                 "tr_code": "H00922",
+                "tr_source": "中证全收益 H00922",
                 "etf": "515080",
                 "style": "传统纯红利",
                 "dy_raw": 4.61,
@@ -520,12 +521,18 @@ def build_seed_history() -> Dict[str, Any]:
                 "pb": 0.88,
                 "max_dd_6y": -19.8,
                 "role": "核心主基准",
+                "fit_advice": "行业分散度高，适合作为 A 股红利基准底仓与温度计主锚",
                 "highlight": "2026.12调样去周期化：煤炭17%→6.6%，消费翻倍至20.4%",
+                "risk_metrics": {
+                    "5y": {"cagr": 6.91, "ann_vol": 15.65, "down_dev": 11.4, "max_dd": -14.53, "sharpe": 0.34, "sortino": 0.47, "calmar": 0.48, "steadiness": 68, "rf_used": 1.55, "span": "2021-12-28~2026-12-25"},
+                    "3y": {"cagr": 9.5, "ann_vol": 15.38, "down_dev": 10.9, "max_dd": -14.53, "sharpe": 0.52, "sortino": 0.73, "calmar": 0.65, "steadiness": 74, "rf_used": 1.55, "span": "2023-12-28~2026-12-25"},
+                },
             },
             {
                 "name": "中证红利低波",
                 "code": "H30269",
                 "tr_code": "H20269",
+                "tr_source": "中证全收益 H20269",
                 "etf": "512890",
                 "style": "红利+低波",
                 "dy_raw": 5.00,
@@ -534,12 +541,18 @@ def build_seed_history() -> Dict[str, Any]:
                 "pb": 0.78,
                 "max_dd_6y": -15.4,
                 "role": "类债防御风向标",
+                "fit_advice": "跨周期回撤浅、卡玛与索提诺领跑，最适合追求省心复利的压舱底仓",
                 "highlight": "金融底色强（银行超54%），12月新规降单股上限至10%",
+                "risk_metrics": {
+                    "5y": {"cagr": 10.41, "ann_vol": 15.42, "down_dev": 10.94, "max_dd": -14.0, "sharpe": 0.57, "sortino": 0.81, "calmar": 0.74, "steadiness": 78, "rf_used": 1.55, "span": "2021-12-28~2026-12-25"},
+                    "3y": {"cagr": 12.21, "ann_vol": 14.79, "down_dev": 10.35, "max_dd": -14.0, "sharpe": 0.72, "sortino": 1.03, "calmar": 0.87, "steadiness": 81, "rf_used": 1.55, "span": "2023-12-28~2026-12-25"},
+                },
             },
             {
                 "name": "上证红利",
                 "code": "000015",
-                "tr_code": "—",
+                "tr_code": "H00015",
+                "tr_source": "中证全收益 H00015",
                 "etf": "510880",
                 "style": "传统纯红利",
                 "dy_raw": 4.70,
@@ -548,12 +561,18 @@ def build_seed_history() -> Dict[str, Any]:
                 "pb": 0.84,
                 "max_dd_6y": -21.2,
                 "role": "沪市高息周期副屏",
+                "fit_advice": "沪市蓝筹高息代表，近5年回撤控制仅次于低波系列，流动性极佳",
                 "highlight": "2026.12新增公用事业、医药生物、轻工制造",
+                "risk_metrics": {
+                    "5y": {"cagr": 9.86, "ann_vol": 16.06, "down_dev": 11.38, "max_dd": -13.85, "sharpe": 0.52, "sortino": 0.73, "calmar": 0.71, "steadiness": 76, "rf_used": 1.55, "span": "2021-12-28~2026-12-25"},
+                    "3y": {"cagr": 12.25, "ann_vol": 16.03, "down_dev": 11.15, "max_dd": -13.85, "sharpe": 0.67, "sortino": 0.96, "calmar": 0.88, "steadiness": 80, "rf_used": 1.55, "span": "2023-12-28~2026-12-25"},
+                },
             },
             {
                 "name": "红利低波100",
                 "code": "930955",
-                "tr_code": "—",
+                "tr_code": "H20955",
+                "tr_source": "中证全收益 H20955",
                 "etf": "515100",
                 "style": "红利+低波",
                 "dy_raw": 4.45,
@@ -562,12 +581,18 @@ def build_seed_history() -> Dict[str, Any]:
                 "pb": 0.86,
                 "max_dd_6y": -13.6,
                 "role": "稳健均衡底仓",
-                "highlight": "银行权重仅20.4%，近6年最大回撤13.6%最低",
+                "fit_advice": "波动率与最大回撤双项最低且行业不偏科，适合厌恶剧烈波动的长期配置",
+                "highlight": "银行权重仅20.4%，近5年最大回撤 13.6% 全场最浅",
+                "risk_metrics": {
+                    "5y": {"cagr": 8.84, "ann_vol": 14.59, "down_dev": 10.41, "max_dd": -13.6, "sharpe": 0.5, "sortino": 0.7, "calmar": 0.65, "steadiness": 75, "rf_used": 1.55, "span": "2021-12-28~2026-12-25"},
+                    "3y": {"cagr": 9.59, "ann_vol": 14.57, "down_dev": 10.18, "max_dd": -13.6, "sharpe": 0.55, "sortino": 0.79, "calmar": 0.7, "steadiness": 77, "rf_used": 1.55, "span": "2023-12-28~2026-12-25"},
+                },
             },
             {
                 "name": "中证央企红利",
                 "code": "000825",
-                "tr_code": "—",
+                "tr_code": "H00825",
+                "tr_source": "中证全收益 H00825",
                 "etf": "561580",
                 "style": "央企主题",
                 "dy_raw": 4.49,
@@ -576,12 +601,18 @@ def build_seed_history() -> Dict[str, Any]:
                 "pb": 0.83,
                 "max_dd_6y": -20.5,
                 "role": "央企价值重估",
+                "fit_advice": "夏普与索提诺领跑 A 股红利，兼顾央企市值管理与分红稳定性",
                 "highlight": "覆盖国资委/财政部实控央企，增配火电与国有大行",
+                "risk_metrics": {
+                    "5y": {"cagr": 10.77, "ann_vol": 15.7, "down_dev": 10.85, "max_dd": -17.47, "sharpe": 0.59, "sortino": 0.85, "calmar": 0.62, "steadiness": 75, "rf_used": 1.55, "span": "2021-12-28~2026-12-25"},
+                    "3y": {"cagr": 16.26, "ann_vol": 15.35, "down_dev": 10.36, "max_dd": -17.47, "sharpe": 0.96, "sortino": 1.42, "calmar": 0.93, "steadiness": 83, "rf_used": 1.55, "span": "2023-12-28~2026-12-25"},
+                },
             },
             {
                 "name": "中证红利质量",
                 "code": "931468",
-                "tr_code": "—",
+                "tr_code": "159758(后复权)",
+                "tr_source": "ETF 159758 后复权",
                 "etf": "159758",
                 "style": "红利+质量",
                 "dy_raw": 3.94,
@@ -590,12 +621,18 @@ def build_seed_history() -> Dict[str, Any]:
                 "pb": 1.62,
                 "max_dd_6y": -22.8,
                 "role": "进攻质量弹性",
+                "fit_advice": "偏消费医药白马，防御性弱于纯低波红利，更适合顺周期左侧博弹性",
                 "highlight": "6因子盈利质量打分，偏消费医药制造，反弹弹性居首",
+                "risk_metrics": {
+                    "5y": {"cagr": -0.06, "ann_vol": 19.21, "down_dev": 13.42, "max_dd": -28.77, "sharpe": -0.08, "sortino": -0.12, "calmar": 0.0, "steadiness": 17, "rf_used": 1.55, "span": "2021-12-28~2026-12-28"},
+                    "3y": {"cagr": 6.04, "ann_vol": 20.69, "down_dev": 13.6, "max_dd": -24.39, "sharpe": 0.22, "sortino": 0.33, "calmar": 0.25, "steadiness": 51, "rf_used": 1.55, "span": "2023-12-28~2026-12-28"},
+                },
             },
             {
                 "name": "港股通高股息",
                 "code": "930914",
                 "tr_code": "H20914",
+                "tr_source": "中证全收益 H20914",
                 "etf": "513530",
                 "style": "离岸高息",
                 "dy_raw": 6.18,
@@ -604,7 +641,12 @@ def build_seed_history() -> Dict[str, Any]:
                 "pb": 0.62,
                 "max_dd_6y": -31.8,
                 "role": "离岸估值洼地",
+                "fit_advice": "高息高波典型：近3年领涨，但5年最大回撤超34%，适合作为卫星仓或分批定投",
                 "highlight": "账面超6%，个人经港股通扣20%-28%红利税后实得约4.7%-4.9%",
+                "risk_metrics": {
+                    "5y": {"cagr": 14.13, "ann_vol": 21.68, "down_dev": 15.16, "max_dd": -34.1, "sharpe": 0.58, "sortino": 0.83, "calmar": 0.41, "steadiness": 61, "rf_used": 1.55, "span": "2021-12-28~2026-12-24"},
+                    "3y": {"cagr": 21.62, "ann_vol": 19.47, "down_dev": 14.13, "max_dd": -17.43, "sharpe": 1.03, "sortino": 1.42, "calmar": 1.24, "steadiness": 85, "rf_used": 1.55, "span": "2023-12-28~2026-12-24"},
+                },
             },
         ],
         "counterparties": [
@@ -1020,6 +1062,233 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
+# 七大主流红利指数全收益风险调整指标引擎（夏普 / 索提诺 / 卡玛 / 综合稳健分）
+# ---------------------------------------------------------------------------
+
+INDEX_TR_SOURCES: Dict[str, Tuple[str, str]] = {
+    "000922": ("csindex", "H00922"),    # 中证红利全收益
+    "H30269": ("csindex", "H20269"),    # 中证红利低波全收益
+    "000015": ("csindex", "H00015"),    # 上证红利全收益
+    "930955": ("csindex", "H20955"),    # 红利低波100全收益
+    "000825": ("csindex", "H00825"),    # 中证央企红利全收益
+    "931468": ("tx_hfq",  "sz159758"),  # 红利质量ETF 后复权（还原分红再投资全收益）
+    "930914": ("csindex", "H20914"),    # 港股通高股息全收益
+}
+
+
+def _mm_ratio_score(val: float, half_point: float) -> float:
+    """跨领域借鉴生物化学 Michaelis-Menten 饱和曲线：避免高分扎堆封顶，同时保留低分区分度"""
+    if val <= 0.0:
+        return clamp(15.0 + val * 32.0, 4.0, 15.0)
+    return clamp(15.0 + 85.0 * (val / (val + half_point)), 15.0, 100.0)
+
+
+def compute_index_window_metrics(series: List[Tuple[str, float]], rf_pct: float) -> Optional[Dict[str, Any]]:
+    """基于全收益日线序列计算夏普比率、索提诺比率、卡玛比率及综合稳健评分"""
+    if len(series) < 120:
+        return None
+    dates = [x[0] for x in series]
+    prices = [x[1] for x in series]
+    if prices[0] <= 0 or prices[-1] <= 0:
+        return None
+
+    rets = [(prices[i] / prices[i - 1]) - 1.0 for i in range(1, len(prices)) if prices[i - 1] > 0]
+    if len(rets) < 100:
+        return None
+
+    d0 = dt.date.fromisoformat(dates[0])
+    d1 = dt.date.fromisoformat(dates[-1])
+    years = max((d1 - d0).days / 365.25, 0.5)
+    n_py = len(rets) / years
+
+    rf_clamped = clamp(float(rf_pct), 1.0, 3.5)
+    rf_ann = rf_clamped / 100.0
+
+    cagr = (prices[-1] / prices[0]) ** (1.0 / years) - 1.0
+    mean_r = sum(rets) / len(rets)
+    var_r = sum((r - mean_r) ** 2 for r in rets) / max(len(rets) - 1, 1)
+    ann_vol = math.sqrt(var_r) * math.sqrt(n_py)
+
+    # Sortino 下行标准差：相对日度无风险收益 MAR，对全部样本求下方半方差（机构标准口径）
+    rf_daily = (1.0 + rf_ann) ** (1.0 / n_py) - 1.0
+    down_sq = [min(0.0, r - rf_daily) ** 2 for r in rets]
+    down_dev = math.sqrt(sum(down_sq) / len(rets)) * math.sqrt(n_py)
+
+    peak = prices[0]
+    mdd = 0.0
+    for p in prices:
+        if p > peak:
+            peak = p
+        dd = (p - peak) / peak
+        if dd < mdd:
+            mdd = dd
+
+    sharpe = (cagr - rf_ann) / ann_vol if ann_vol > 1e-9 else 0.0
+    sortino = (cagr - rf_ann) / down_dev if down_dev > 1e-9 else 0.0
+    calmar = cagr / abs(mdd) if abs(mdd) > 1e-9 else 0.0
+
+    # 综合稳健度评分（0–100）：卡玛 35% + 索提诺 25% + 夏普 20% + 回撤防线 20%
+    s_calmar = _mm_ratio_score(calmar, 0.28)
+    s_sortino = _mm_ratio_score(sortino, 0.40)
+    s_sharpe = _mm_ratio_score(sharpe, 0.28)
+    s_dd_guard = clamp(100.0 - max(0.0, abs(mdd * 100.0) - 10.0) * 2.8, 12.0, 100.0)
+    steadiness = int(round(0.35 * s_calmar + 0.25 * s_sortino + 0.20 * s_sharpe + 0.20 * s_dd_guard))
+
+    def _r2(v: float) -> float:
+        rv = round(v, 2)
+        return 0.0 if abs(rv) < 0.005 else rv
+
+    return {
+        "cagr": _r2(cagr * 100.0),
+        "ann_vol": _r2(ann_vol * 100.0),
+        "down_dev": _r2(down_dev * 100.0),
+        "max_dd": _r2(mdd * 100.0),
+        "sharpe": _r2(sharpe),
+        "sortino": _r2(sortino),
+        "calmar": _r2(calmar),
+        "steadiness": steadiness,
+        "rf_used": round(rf_clamped, 2),
+        "span": f"{dates[0]}~{dates[-1]}",
+    }
+
+
+def _fetch_csindex_tr_series(index_code: str, start_ymd: str, end_ymd: str) -> List[Tuple[str, float]]:
+    import urllib.request
+
+    url = (
+        f"https://www.csindex.com.cn/csindex-home/perf/index-perf"
+        f"?indexCode={index_code}&startDate={start_ymd}&endDate={end_ymd}"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
+            "Referer": "https://www.csindex.com.cn/",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    rows = payload.get("data") or []
+    out: List[Tuple[str, float]] = []
+    for r in rows:
+        td = str(r.get("tradeDate") or "")
+        cl = r.get("close")
+        if len(td) == 8 and cl is not None and float(cl) > 0:
+            out.append((f"{td[:4]}-{td[4:6]}-{td[6:8]}", float(cl)))
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def _fetch_tx_hfq_series(sym: str, start_iso: str, end_iso: str) -> List[Tuple[str, float]]:
+    import urllib.request
+
+    url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sym},day,{start_iso},{end_iso},1600,hfq"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    node = (payload.get("data") or {}).get(sym) or {}
+    rows = node.get("hfqday") or node.get("day") or []
+    out: List[Tuple[str, float]] = []
+    for r in rows:
+        if len(r) >= 3 and float(r[2]) > 0:
+            out.append((str(r[0])[:10], float(r[2])))
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def update_indices_risk_metrics(history: Dict[str, Any], live_mode: bool) -> Dict[str, Any]:
+    """合并种子元信息并在联网模式下实时拉取 7 大红利指数近 5 年/3 年全收益风险调整指标"""
+    seed_list = build_seed_history()["indices_comparison"]
+    existing_map = {str(x.get("code")): dict(x) for x in history.get("indices_comparison", [])}
+
+    merged: List[Dict[str, Any]] = []
+    for s_item in seed_list:
+        code = str(s_item["code"])
+        rec = dict(s_item)
+        if code in existing_map:
+            old = existing_map[code]
+            for keep_k in ("dy_raw", "dy_after_tax", "pe", "pb"):
+                if old.get(keep_k) is not None:
+                    rec[keep_k] = old[keep_k]
+            if isinstance(old.get("risk_metrics"), dict) and old["risk_metrics"].get("5y"):
+                rec["risk_metrics"] = old["risk_metrics"]
+        merged.append(rec)
+
+    rf_pct = float(history.get("latest_inputs", {}).get("cn10y", 1.55))
+
+    if not live_mode:
+        history["indices_comparison"] = merged
+        return {
+            "ok": True,
+            "source": "七大红利指数全收益风险比率（夏普/索提诺/卡玛）",
+            "msg": f"离线基线校验：已加载 7 大指数近 5 年/3 年全收益指标（Rf={rf_pct:.2f}%）",
+        }
+
+    today = dt.date.today()
+    start_5y_date = today - dt.timedelta(days=5 * 365 + 5)
+    start_3y_iso = (today - dt.timedelta(days=3 * 365 + 2)).isoformat()
+    start_5y_ymd = start_5y_date.strftime("%Y%m%d")
+    start_5y_iso = start_5y_date.isoformat()
+    end_ymd = today.strftime("%Y%m%d")
+    end_iso = today.isoformat()
+
+    ok_count = 0
+    for rec in merged:
+        code = str(rec["code"])
+        src_spec = INDEX_TR_SOURCES.get(code)
+        if not src_spec:
+            continue
+        kind, sym = src_spec
+        series: List[Tuple[str, float]] = []
+        try:
+            if kind == "csindex":
+                series = _fetch_csindex_tr_series(sym, start_5y_ymd, end_ymd)
+            else:
+                series = _fetch_tx_hfq_series(sym, start_5y_iso, end_iso)
+                if len(series) < 200:
+                    try:
+                        import akshare as ak  # type: ignore
+
+                        etf_code = sym[2:]
+                        df_e = ak.fund_etf_hist_em(
+                            symbol=etf_code,
+                            period="daily",
+                            start_date=start_5y_ymd,
+                            end_date=end_ymd,
+                            adjust="hfq",
+                        )
+                        if df_e is not None and len(df_e) >= 120:
+                            series = [
+                                (str(r["日期"])[:10], float(r["收盘"]))
+                                for _, r in df_e.iterrows()
+                                if float(r["收盘"]) > 0
+                            ]
+                    except Exception:
+                        pass
+        except Exception as exc:
+            print(f"[WARN] index TR fetch skip ({code}/{sym}): {exc}", file=sys.stderr)
+            continue
+
+        m5 = compute_index_window_metrics(series, rf_pct)
+        series_3y = [x for x in series if x[0] >= start_3y_iso]
+        m3 = compute_index_window_metrics(series_3y, rf_pct)
+        if m5 and m3:
+            rec["risk_metrics"] = {"5y": m5, "3y": m3}
+            ok_count += 1
+
+    history["indices_comparison"] = merged
+    return {
+        "ok": ok_count > 0,
+        "source": "七大红利指数全收益风险比率（CSIndex全收益 + 159758后复权）",
+        "msg": (
+            f"更新成功：{ok_count}/7 只指数已刷新近 5 年/3 年夏普、索提诺与卡玛比率（Rf={rf_pct:.2f}%）"
+            if ok_count > 0
+            else "本次未能连接全收益日线接口，已沿用上期可靠风险比率"
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
 # 组装前端 dashboard_data.json
 # ---------------------------------------------------------------------------
 
@@ -1350,6 +1619,20 @@ def main() -> int:
         history["etf_flows"] = merged_etfs
     except Exception as exc:
         print(f"[WARN] etf_flows merge skip: {exc}", file=sys.stderr)
+
+    # 4c. 刷新七大主流红利指数近 5 年/3 年全收益夏普、索提诺、卡玛比率与稳健度评分
+    try:
+        idx_risk_st = update_indices_risk_metrics(history, live_mode=not args.offline_recompute)
+        source_status["indices_risk_metrics"] = idx_risk_st
+        if idx_risk_st.get("ok") and not args.offline_recompute:
+            live_mode = True
+    except Exception as exc:
+        print(f"[WARN] indices_risk_metrics failed: {exc}", file=sys.stderr)
+        source_status["indices_risk_metrics"] = {
+            "ok": False,
+            "source": "七大红利指数全收益风险比率（夏普/索提诺/卡玛）",
+            "msg": "本次未刷新全收益风险比率，已沿用上期可靠数据",
+        }
 
     # 5. 构建/更新 中证红利 000922（100只）+ 红利质量/低波核心龙头全景体检数据集
     try:
