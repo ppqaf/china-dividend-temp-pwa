@@ -2356,6 +2356,7 @@ body {
   font-weight: 700;
   color: var(--ink-primary);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   line-height: 1.25;
@@ -3572,6 +3573,234 @@ body {
   background: rgba(220, 38, 38, 0.04);
 }
 
+/* ---------------- Ex-Dividend Short-Term Trading Rhythm (Dark Cockpit) ---------------- */
+.stock-ex-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-ex-tag.is-warn {
+  background: rgba(217, 119, 6, 0.14);
+  color: #B45309;
+}
+
+.stock-ex-tag.is-info {
+  background: rgba(13, 148, 136, 0.13);
+  color: #0F766E;
+}
+
+[data-theme="dark"] .stock-ex-tag.is-warn {
+  background: rgba(251, 191, 36, 0.16);
+  color: #FBBF24;
+}
+
+[data-theme="dark"] .stock-ex-tag.is-info {
+  background: rgba(45, 212, 191, 0.16);
+  color: #2DD4BF;
+}
+
+.rhythm-section-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.rhythm-card {
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: background-color var(--dur-base) var(--ease-spring),
+              border-color var(--dur-base) var(--ease-spring);
+}
+
+.rhythm-card.tone-warn {
+  background: rgba(217, 119, 6, 0.065);
+  border-color: rgba(180, 83, 9, 0.30);
+}
+
+.rhythm-card.tone-info {
+  background: rgba(13, 148, 136, 0.055);
+  border-color: rgba(13, 148, 136, 0.26);
+}
+
+[data-theme="dark"] .rhythm-card.tone-warn {
+  background: rgba(251, 191, 36, 0.09);
+  border-color: rgba(251, 191, 36, 0.30);
+}
+
+[data-theme="dark"] .rhythm-card.tone-info {
+  background: rgba(45, 212, 191, 0.09);
+  border-color: rgba(45, 212, 191, 0.26);
+}
+
+.rhythm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rhythm-head-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rhythm-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.rhythm-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rhythm-badge.tone-warn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
+.rhythm-badge.tone-info {
+  background: rgba(13, 148, 136, 0.14);
+  color: #0F766E;
+}
+
+[data-theme="dark"] .rhythm-badge.tone-info {
+  background: rgba(45, 212, 191, 0.18);
+  color: #2DD4BF;
+}
+
+.rhythm-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 8px 6px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+.rhythm-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  min-width: 0;
+  z-index: 1;
+}
+
+.rhythm-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: calc(50% + 10px);
+  right: calc(-50% + 10px);
+  height: 1.5px;
+  background: var(--border-strong);
+  z-index: 0;
+}
+
+.rhythm-step.is-done:not(:last-child)::after {
+  background: #0D9488;
+}
+
+.rhythm-step-node {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink-tertiary);
+}
+
+.rhythm-step.is-done .rhythm-step-node {
+  background: #0D9488;
+  border-color: #0D9488;
+  color: #FFFFFF;
+}
+
+.rhythm-step.is-active .rhythm-step-node {
+  background: var(--status-warn);
+  border-color: var(--status-warn);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+}
+
+.rhythm-card.tone-info .rhythm-step.is-active .rhythm-step-node {
+  background: #0D9488;
+  border-color: #0D9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+}
+
+.rhythm-step-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+  line-height: 1.2;
+}
+
+.rhythm-step-val {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rhythm-step.is-pending .rhythm-step-val {
+  color: var(--ink-secondary);
+}
+
+.rhythm-headline {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.rhythm-detail {
+  font-size: 12px;
+  line-height: 1.52;
+  color: var(--ink-secondary);
+}
+
+.rhythm-action {
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--ink-primary);
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-strong);
+}
+
 @media (max-width: 355px) {
   .sector-row-btn {
     grid-template-columns: 78px 1fr 44px;
@@ -3597,6 +3826,9 @@ body {
   .idx-anchor-strip {
     grid-template-columns: repeat(2, 1fr);
     gap: 6px 8px;
+  }
+  .rhythm-step-val {
+    font-size: 10.5px;
   }
 }
 

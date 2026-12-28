@@ -172,6 +172,22 @@ def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict
                 pb = _safe_float(f[58]) if (is_hk_stock and len(f) > 58) else _safe_float(f[46])
                 dy_pre_tax = _safe_float(f[47]) if (is_hk_stock and len(f) > 47) else None
                 ttm_div_hkd = _safe_float(f[72]) if (is_hk_stock and len(f) > 72) else None
+                high_52w = _safe_float(f[48]) if (is_hk_stock and len(f) > 49) else (_safe_float(f[67]) if len(f) > 68 else None)
+                low_52w = _safe_float(f[49]) if (is_hk_stock and len(f) > 49) else (_safe_float(f[68]) if len(f) > 68 else None)
+                pos_52w = None
+                gain_from_52w_low = None
+                if (
+                    price > 0
+                    and high_52w is not None
+                    and low_52w is not None
+                    and low_52w > 0
+                    and high_52w > low_52w
+                    and low_52w <= price * 1.15
+                    and high_52w >= price * 0.85
+                ):
+                    pos_52w = round(max(0.0, min(100.0, (price - low_52w) / (high_52w - low_52w) * 100.0)), 1)
+                    gain_from_52w_low = round(((price / low_52w) - 1.0) * 100.0, 1)
+
                 ts_digits = "".join(ch for ch in str(f[30]) if ch.isdigit())
                 td = f"{ts_digits[:4]}-{ts_digits[4:6]}-{ts_digits[6:8]}" if len(ts_digits) >= 8 else ""
 
@@ -186,6 +202,10 @@ def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict
                     "float_mcap_yi": round(float_mcap_yi, 1) if float_mcap_yi else None,
                     "dy_pre_tax": round(dy_pre_tax, 2) if dy_pre_tax and 0.5 <= dy_pre_tax <= 18.0 else None,
                     "ttm_div_hkd": round(ttm_div_hkd, 4) if ttm_div_hkd and ttm_div_hkd > 0 else None,
+                    "high_52w": round(high_52w, 2) if pos_52w is not None and high_52w else None,
+                    "low_52w": round(low_52w, 2) if pos_52w is not None and low_52w else None,
+                    "pos_52w": pos_52w,
+                    "gain_from_52w_low": gain_from_52w_low,
                     "trade_date": td,
                 }
         except Exception as exc:
@@ -195,22 +215,66 @@ def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict
     return out
 
 
+def _bj_today() -> dt.date:
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+
+
+def _clean_date_str(v: Any) -> Optional[str]:
+    s = str(v or "").strip()[:10]
+    if len(s) == 10 and s[4] == "-" and s[7] == "-":
+        try:
+            dt.date.fromisoformat(s)
+            return s
+        except ValueError:
+            return None
+    return None
+
+
+def _format_a_period(rep_date: str) -> str:
+    if len(rep_date) < 7:
+        return ""
+    yr, mm = rep_date[:4], rep_date[5:7]
+    return {"03": f"{yr}一季", "06": f"{yr}中期", "09": f"{yr}三季", "12": f"{yr}年报"}.get(mm, f"{yr}期")
+
+
+def _extract_hk_per_share_hkd(plan_text: str) -> Optional[float]:
+    import re
+
+    if not plan_text:
+        return None
+    m_hkd = re.search(r"港币\s*([0-9]+(?:\.[0-9]+)?)\s*元?", plan_text)
+    if m_hkd:
+        return round(float(m_hkd.group(1)), 4)
+    m_hkd2 = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*港元", plan_text)
+    if m_hkd2:
+        return round(float(m_hkd2.group(1)), 4)
+    return None
+
+
 def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any]]:
-    """拉取单只股票东财 F10 核心财务指标与分红明细（同时支持 A 股与港股通）"""
+    """拉取单只股票东财 F10 核心财务指标与分红除息日历（同时支持 A 股与港股通）"""
     import requests  # type: ignore
 
     sess = requests.Session()
     sess.headers.update(HTTP_HEADERS)
     sess.headers["Referer"] = "https://emweb.securities.eastmoney.com/"
     sc = _secucode(code)
+    today_bj = _bj_today()
 
-    def _get(url: str, report: str, flt: str, extra: Optional[Dict[str, str]] = None, page_size: int = 5):
+    def _get(
+        url: str,
+        report: str,
+        flt: str,
+        extra: Optional[Dict[str, str]] = None,
+        page_size: int = 5,
+        sort_col: str = "REPORT_DATE",
+    ):
         params = {
             "reportName": report,
             "columns": "ALL",
             "filter": flt,
             "pageSize": str(page_size),
-            "sortColumns": "REPORT_DATE",
+            "sortColumns": sort_col,
             "sortTypes": "-1",
         }
         if extra:
@@ -230,6 +294,56 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             )
             if not hk_rows:
                 return None
+
+            hk_div_rows: List[Dict[str, Any]] = []
+            try:
+                hk_div_rows = _get(
+                    "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+                    "RPT_HKF10_INFO_DIVIDEND",
+                    f'(SECURITY_CODE="{code}")',
+                    {"source": "F10", "client": "PC"},
+                    page_size=5,
+                    sort_col="EX_DIVIDEND_DATE",
+                )
+            except Exception:
+                hk_div_rows = []
+
+            hk_div_event = None
+            last_hk_ex = None
+            valid_hk_divs = []
+            for dr in hk_div_rows:
+                prog = str(dr.get("ASSIGN_PROGRESS") or "").strip()
+                if any(bad in prog for bad in ("未通过", "取消", "不分配", "停止")):
+                    continue
+                plan_raw = str(dr.get("PLAN_EXPLAIN") or "").strip()
+                if not plan_raw or "不派" in plan_raw:
+                    continue
+                ex_d = _clean_date_str(dr.get("EX_DIVIDEND_DATE"))
+                rec_d = _clean_date_str(dr.get("RECORD_DATE"))
+                pay_d = _clean_date_str(dr.get("DIVIDEND_DATE"))
+                not_d = _clean_date_str(dr.get("NOTICE_DATE"))
+                if ex_d and ex_d <= today_bj.isoformat() and (last_hk_ex is None or ex_d > last_hk_ex):
+                    last_hk_ex = ex_d
+                valid_hk_divs.append({
+                    "period": str(dr.get("ASSIGN_PERIOD") or "").strip(),
+                    "plan": plan_raw[:44],
+                    "per_share": _extract_hk_per_share_hkd(plan_raw),
+                    "progress": prog or "实施分配",
+                    "record_date": rec_d,
+                    "ex_date": ex_d,
+                    "pay_date": pay_d,
+                    "notice_date": not_d,
+                })
+
+            if valid_hk_divs:
+                upcoming = [x for x in valid_hk_divs if x["ex_date"] and x["ex_date"] >= today_bj.isoformat()]
+                if upcoming:
+                    upcoming.sort(key=lambda x: x["ex_date"])
+                    hk_div_event = dict(upcoming[0])
+                else:
+                    hk_div_event = dict(valid_hk_divs[0])
+                hk_div_event["last_ex_date"] = last_hk_ex
+
             m0 = hk_rows[0]
             report_date = str(m0.get("REPORT_DATE") or "")[:10]
             mm = report_date[5:7] if len(report_date) >= 7 else "12"
@@ -277,8 +391,8 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             prior_same_roe = _safe_float(prior_same_row.get("ROE_YEARLY")) if prior_same_row else None
 
             return {
-                "v": 3,
-                "fetched_at": dt.date.today().isoformat(),
+                "v": 4,
+                "fetched_at": today_bj.isoformat(),
                 "report_date": report_date,
                 "roe": round(roe, 2) if roe is not None else None,
                 "debt_ratio": round(debt_ratio, 1) if debt_ratio is not None else None,
@@ -304,6 +418,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
                 "div_halted": False,
                 "div_yoy_pct": div_yoy_pct,
                 "latest_div_date": None,
+                "div_event": hk_div_event,
                 "div_years_recent": 3,
             }
 
@@ -377,11 +492,14 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
         prior_same_roe_raw = _safe_float(prior_same_row.get("ROEJQ")) if prior_same_row else None
         prior_same_roe = round(prior_same_roe_raw * ann_factor, 2) if prior_same_roe_raw is not None else None
 
-        # 精确 TTM（最近一个完整财年周期）每股现金分红计算 + 停发/断崖缩水识别
+        # 精确 TTM（最近一个完整财年周期）每股现金分红计算 + 停发/缩水识别 + 最近一期除息日历
         period_div_map: Dict[str, Tuple[dt.date, float, Optional[float]]] = {}
         div_years = set()
+        valid_a_events: List[Dict[str, Any]] = []
+        last_a_ex: Optional[str] = None
+
         for dr in div_rows:
-            progress = str(dr.get("ASSIGN_PROGRESS") or "")
+            progress = str(dr.get("ASSIGN_PROGRESS") or "").strip()
             if any(bad in progress for bad in ("未通过", "取消", "停止", "不分配")):
                 continue
             pre_tax_10 = _safe_float(dr.get("PRETAX_BONUS_RMB"))
@@ -400,6 +518,34 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             if ym not in period_div_map or ("实施" in progress):
                 period_div_map[ym] = (rep_dt, pre_tax_10 / 10.0, round(pr, 1) if pr and pr > 0 else None)
 
+            ex_d = _clean_date_str(dr.get("EX_DIVIDEND_DATE"))
+            rec_d = _clean_date_str(dr.get("EQUITY_RECORD_DATE"))
+            not_d = _clean_date_str(dr.get("NOTICE_DATE"))
+            if ex_d and ex_d <= today_bj.isoformat() and (last_a_ex is None or ex_d > last_a_ex):
+                last_a_ex = ex_d
+
+            bonus_str = f"{pre_tax_10:.4f}".rstrip("0").rstrip(".")
+            valid_a_events.append({
+                "period": _format_a_period(rep_s),
+                "plan": f"每10股派{bonus_str}元",
+                "per_share": round(pre_tax_10 / 10.0, 4),
+                "progress": progress,
+                "record_date": rec_d,
+                "ex_date": ex_d,
+                "notice_date": not_d,
+            })
+
+        a_div_event = None
+        if valid_a_events:
+            upcoming_a = [x for x in valid_a_events if x["ex_date"] and x["ex_date"] >= today_bj.isoformat()]
+            if upcoming_a:
+                upcoming_a.sort(key=lambda x: x["ex_date"])
+                a_div_event = dict(upcoming_a[0])
+            else:
+                # 优先取最新一期（含待定除息日的预案/过会方案，或最近一次已除息事件）
+                a_div_event = dict(valid_a_events[0])
+            a_div_event["last_ex_date"] = last_a_ex
+
         ttm_div_ps = 0.0
         latest_payout = None
         div_halted = False
@@ -410,7 +556,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             latest_rep_dt = max(v[0] for v in period_div_map.values())
             latest_div_date = latest_rep_dt.isoformat()
             # 超过 550 天未分红明确标记为「分红断供」，严禁回退使用板块默认股息率！
-            if (dt.date.today() - latest_rep_dt).days <= 550:
+            if (today_bj - latest_rep_dt).days <= 550:
                 win_start = latest_rep_dt - dt.timedelta(days=364)
                 for rep_dt, amt, pr in sorted(period_div_map.values(), key=lambda x: x[0], reverse=True):
                     if rep_dt > win_start:
@@ -453,8 +599,8 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
                 cf_cov = round(max(0.0, ocf_ps_ann / eps_ann * 1.5), 2)
 
         return {
-            "v": 3,
-            "fetched_at": dt.date.today().isoformat(),
+            "v": 4,
+            "fetched_at": today_bj.isoformat(),
             "report_date": report_date,
             "roe": roe,
             "debt_ratio": round(debt_ratio, 1) if debt_ratio is not None else None,
@@ -478,14 +624,54 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             "div_halted": div_halted,
             "div_yoy_pct": div_yoy_pct,
             "latest_div_date": latest_div_date,
+            "div_event": a_div_event,
             "div_years_recent": len(div_years),
         }
     except Exception:
         return None
 
 
+def _needs_f10_refresh(entry: Optional[Dict[str, Any]], today_bj: dt.date) -> bool:
+    """分层智能缓存：常规财报 7 天刷新；派息旺季（5–7月/12–1月）2 天刷新；有待实施预案或临近除息日则每日必刷"""
+    if not entry or entry.get("v") != 4:
+        return True
+    fetched_s = str(entry.get("fetched_at") or "")
+    try:
+        age_days = (today_bj - dt.date.fromisoformat(fetched_s)).days
+    except ValueError:
+        return True
+
+    if age_days >= 7:
+        return True
+
+    ev = entry.get("div_event")
+    if isinstance(ev, dict):
+        ex_s = ev.get("ex_date")
+        if ex_s:
+            try:
+                d_ex = (dt.date.fromisoformat(ex_s) - today_bj).days
+                if -5 <= d_ex <= 35 and age_days >= 1:
+                    return True
+            except ValueError:
+                pass
+        else:
+            # 董事会/股东大会已披露方案但尚未确定除息日 -> 每日追踪实施公告
+            not_s = ev.get("notice_date")
+            if not_s:
+                try:
+                    if (today_bj - dt.date.fromisoformat(not_s)).days <= 90 and age_days >= 1:
+                        return True
+                except ValueError:
+                    pass
+
+    # 分红高峰季（年报分红 5–7 月、中期分红 12–1 月）缩短缓存至 2 天，第一时间捕获新公告除息日
+    if today_bj.month in (5, 6, 7, 12, 1) and age_days >= 2:
+        return True
+    return False
+
+
 def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict[str, Any]:
-    """7 天增量缓存财报数据（v3 含多期跨年对照、扣非/营收背离与分红断供检测），防限流且加速 Actions 运行"""
+    """智能分层缓存财报与除息日历数据（v4），常规 7 天、派息旺季 2 天、临近除息/待定预案每日更新"""
     cache: Dict[str, Any] = {}
     if FUND_CACHE_PATH.exists():
         try:
@@ -493,11 +679,8 @@ def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict
         except Exception:
             cache = {}
 
-    cutoff = (dt.date.today() - dt.timedelta(days=7)).isoformat()
-    stale = [
-        c for c in codes
-        if c not in cache or cache[c].get("v") != 3 or str(cache[c].get("fetched_at", "")) < cutoff
-    ]
+    today_bj = _bj_today()
+    stale = [c for c in codes if _needs_f10_refresh(cache.get(c), today_bj)]
     targets = stale[:max_refresh_per_run]
     if not targets:
         return cache
@@ -517,7 +700,7 @@ def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict
         tmp = FUND_CACHE_PATH.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         tmp.replace(FUND_CACHE_PATH)
-        print(f"[constituents] F10 v3 fundamentals refreshed {updated}/{len(targets)} stocks")
+        print(f"[constituents] F10 v4 fundamentals & ex-dividend calendar refreshed {updated}/{len(targets)} stocks")
     return cache
 
 
@@ -1236,6 +1419,10 @@ def build_constituents_dataset(
                     item["pb"] = q["pb"]
                 if q["turnover_yi"] is not None:
                     item["turnover_yi"] = q["turnover_yi"]
+                if q.get("pos_52w") is not None:
+                    item["pos_52w"] = q["pos_52w"]
+                if q.get("gain_from_52w_low") is not None:
+                    item["gain_from_52w_low"] = q["gain_from_52w_low"]
                 if (not is_hk_item) and q["trade_date"] and q["trade_date"] > latest_quote_date:
                     latest_quote_date = q["trade_date"]
                 if is_hk_item and q.get("dy_pre_tax"):
@@ -1272,6 +1459,7 @@ def build_constituents_dataset(
                     "div_halted",
                     "div_yoy_pct",
                     "latest_div_date",
+                    "div_event",
                 ):
                     if f10.get(fk) is not None:
                         item[fk] = f10[fk]
@@ -1323,6 +1511,14 @@ def build_constituents_dataset(
         if "tax_rate" not in item:
             item["tax_rate"] = 0.20 if is_hk_item else 0.0
 
+        div_event_out = None
+        if isinstance(item.get("div_event"), dict):
+            div_event_out = dict(item["div_event"])
+            ps = _safe_float(div_event_out.get("per_share"))
+            px = float(item["price"])
+            if ps and ps > 0 and px > 0:
+                div_event_out["single_dy"] = round((ps / px) * 100.0, 2)
+
         audit = run_dividend_safety_audit(item, smeta, cn10y)
 
         enriched = {
@@ -1338,6 +1534,8 @@ def build_constituents_dataset(
             "weight": round(float(item["weight"]), 2),
             "price": round(float(item["price"]), 2),
             "change_pct": round(float(item["change_pct"]), 2),
+            "pos_52w": item.get("pos_52w"),
+            "gain_from_52w_low": item.get("gain_from_52w_low"),
             "dividend_yield": round(float(item["dividend_yield"]), 2),
             "dy_pre_tax": round(float(item["dy_pre_tax"]), 2),
             "tax_rate": round(float(item["tax_rate"]), 2),
@@ -1362,6 +1560,7 @@ def build_constituents_dataset(
             "anomaly_critical_count": audit["anomaly_critical_count"],
             "anomaly_max_level": audit["anomaly_max_level"],
             "anomaly_top_tag": audit["anomaly_top_tag"],
+            "div_event": div_event_out,
             "audit": audit,
         }
         enriched_items.append(enriched)

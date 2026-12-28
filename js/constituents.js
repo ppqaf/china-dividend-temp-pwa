@@ -126,6 +126,199 @@
     return item.anomaly_max_level === 'critical' || item.anomaly_max_level === 'warn';
   }
 
+  function getBeijingTodayIso() {
+    return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+
+  function diffCalendarDays(targetIso, baseIso) {
+    if (!targetIso || !baseIso) return null;
+    const t = Date.parse(`${targetIso}T00:00:00Z`);
+    const b = Date.parse(`${baseIso}T00:00:00Z`);
+    if (!Number.isFinite(t) || !Number.isFinite(b)) return null;
+    return Math.round((t - b) / 86400000);
+  }
+
+  function shortMd(iso) {
+    if (!iso || iso.length < 10) return '待定';
+    return `${Number(iso.slice(5, 7))}月${Number(iso.slice(8, 10))}日`;
+  }
+
+  /**
+   * 除息短期交易节奏引擎（跨领域借鉴航班登机时间轴 + 潮汐势能二维研判）
+   * 严格遵守「切勿随意提醒」：仅在真正临近除息（0–15天）、刚除息消化期（1–10天）或近60天内有待落地预案时才触发，其余时间 100% 静默。
+   */
+  function evaluateDividendRhythm(item) {
+    const ev = item && item.div_event;
+    if (!ev || typeof ev !== 'object') return null;
+
+    const today = getBeijingTodayIso();
+    const isHK = item.market === 'HK';
+    const exDate = ev.ex_date || null;
+    const recDate = ev.record_date || null;
+    const payDate = ev.pay_date || null;
+    const noticeDate = ev.notice_date || null;
+    const period = ev.period || '最新一期';
+    const plan = ev.plan || '';
+    const progress = ev.progress || '';
+    const singleDy =
+      typeof ev.single_dy === 'number' && Number.isFinite(ev.single_dy) && ev.single_dy > 0
+        ? ev.single_dy
+        : ev.per_share && item.price > 0
+          ? Math.round((Number(ev.per_share) / Number(item.price)) * 10000) / 100
+          : null;
+
+    const pos52w = typeof item.pos_52w === 'number' && Number.isFinite(item.pos_52w) ? item.pos_52w : null;
+    const gain52w = typeof item.gain_from_52w_low === 'number' && Number.isFinite(item.gain_from_52w_low) ? item.gain_from_52w_low : null;
+    const isHighPos = (pos52w !== null && pos52w >= 70) || (gain52w !== null && gain52w >= 20);
+    const dyPart = singleDy ? `，单次除息约 ${singleDy.toFixed(2)}%` : '';
+    const posText =
+      pos52w !== null
+        ? `当前股价位于近一年 ${Math.round(pos52w)}% ${pos52w >= 70 ? '偏高' : pos52w <= 35 ? '偏低' : '中位'}区间${gain52w !== null && gain52w >= 12 ? `（距 52 周低点 +${gain52w.toFixed(1)}%）` : ''}`
+        : '';
+
+    // 情况 1：已公告确切除权除息日
+    if (exDate) {
+      const d = diffCalendarDays(exDate, today);
+      if (d === null) return null;
+
+      // 超过 15 天未到，或已除息超过 10 天 -> 严格静默，绝不随意打扰！
+      if (d > 15 || d < -10) return null;
+
+      const steps = isHK
+        ? [
+            { label: '当前', val: d > 0 ? `距除净 ${d}天` : d === 0 ? '今日除净' : `已除净 ${Math.abs(d)}天`, state: d > 0 ? 'active' : 'done' },
+            { label: '除净日', val: shortMd(exDate), state: d === 0 ? 'active' : d < 0 ? 'done' : 'pending' },
+            { label: payDate ? '派息日' : '登记日', val: shortMd(payDate || recDate), state: d < 0 ? 'active' : 'pending' },
+          ]
+        : [
+            { label: '当前', val: d > 1 ? `距除息 ${d}天` : d === 1 ? '登记截止日' : d === 0 ? '今日除息' : `刚除息 ${Math.abs(d)}天`, state: d > 1 ? 'active' : 'done' },
+            { label: '股权登记', val: shortMd(recDate), state: d === 1 ? 'active' : d <= 0 ? 'done' : 'pending' },
+            { label: '除权除息', val: shortMd(exDate), state: d === 0 ? 'active' : d < 0 ? 'done' : 'pending' },
+          ];
+
+      // 1a. 临近除息（1–15 天内）
+      if (d >= 1) {
+        const exWord = isHK ? '除净' : '除息';
+        const listTag = d === 1 ? `明日${exWord}` : `${d}日${exWord}`;
+        const dateLine = isHK
+          ? `${period}分红（${plan}${dyPart}）将于 ${exDate} 除净${recDate ? `、${recDate} 登记` : ''}。`
+          : `${period}分红（${plan}${dyPart}）将于 ${recDate || '除息前一日'} 股权登记、${exDate} 除权除息。`;
+
+        if (d === 1) {
+          return {
+            stage: 'record_day',
+            tone: 'warn',
+            badge: isHK ? '明日除净 · 今日含权最后机会' : '明日除息 · 今日股权登记',
+            headline: isHK ? '明日开盘除净 · 留意短线波动' : '今日收盘持仓即享本次分红，明日除息',
+            detail: `${dateLine}${posText ? `${posText}。` : ''}${isHighPos ? '前期已有可观涨幅，谨防尾盘抢权透支及明日除息后短期贴权回落。' : '明日开盘参考价将按每股分红自然下调，切勿误判为大跌。'}`,
+            action: isHK
+              ? '港股通需在今日收盘前持有方可享本次派息（自动扣 20%–28% 红利税）；不建议仅为拿息在尾盘追高。'
+              : '新买入切勿为“白拿分红”短线追高（A股个人持股不足 1 个月卖出需补缴 20% 红利税，反而倒亏税费）；长线底仓安心持有即可。',
+            listTag,
+            showInList: true,
+            daysToEx: d,
+            steps,
+          };
+        }
+
+        if (isHighPos) {
+          return {
+            stage: 'pre_ex_high',
+            tone: 'warn',
+            badge: `距${exWord} ${d} 天 · 防抢权贴权`,
+            headline: `临近${exWord}且股价处近一年高位，防范抢权透支或短期贴权`,
+            detail: `${dateLine}${posText}，临近${exWord}前易出现短线抢权透支、${exWord}后获利盘兑现引发短期贴权波动。`,
+            action: isHK
+              ? '已持仓者安心收息；新增资金不必急于除净前追高，可观察除净后是否自然回踩再分批介入。'
+              : '已持仓者忽略短线波动安心吃息；新资金严禁为拿息追高抢权（短线卖出反被扣 20% 红利税），可等除息后回踩再择机低吸。',
+            listTag,
+            showInList: true,
+            daysToEx: d,
+            steps,
+          };
+        }
+
+        return {
+          stage: 'pre_ex_calm',
+          tone: 'info',
+          badge: `距${exWord} ${d} 天 · 理性看除权`,
+          headline: isHK ? `将于 ${shortMd(exDate)} 除净，留意参考价自然下调` : `将于 ${shortMd(exDate)} 除权除息，抢权透支压力可控`,
+          detail: `${dateLine}${posText ? `${posText}，前期并未过度透支。` : ''}${exWord}日开盘参考价将自然扣除每股派息额，总资产权益不变。`,
+          action: isHK
+            ? '港股通须在除净日前买入方享本次派息；结合自身仓位按计划分批配置，无需刻意博弈除净日涨跌。'
+            : '长线收息可按节奏配置；若仅打算短线持有（<1个月），建议避开除息前抢权以免卖出时补缴 20% 红利税。',
+          listTag,
+          showInList: true,
+          daysToEx: d,
+          steps,
+        };
+      }
+
+      // 1b. 今日除权除息
+      if (d === 0) {
+        return {
+          stage: 'ex_day',
+          tone: 'warn',
+          badge: isHK ? '今日除净' : '今日除权除息',
+          headline: `今日完成除息，开盘参考价已自然下调${singleDy ? `约 ${singleDy.toFixed(2)}%` : ''}`,
+          detail: `${period}分红（${plan}）今日正式${isHK ? '除净' : '除权除息'}。软件显示的开盘跳空属分红除权正常调整，并非基本面利空。${isHighPos ? '因前期涨幅可观，盘中需防范短线获利资金借除息兑现带来短期贴权。' : ''}`,
+          action: isHK
+            ? '今日新买入不再享有本次分红，但价格已同步除净；若因短期贴权回踩且质地过关，可纳入观察买点。'
+            : '今日买入不享本次分红但已按除息后折价成交（无需承担短期分红税），适合结合支撑位冷静观察。',
+          listTag: isHK ? '今日除净' : '今日除息',
+          showInList: true,
+          daysToEx: 0,
+          steps,
+        };
+      }
+
+      // 1c. 刚刚除息（1–10 天消化期）
+      const daysAgo = Math.abs(d);
+      return {
+        stage: 'post_ex',
+        tone: 'info',
+        badge: `刚除息 ${daysAgo} 天 · 消化观察期`,
+        headline: `已于 ${shortMd(exDate)} 完成除息，观察短期贴权/填权节奏`,
+        detail: `${period}分红（${plan}${dyPart}）已于 ${daysAgo} 天前完成${isHK ? '除净' : '除息'}，当前处于除息后的短期兑现消化窗口。`,
+        action: '若短期因贴权抛压回踩且公司基本面无财报异常，反而往往比除息前抢权给出更舒服的分批买点。',
+        listTag: null,
+        showInList: false,
+        daysToEx: d,
+        steps,
+      };
+    }
+
+    // 情况 2：无确切除息日，但近 60 天内已公告明确分红预案/过会方案（如招商银行董事会决议通过）
+    if (noticeDate && /预案|通过|决定|提议/.test(progress)) {
+      const age = diffCalendarDays(today, noticeDate);
+      if (age !== null && age >= -2 && age <= 60) {
+        return {
+          stage: 'pending',
+          tone: 'info',
+          badge: '分红方案待落地',
+          headline: `${period}分红方案已公告（${progress}），除息日待定`,
+          detail: `已于 ${noticeDate} 披露 ${period}分红方案（${plan}${dyPart}），目前处于「${progress}」阶段，尚未公布具体股权登记日与除息日。`,
+          action: '无需提前抢跑；系统每日自动追踪实施公告，除息日一旦公布将自动为您点亮倒计时提醒。',
+          listTag: null,
+          showInList: false,
+          daysToEx: null,
+          steps: [
+            { label: '方案公告', val: shortMd(noticeDate), state: 'done' },
+            { label: '当前进展', val: progress.slice(0, 6), state: 'active' },
+            { label: '除权除息', val: '待公告', state: 'pending' },
+          ],
+        };
+      }
+    }
+
+    return null;
+  }
+
+  function hasImminentExDiv(item) {
+    const r = evaluateDividendRhythm(item);
+    return Boolean(r && r.showInList);
+  }
+
   function getFilteredItems() {
     if (!uiState.data || !Array.isArray(uiState.data.items)) return [];
     const q = uiState.searchQuery.trim().toLowerCase();
@@ -138,6 +331,7 @@
       if (uiState.safetyFilter === 'warning' && item.safety_level !== 'warning') return false;
       if (uiState.safetyFilter === 'danger' && item.safety_level !== 'danger') return false;
       if (uiState.safetyFilter === 'anomalous' && !hasRealAnomaly(item)) return false;
+      if (uiState.safetyFilter === 'ex_soon' && !hasImminentExDiv(item)) return false;
       if (q) {
         const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${item.anomaly_top_tag || ''} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -174,14 +368,16 @@
     let danger = 0;
     let lowCrowdSafe = 0;
     let anomalous = 0;
+    let exSoon = 0;
     for (const x of scoped) {
       if (x.safety_level === 'safe') safe += 1;
       else if (x.safety_level === 'warning') warning += 1;
       else if (x.safety_level === 'danger') danger += 1;
       if (isLowCrowdingSafe(x)) lowCrowdSafe += 1;
       if (hasRealAnomaly(x)) anomalous += 1;
+      if (hasImminentExDiv(x)) exSoon += 1;
     }
-    return { total: scoped.length, safe, warning, danger, lowCrowdSafe, anomalous };
+    return { total: scoped.length, safe, warning, danger, lowCrowdSafe, anomalous, exSoon };
   }
 
   function renderSectorInsightHtml() {
@@ -245,6 +441,12 @@
         label: `财报异常 ${c.anomalous}`,
         activeCls: 'active-warn',
         show: c.anomalous > 0,
+      },
+      {
+        id: 'ex_soon',
+        label: `近期除息 ${c.exSoon}`,
+        activeCls: 'active-cool',
+        show: c.exSoon > 0,
       },
     ];
 
@@ -321,6 +523,12 @@
                 ? `<span class="stock-anom-tag is-info">${esc(item.anomaly_top_tag || '周期提示')}</span>`
                 : '';
 
+        const rhythm = evaluateDividendRhythm(item);
+        const exTag =
+          rhythm && rhythm.showInList && rhythm.listTag
+            ? `<span class="stock-ex-tag ${rhythm.tone === 'warn' ? 'is-warn' : 'is-info'}">${esc(rhythm.listTag)}</span>`
+            : '';
+
         const weightDisplay = isHK ? '港股通' : isExt ? '质量/低波' : `${Number(item.weight).toFixed(2)}%`;
         const priceDisplay = isHK ? `HK$${Number(item.price).toFixed(2)}` : Number(item.price).toFixed(2);
         const codeDisplay = isHK ? `${item.code}.HK` : item.code;
@@ -330,7 +538,7 @@
             <td>
               <div class="stock-name-main">
                 <span>${esc(item.name)}</span>
-                ${hkTag}${lowTag}${anomTag}
+                ${hkTag}${lowTag}${exTag}${anomTag}
               </div>
               <div class="stock-sub-line">
                 <span class="num">${esc(codeDisplay)}</span>
@@ -400,7 +608,8 @@
       (uiState.safetyFilter === 'low_crowd_safe' && (counts.lowCrowdSafe === 0 || uiState.selectedSectorId)) ||
       (uiState.safetyFilter === 'danger' && counts.danger === 0) ||
       (uiState.safetyFilter === 'warning' && counts.warning === 0) ||
-      (uiState.safetyFilter === 'anomalous' && counts.anomalous === 0)
+      (uiState.safetyFilter === 'anomalous' && counts.anomalous === 0) ||
+      (uiState.safetyFilter === 'ex_soon' && counts.exSoon === 0)
     ) {
       uiState.safetyFilter = 'all';
     }
@@ -1051,6 +1260,60 @@
         </div>`;
     }
 
+    const rhythm = evaluateDividendRhythm(item);
+    const RHYTHM_TIP_HTML = `
+      <div class="info-tip-box anom-rules-box">
+        <div style="font-weight:700;color:var(--ink-primary);margin-bottom:4px">除权除息短期交易节奏常识（为何多数个股不显示）</div>
+        <div><strong>1. 抢权透支与短期贴权</strong>：临近除息前若股价已处近一年高位，短线资金常提前“抢权”拉高；除息日开盘参考价自然减去每股派息额，获利盘兑现易引发短期下跌（贴权）。</div>
+        <div><strong>2. A 股差异化红利税</strong>：个人持股 <strong>≤1 个月</strong>卖出需补缴 <strong>20%</strong> 红利税，1 个月–1 年补缴 <strong>10%</strong>，持股 <strong>&gt;1 年免税</strong>——因此切忌为“白拿分红”在除息前短线追高。</div>
+        <div><strong>3. 港股通除净日规则</strong>：须在<strong>除净日之前</strong>买入并收盘持有才享本次分红；除净日当天买入不享分红但价格已同步折让（港股通红利税 H 股扣 20% / 红筹扣 28%）。</div>
+        <div><strong>4. 严格静默防打扰</strong>：本模块遵循「切勿随意提醒」原则，仅在除息前 15 天、刚除息 10 天消化期或近 60 天内有待落地分红预案时才点亮，其余时间自动隐藏。</div>
+      </div>`;
+
+    let rhythmSectionHtml = '';
+    if (rhythm) {
+      const toneCls = rhythm.tone === 'warn' ? 'tone-warn' : 'tone-info';
+      const stepsHtml = (rhythm.steps || [])
+        .map((st) => {
+          const stCls = st.state === 'done' ? 'is-done' : st.state === 'active' ? 'is-active' : 'is-pending';
+          return `
+            <div class="rhythm-step ${stCls}">
+              <div class="rhythm-step-node" aria-hidden="true">${st.state === 'done' ? '✓' : ''}</div>
+              <div class="rhythm-step-label">${esc(st.label)}</div>
+              <div class="rhythm-step-val num">${esc(st.val)}</div>
+            </div>`;
+        })
+        .join('');
+
+      rhythmSectionHtml = `
+        <div class="rhythm-section-wrap">
+          <div class="rhythm-card ${toneCls}" id="audit-rhythm-card">
+            <div class="rhythm-head">
+              <div class="rhythm-head-left">
+                <span class="rhythm-title">除息交易节奏提醒</span>
+                <span class="rhythm-badge ${toneCls}">${esc(rhythm.badge)}</span>
+              </div>
+              <button class="idx-help-trigger" type="button" data-audit-tip="div-rhythm-tip" aria-label="查看除息交易常识" aria-expanded="false" style="padding:2px 5px 2px 8px;font-size:11px">
+                <span>除息常识</span>
+                <span class="info-btn" aria-hidden="true">?</span>
+              </button>
+            </div>
+            <div class="collapsible-tray" data-audit-tip-tray="div-rhythm-tip">
+              <div class="collapsible-inner">${RHYTHM_TIP_HTML}</div>
+            </div>
+            <div class="rhythm-timeline" role="list" aria-label="除息关键时间节点">${stepsHtml}</div>
+            <div class="rhythm-headline">${esc(rhythm.headline)}</div>
+            <div class="rhythm-detail">${esc(rhythm.detail)}</div>
+            <div class="rhythm-action"><strong>节奏提示：</strong>${esc(rhythm.action)}</div>
+          </div>
+        </div>`;
+    }
+
+    const quietLastEx =
+      !rhythm && item.div_event && (item.div_event.last_ex_date || item.div_event.ex_date)
+        ? ` · 上次${item.market === 'HK' ? '除净' : '除息'} ${esc(item.div_event.last_ex_date || item.div_event.ex_date)}`
+        : '';
+
     const profitSubText = hasProfitDistortion
       ? item.ded_profit_yoy != null && Number(item.ded_profit_yoy) < 0
         ? `归母 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}% · 扣非 ${Number(item.ded_profit_yoy).toFixed(1)}%`
@@ -1076,6 +1339,8 @@
           <button class="sector-clear-link" id="btn-reset-audit-sim" type="button">恢复系统判断</button>
         </div>
       </div>
+
+      ${rhythmSectionHtml}
 
       ${anomalySectionHtml}
 
@@ -1135,7 +1400,7 @@
       </div>
 
       <div class="audit-footer">
-        <span>最新价 <strong class="num">${item.market === 'HK' ? 'HK$' : ''}${Number(item.price).toFixed(2)}</strong> (<span class="num ${chgCls}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}%</span>) · 财报 ${esc(item.report_date)}</span>
+        <span>最新价 <strong class="num">${item.market === 'HK' ? 'HK$' : ''}${Number(item.price).toFixed(2)}</strong> (<span class="num ${chgCls}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}%</span>) · 财报 ${esc(item.report_date)}${quietLastEx}</span>
         <button class="audit-sim-link ${uiState.auditSimMode ? 'is-on' : ''}" id="btn-toggle-sim" type="button">
           ${uiState.auditSimMode ? '收起模拟' : '手动模拟纠正'}
         </button>
