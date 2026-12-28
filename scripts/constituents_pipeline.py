@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from constituents_seed import (
     CORE_DIVIDEND_EXTENSION,
+    HK_DIVIDEND_CORE_26,
     SEED_CONSTITUENTS_100,
     SUBSECTOR_META,
     SUB_SEGMENT_LOGIC,
@@ -47,7 +48,13 @@ def _safe_float(v: Any, default: Optional[float] = None) -> Optional[float]:
         return default
 
 
+def _is_hk(code: str) -> bool:
+    return len(code) == 5 and code.isdigit()
+
+
 def _tencent_symbol(code: str) -> str:
+    if _is_hk(code):
+        return f"hk{code}"
     if code.startswith(("92", "8", "4")):
         return f"bj{code}"
     if code.startswith(("6", "9")):
@@ -56,11 +63,15 @@ def _tencent_symbol(code: str) -> str:
 
 
 def _secucode(code: str) -> str:
+    if _is_hk(code):
+        return f"{code}.HK"
     sfx = "BJ" if code.startswith(("92", "8", "4")) else ("SH" if code.startswith(("6", "9")) else "SZ")
     return f"{code}.{sfx}"
 
 
 def _build_f10_url(code: str) -> str:
+    if _is_hk(code):
+        return f"https://emweb.securities.eastmoney.com/PC_HKF10/pages/home/index.html?code={code}&type=web#/cwfx"
     pfx = "BJ" if code.startswith(("92", "8", "4")) else ("SH" if code.startswith(("6", "9")) else "SZ")
     return f"https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code={pfx}{code}#/cwfx"
 
@@ -95,7 +106,7 @@ def _fetch_official_000922_weights() -> Optional[List[Dict[str, Any]]]:
 
 
 def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict[str, Dict[str, Any]]:
-    """腾讯财经批量快照（50 只/批，稳定高速拉取 100 只收盘价、涨跌幅、PE/PB、成交额与流通市值）"""
+    """腾讯财经批量快照（50 只/批，同时支持 A 股与港股通 5 位代码）"""
     import requests  # type: ignore
 
     sess = requests.Session()
@@ -119,15 +130,19 @@ def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict
                 code = f[2].strip()
                 if not code:
                     continue
+                is_hk_stock = _is_hk(code)
                 price = _safe_float(f[3], 0.0) or 0.0
                 prev_close = _safe_float(f[4], price) or price
                 if price <= 0 and prev_close > 0:
                     price = prev_close
                 chg_pct = round(((price / prev_close - 1.0) * 100.0), 2) if prev_close > 0 else 0.0
-                amount_yi = round(((_safe_float(f[37], 0.0) or 0.0) / 10000.0), 2)  # 万元 -> 亿元
+                raw_amt = _safe_float(f[37], 0.0) or 0.0
+                amount_yi = round((raw_amt / 1e8) if is_hk_stock else (raw_amt / 10000.0), 2)
                 pe_ttm = _safe_float(f[39])
                 float_mcap_yi = _safe_float(f[44])
-                pb = _safe_float(f[46])
+                pb = _safe_float(f[58]) if (is_hk_stock and len(f) > 58) else _safe_float(f[46])
+                dy_pre_tax = _safe_float(f[47]) if (is_hk_stock and len(f) > 47) else None
+                ttm_div_hkd = _safe_float(f[72]) if (is_hk_stock and len(f) > 72) else None
                 ts_digits = "".join(ch for ch in str(f[30]) if ch.isdigit())
                 td = f"{ts_digits[:4]}-{ts_digits[4:6]}-{ts_digits[6:8]}" if len(ts_digits) >= 8 else ""
 
@@ -140,6 +155,8 @@ def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict
                     "pb": round(pb, 2) if pb and pb > 0 else None,
                     "turnover_yi": amount_yi,
                     "float_mcap_yi": round(float_mcap_yi, 1) if float_mcap_yi else None,
+                    "dy_pre_tax": round(dy_pre_tax, 2) if dy_pre_tax and 0.5 <= dy_pre_tax <= 18.0 else None,
+                    "ttm_div_hkd": round(ttm_div_hkd, 4) if ttm_div_hkd and ttm_div_hkd > 0 else None,
                     "trade_date": td,
                 }
         except Exception as exc:
@@ -150,7 +167,7 @@ def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict
 
 
 def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any]]:
-    """拉取单只股票东财 F10 核心财务指标与分红明细（用于 7 天周期缓存刷新）"""
+    """拉取单只股票东财 F10 核心财务指标与分红明细（同时支持 A 股与港股通）"""
     import requests  # type: ignore
 
     sess = requests.Session()
@@ -174,6 +191,48 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
         return (r.json().get("result") or {}).get("data") or []
 
     try:
+        if _is_hk(code):
+            hk_rows = _get(
+                "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+                "RPT_HKF10_FN_MAININDICATOR",
+                f'(SECURITY_CODE="{code}")',
+                {"source": "F10", "client": "PC"},
+                page_size=2,
+            )
+            if not hk_rows:
+                return None
+            m0 = hk_rows[0]
+            report_date = str(m0.get("REPORT_DATE") or "")[:10]
+            mm = report_date[5:7] if len(report_date) >= 7 else "12"
+            ann_factor = {"03": 4.0, "06": 2.0, "09": 4.0 / 3.0, "12": 1.0}.get(mm, 1.0)
+            roe = _safe_float(m0.get("ROE_YEARLY"))
+            if roe is None:
+                raw_r = _safe_float(m0.get("ROE_AVG"))
+                roe = raw_r * ann_factor if raw_r is not None else None
+            debt_ratio = _safe_float(m0.get("DEBT_ASSET_RATIO"))
+            profit_yoy = _safe_float(m0.get("HOLDER_PROFIT_YOY"))
+            raw_ocf = _safe_float(m0.get("PER_NETCASH_OPERATE"))
+            ocf_ps_ann = round(raw_ocf * ann_factor, 4) if raw_ocf is not None else None
+            div_ratio = _safe_float(m0.get("DIVI_RATIO"))
+            payout = None
+            if div_ratio is not None and div_ratio > 0:
+                payout = round(div_ratio * 100.0, 1) if div_ratio <= 2.2 else round(div_ratio, 1)
+            dy_pre = _safe_float(m0.get("DIVIDEND_RATE"))
+            return {
+                "v": 2,
+                "fetched_at": dt.date.today().isoformat(),
+                "report_date": report_date,
+                "roe": round(roe, 2) if roe is not None else None,
+                "debt_ratio": round(debt_ratio, 1) if debt_ratio is not None else None,
+                "profit_yoy": round(profit_yoy, 1) if profit_yoy is not None else None,
+                "payout_ratio": payout,
+                "ocf_ps_ann": ocf_ps_ann,
+                "dy_pre_tax": round(dy_pre, 2) if dy_pre and 0.5 <= dy_pre <= 18.0 else None,
+                "cf_coverage": None,
+                "ttm_div_ps": None,
+                "div_years_recent": 3,
+            }
+
         main_rows = _get(
             "https://datacenter.eastmoney.com/securities/api/data/v1/get",
             "RPT_F10_FINANCE_MAINFINADATA",
@@ -386,22 +445,33 @@ def run_dividend_safety_audit(
     ]
 
     # ---------------- 六项红利基本面体检要素（满 100 分） ----------------
+    is_hk_stock = item.get("market") == "HK" or _is_hk(str(item.get("code", "")))
+    dy_pre_tax = float(item.get("dy_pre_tax", dy))
+    tax_rate = float(item.get("tax_rate", 0.0))
+    bank_payout_hi = 62.0 if is_hk_stock else 42.0
+
     f1_pass = spread_10y >= 2.2
     f2_pass = (roe >= 8.0 and profit_yoy >= -5.0) if is_bank else (cf_cov >= 1.50)
-    f3_pass = (24.0 <= payout <= 42.0) if is_bank else (25.0 <= payout <= 88.0)
+    f3_pass = (24.0 <= payout <= bank_payout_hi) if is_bank else (25.0 <= payout <= 88.0)
     f4_pass = dy >= req_dy - 0.15
     f5_pass = (pb <= 1.05) if is_bank else (debt <= 70.0)
     f6_pass = (profit_yoy >= -10.0) and (dy >= 3.5)
+
+    dy_desc = (
+        f"港股通实得税后股息率 {dy:.2f}%（税前 {dy_pre_tax:.2f}%，已自动扣 {int(round(tax_rate * 100))}% 港股通红利税）"
+        if is_hk_stock and tax_rate > 0
+        else f"当前股息率 {dy:.2f}%"
+    )
 
     factors = [
         {
             "id": "bond_spread",
             "title": "股债息差安全垫",
-            "short_rule": "股息率 − 10Y国债 ≥ 2.2%",
+            "short_rule": "实得股息率 − 10Y国债 ≥ 2.2%" if is_hk_stock else "股息率 − 10Y国债 ≥ 2.2%",
             "weight": 20,
             "passed": f1_pass,
             "badge": f"+{spread_10y:.2f}%" if spread_10y >= 0 else f"{spread_10y:.2f}%",
-            "reason": f"当前股息率 {dy:.2f}%，相对中国 10Y 国债（{cn10y:.2f}%）利差达 {spread_10y:+.2f}%（比值 {dy / max(cn10y, 0.1):.2f}x），{'具备厚实类债安全边际' if f1_pass else '相对债券息差偏薄'}。",
+            "reason": f"{dy_desc}，相对中国 10Y 国债（{cn10y:.2f}%）利差达 {spread_10y:+.2f}%（比值 {dy / max(cn10y, 0.1):.2f}x），{'具备厚实类债安全边际' if f1_pass else '相对债券息差偏薄'}。",
         },
         {
             "id": "cash_quality",
@@ -419,7 +489,7 @@ def run_dividend_safety_audit(
         {
             "id": "payout_health",
             "title": "股利支付率健康度",
-            "short_rule": "银行 24%–42%" if is_bank else "健康区间 25%–88%",
+            "short_rule": (f"银行 24%–{int(bank_payout_hi)}%" if is_bank else "健康区间 25%–88%"),
             "weight": 18,
             "passed": f3_pass,
             "badge": f"{payout:.0f}%",
@@ -636,18 +706,59 @@ def build_constituents_dataset(
             "report_date": "2026-09-30",
             "pool": "core_leader",
             "pool_label": ext_label,
+            "market": "A",
+            "currency": "CNY",
+            "tax_rate": 0.0,
+            "dy_pre_tax": dy,
         })
 
-    # 3. 批量拉取腾讯实盘行情 + 7天缓存东财 F10 财报（在线模式）
+    a_count = len(active_list)
+
+    # 2c. 纳入 26 只港股通高股息核心标的（930914 / 513630 旗舰权重，自动按 20%/28% 折算实得税后股息率）
+    hk_added = 0
+    for hk in HK_DIVIDEND_CORE_26:
+        code, name, sec, sub_seg, price_hkd, dy_pre, tax_rate, payout, cf_cov, roe, pe, pb, debt, pyoy, hk_label = hk
+        if code in existing_codes:
+            continue
+        existing_codes.add(code)
+        hk_added += 1
+        active_list.append({
+            "code": code,
+            "name": name,
+            "sector": sec,
+            "sub_segment": sub_seg,
+            "weight": 0.0,
+            "price": price_hkd,
+            "change_pct": 0.0,
+            "dy_pre_tax": dy_pre,
+            "tax_rate": tax_rate,
+            "dividend_yield": round(dy_pre * (1.0 - tax_rate), 2),
+            "payout_ratio": payout,
+            "cf_coverage": cf_cov,
+            "roe": roe,
+            "pe_ttm": pe,
+            "pb": pb,
+            "debt_ratio": debt,
+            "profit_yoy": pyoy,
+            "turnover_yi": 4.2,
+            "report_date": "2026-09-30",
+            "pool": "hk_connect",
+            "pool_label": hk_label,
+            "market": "HK",
+            "currency": "HKD",
+        })
+
+    # 3. 批量拉取腾讯实盘行情（A股 + 港股通）+ 7天缓存东财 F10 财报（在线模式）
     quote_ok = 0
     latest_quote_date = trade_date
     if live_mode:
         codes = [x["code"] for x in active_list]
         quotes = _fetch_tencent_batch_quotes(codes)
-        f10_cache = _refresh_f10_cache(codes, max_refresh_per_run=135)
+        f10_cache = _refresh_f10_cache(codes, max_refresh_per_run=165)
 
         for item in active_list:
             c = item["code"]
+            is_hk_item = item.get("market") == "HK" or _is_hk(c)
             item["name"] = "".join(str(item.get("name") or "").split())
             q = quotes.get(c)
             if q:
@@ -666,8 +777,12 @@ def build_constituents_dataset(
                     item["pb"] = q["pb"]
                 if q["turnover_yi"] is not None:
                     item["turnover_yi"] = q["turnover_yi"]
-                if q["trade_date"] and q["trade_date"] > latest_quote_date:
+                if (not is_hk_item) and q["trade_date"] and q["trade_date"] > latest_quote_date:
                     latest_quote_date = q["trade_date"]
+                if is_hk_item and q.get("dy_pre_tax"):
+                    item["dy_pre_tax"] = q["dy_pre_tax"]
+                    tax_r = float(item.get("tax_rate", 0.20))
+                    item["dividend_yield"] = round(q["dy_pre_tax"] * (1.0 - tax_r), 2)
 
             f10 = f10_cache.get(c)
             if f10:
@@ -681,12 +796,27 @@ def build_constituents_dataset(
                     item["profit_yoy"] = f10["profit_yoy"]
                 if f10.get("payout_ratio") is not None:
                     item["payout_ratio"] = f10["payout_ratio"]
-                if f10.get("cf_coverage") is not None and not SUBSECTOR_META[item["sector"]]["is_financial"]:
-                    item["cf_coverage"] = f10["cf_coverage"]
-                if f10.get("ttm_div_ps") and item["price"] > 0:
-                    live_dy = round((f10["ttm_div_ps"] / item["price"]) * 100.0, 2)
-                    if 0.5 <= live_dy <= 15.0:
-                        item["dividend_yield"] = live_dy
+                if is_hk_item:
+                    if not (q and q.get("dy_pre_tax")) and f10.get("dy_pre_tax"):
+                        item["dy_pre_tax"] = f10["dy_pre_tax"]
+                        tax_r = float(item.get("tax_rate", 0.20))
+                        item["dividend_yield"] = round(f10["dy_pre_tax"] * (1.0 - tax_r), 2)
+                    if (
+                        not SUBSECTOR_META[item["sector"]]["is_financial"]
+                        and f10.get("ocf_ps_ann") is not None
+                        and q
+                        and q.get("ttm_div_hkd")
+                        and q["ttm_div_hkd"] > 0.01
+                    ):
+                        item["cf_coverage"] = round(max(0.0, f10["ocf_ps_ann"] / q["ttm_div_hkd"]), 2)
+                else:
+                    if f10.get("cf_coverage") is not None and not SUBSECTOR_META[item["sector"]]["is_financial"]:
+                        item["cf_coverage"] = f10["cf_coverage"]
+                    if f10.get("ttm_div_ps") and item["price"] > 0:
+                        live_dy = round((f10["ttm_div_ps"] / item["price"]) * 100.0, 2)
+                        if 0.5 <= live_dy <= 15.0:
+                            item["dividend_yield"] = live_dy
+                            item["dy_pre_tax"] = live_dy
 
     # 4. 对全部标的逐一运行红利排雷体检引擎
     enriched_items: List[Dict[str, Any]] = []
@@ -697,11 +827,21 @@ def build_constituents_dataset(
         sec_name = item["sector"] if item["sector"] in SUBSECTOR_META else "能源制造与央企"
         item["sector"] = sec_name
         smeta = SUBSECTOR_META[sec_name]
+        is_hk_item = item.get("market") == "HK" or _is_hk(item["code"])
+        item["market"] = "HK" if is_hk_item else "A"
+        item["currency"] = "HKD" if is_hk_item else "CNY"
+        if "dy_pre_tax" not in item:
+            item["dy_pre_tax"] = item["dividend_yield"]
+        if "tax_rate" not in item:
+            item["tax_rate"] = 0.20 if is_hk_item else 0.0
+
         audit = run_dividend_safety_audit(item, smeta, cn10y)
 
         enriched = {
             "code": item["code"],
             "name": item["name"],
+            "market": item["market"],
+            "currency": item["currency"],
             "sector": sec_name,
             "sector_id": smeta["id"],
             "sub_segment": item["sub_segment"],
@@ -711,6 +851,8 @@ def build_constituents_dataset(
             "price": round(float(item["price"]), 2),
             "change_pct": round(float(item["change_pct"]), 2),
             "dividend_yield": round(float(item["dividend_yield"]), 2),
+            "dy_pre_tax": round(float(item["dy_pre_tax"]), 2),
+            "tax_rate": round(float(item["tax_rate"]), 2),
             "spread_10y": audit["spread_10y"],
             "payout_ratio": round(float(item["payout_ratio"]), 1),
             "cf_coverage": round(float(item["cf_coverage"]), 2),
@@ -734,7 +876,7 @@ def build_constituents_dataset(
         if audit["level"] == "safe" and smeta["crowding"] <= 40:
             safety_overview["low_crowding_safe"] += 1
 
-    # 默认排序：按体检安全分降序 + 拥挤度升序 + 股息率降序
+    # 默认排序：按体检安全分降序 + 拥挤度升序 + 实得股息率降序
     enriched_items.sort(key=lambda x: (-x["safety_score"], x["crowding"], -x["dividend_yield"]))
 
     # 5. 聚合全部红利子板块实时拥挤与基本面汇总
@@ -748,6 +890,7 @@ def build_constituents_dataset(
         tot_wt = round(sum(x["weight"] for x in bucket), 1)
         safe_cnt = sum(1 for x in bucket if x["safety_level"] == "safe")
         red_cnt = sum(1 for x in bucket if x["safety_level"] == "danger")
+        hk_cnt = sum(1 for x in bucket if x["market"] == "HK")
         up_cnt = sum(1 for x in bucket if x["change_pct"] > 0)
         down_cnt = sum(1 for x in bucket if x["change_pct"] < 0)
 
@@ -764,6 +907,7 @@ def build_constituents_dataset(
             "required_dy": meta["required_dy"],
             "roe_std": meta["roe_std"],
             "count": len(bucket),
+            "hk_count": hk_cnt,
             "weight_sum": tot_wt,
             "avg_chg": avg_chg,
             "up_count": up_cnt,
@@ -783,9 +927,11 @@ def build_constituents_dataset(
             "updated_at_bj": now_bj,
             "cn10y": round(cn10y, 2),
             "total": len(enriched_items),
+            "a_count": a_count,
+            "hk_count": hk_added,
             "official_count": official_count,
             "extension_count": ext_added,
-            "official_source": official_source,
+            "official_source": f"000922官方({official_count}) + A股质量龙头({ext_added}) + 港股通高息({hk_added})",
             "live_quotes_count": quote_ok,
         },
         "safety_overview": safety_overview,
@@ -798,7 +944,7 @@ def build_constituents_dataset(
     tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     tmp.replace(CONSTITUENTS_OUT)
     print(
-        f"[constituents] 完成 {len(enriched_items)} 只红利标的体检（000922官方 {official_count} + 质量/低波核心 {ext_added}）| "
+        f"[constituents] 完成 {len(enriched_items)} 只 A+H 红利标的体检（A股 {a_count} + 港股通 {hk_added}）| "
         f"安全 {safety_overview['safe']} / 留意 {safety_overview['warning']} / 红灯 {safety_overview['danger']} | "
         f"低拥挤安全优选 {safety_overview['low_crowding_safe']} 只 | 实时行情 {quote_ok}"
     )

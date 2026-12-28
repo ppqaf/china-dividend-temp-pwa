@@ -2383,6 +2383,21 @@ body {
   color: #2DD4BF;
 }
 
+.stock-hk-tag {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(99, 102, 241, 0.13);
+  color: #4F46E5;
+}
+
+[data-theme="dark"] .stock-hk-tag {
+  background: rgba(129, 140, 248, 0.18);
+  color: #A5B4FC;
+}
+
 .safety-badge {
   display: inline-flex;
   align-items: center;

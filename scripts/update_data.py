@@ -1364,15 +1364,15 @@ def main() -> int:
         history["subsectors"] = updated_subsectors
         live_q = const_payload["meta"].get("live_quotes_count", 0)
         tot_n = const_payload["meta"].get("total", 100)
-        off_n = const_payload["meta"].get("official_count", 100)
-        ext_n = const_payload["meta"].get("extension_count", 0)
+        a_n = const_payload["meta"].get("a_count", tot_n)
+        hk_n = const_payload["meta"].get("hk_count", 0)
         source_status["constituents_100"] = {
             "ok": True if (args.offline_recompute or live_q > 0) else False,
-            "source": "红利全景成分股与排雷体检（000922+质量/低波龙头）",
+            "source": "A+H 红利全景成分股与排雷体检（000922+质量龙头+港股通）",
             "msg": (
-                f"更新成功 ({const_payload['meta']['trade_date']}): 共 {tot_n} 只（000922官方 {off_n} + 核心龙头 {ext_n}），实时行情 {live_q} 只"
+                f"更新成功 ({const_payload['meta']['trade_date']}): A+H 共 {tot_n} 只（A股 {a_n} + 港股通 {hk_n}），实时行情 {live_q} 只"
                 if not args.offline_recompute
-                else f"离线基线校验：共 {tot_n} 只红利标的体检完成"
+                else f"离线基线校验：A+H 共 {tot_n} 只红利标的体检完成"
             ),
         }
     except Exception as exc:

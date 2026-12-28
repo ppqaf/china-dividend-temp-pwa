@@ -17,6 +17,7 @@
     loadingPromise: null,
     cn10y: null,
     selectedSectorId: null,
+    marketFilter: 'all', // 'all' | 'A' | 'HK'
     safetyFilter: 'all', // 'all' | 'low_crowd_safe' | 'safe' | 'warning' | 'danger'
     searchQuery: '',
     sortKey: 'safety_score', // 'safety_score' | 'dividend_yield' | 'change_pct' | 'weight'
@@ -125,13 +126,15 @@
     if (!uiState.data || !Array.isArray(uiState.data.items)) return [];
     const q = uiState.searchQuery.trim().toLowerCase();
     const list = uiState.data.items.filter((item) => {
+      const mkt = item.market || 'A';
+      if (uiState.marketFilter !== 'all' && mkt !== uiState.marketFilter) return false;
       if (uiState.selectedSectorId && item.sector_id !== uiState.selectedSectorId) return false;
       if (uiState.safetyFilter === 'low_crowd_safe' && !isLowCrowdingSafe(item)) return false;
       if (uiState.safetyFilter === 'safe' && item.safety_level !== 'safe') return false;
       if (uiState.safetyFilter === 'warning' && item.safety_level !== 'warning') return false;
       if (uiState.safetyFilter === 'danger' && item.safety_level !== 'danger') return false;
       if (q) {
-        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''}`.toLowerCase();
+        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -155,9 +158,12 @@
 
   function getSectorScopedCounts() {
     const items = (uiState.data && uiState.data.items) || [];
-    const scoped = uiState.selectedSectorId
-      ? items.filter((x) => x.sector_id === uiState.selectedSectorId)
-      : items;
+    const scoped = items.filter((x) => {
+      const mkt = x.market || 'A';
+      if (uiState.marketFilter !== 'all' && mkt !== uiState.marketFilter) return false;
+      if (uiState.selectedSectorId && x.sector_id !== uiState.selectedSectorId) return false;
+      return true;
+    });
     let safe = 0;
     let warning = 0;
     let danger = 0;
@@ -288,22 +294,26 @@
           badgeCls = 'safe';
         }
 
+        const isHK = item.market === 'HK';
         const isExt = item.pool === 'core_leader';
+        const hkTag = isHK ? '<span class="stock-hk-tag">港股通</span>' : '';
         const lowTag = isLowCrowdingSafe(item) ? '<span class="stock-low-tag">低拥挤</span>' : '';
-        const weightDisplay = isExt ? '质量/低波' : `${Number(item.weight).toFixed(2)}%`;
+        const weightDisplay = isHK ? '港股通' : isExt ? '质量/低波' : `${Number(item.weight).toFixed(2)}%`;
+        const priceDisplay = isHK ? `HK$${Number(item.price).toFixed(2)}` : Number(item.price).toFixed(2);
+        const codeDisplay = isHK ? `${item.code}.HK` : item.code;
 
         return `
           <tr class="clickable-row" data-stock-code="${esc(item.code)}" tabindex="0" role="button" aria-label="查看 ${esc(item.name)} 分红排雷体检">
             <td>
               <div class="stock-name-main">
                 <span>${esc(item.name)}</span>
-                ${lowTag}
+                ${hkTag}${lowTag}
               </div>
               <div class="stock-sub-line">
-                <span class="num">${esc(item.code)}</span>
+                <span class="num">${esc(codeDisplay)}</span>
                 <span>·</span>
                 <span>${esc(item.sector)}</span>
-                ${isExt ? '<span>· 核心龙头</span>' : ''}
+                ${!isHK && isExt ? '<span>· 核心龙头</span>' : ''}
               </div>
             </td>
             <td class="num-col col-wide">
@@ -312,14 +322,14 @@
             </td>
             <td class="num-col">
               <div style="font-weight:800;color:var(--ink-primary)">${Number(item.dividend_yield).toFixed(2)}%</div>
-              <div class="stock-sub-line" style="justify-content:flex-end;color:${sp >= 2.2 ? '#0D9488' : 'var(--ink-tertiary)'}">息差 ${sp >= 0 ? '+' : ''}${sp.toFixed(2)}%</div>
+              <div class="stock-sub-line" style="justify-content:flex-end;color:${sp >= 2.2 ? '#0D9488' : 'var(--ink-tertiary)'}">${isHK ? '税后·' : '息差 '}${sp >= 0 ? '+' : ''}${sp.toFixed(2)}%</div>
             </td>
             <td class="num-col col-wide">
               <div>ROE ${Number(item.roe).toFixed(1)}%</div>
               <div class="stock-sub-line" style="justify-content:flex-end">分红率 ${Math.round(item.payout_ratio)}%</div>
             </td>
             <td class="num-col">
-              <div style="font-weight:600">${Number(item.price).toFixed(2)}</div>
+              <div style="font-weight:600">${priceDisplay}</div>
               <div class="stock-sub-line ${chgCls}" style="justify-content:flex-end;font-weight:600">${chgStr}</div>
             </td>
             <td class="num-col">
@@ -415,11 +425,17 @@
         resetBtn.addEventListener('click', () => {
           haptic();
           uiState.selectedSectorId = null;
+          uiState.marketFilter = 'all';
           uiState.safetyFilter = 'all';
           uiState.searchQuery = '';
           uiState.expanded = false;
           const inp = hostEl.querySelector('#const-search-input');
           if (inp) inp.value = '';
+          hostEl.querySelectorAll('[data-const-mkt]').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-const-mkt') === 'all');
+          });
+          const segMkt = hostEl.querySelector('#seg-const-mkt');
+          if (segMkt && window.DividendMotion) window.DividendMotion.syncSegmentedThumb(segMkt, false);
           updateTableAndPillsInPlace(hostEl);
         });
       }
@@ -430,7 +446,8 @@
       const secObj = uiState.selectedSectorId
         ? uiState.data.sectors.find((s) => s.id === uiState.selectedSectorId)
         : null;
-      const scopeName = secObj ? secObj.name : '红利全景样本';
+      const mktPrefix = uiState.marketFilter === 'HK' ? '港股通' : uiState.marketFilter === 'A' ? 'A股' : 'A+H全景';
+      const scopeName = secObj ? `${secObj.name}(${mktPrefix})` : `${mktPrefix}红利样本`;
       countEl.textContent = `${scopeName} · 共 ${filtered.length} 只 · 点个股看分红排雷体检`;
     }
 
@@ -464,6 +481,8 @@
     const hottest = sectors[0];
     const coldest = sectors[sectors.length - 1];
     const ov = data.safety_overview || { safe: 0, warning: 0, danger: 0, low_crowding_safe: 0 };
+    const aCnt = data.meta.a_count || data.items.filter((x) => (x.market || 'A') === 'A').length;
+    const hkCnt = data.meta.hk_count || data.items.filter((x) => x.market === 'HK').length;
 
     const sectorRowsHtml = sectors
       .map((s) => {
@@ -472,7 +491,8 @@
         const chg = Number(s.avg_chg) || 0;
         const chgCls = chg > 0 ? 'up-text' : chg < 0 ? 'down-text' : '';
         const selected = uiState.selectedSectorId === s.id;
-        const wtBadge = s.weight_sum > 0 ? `${s.count}只 · ${s.weight_sum.toFixed(0)}%` : `${s.count}只 · 核心龙头`;
+        const hkHint = s.hk_count > 0 ? `含${s.hk_count}港` : '';
+        const wtBadge = s.weight_sum > 0 ? `${s.count}只${hkHint ? '·' + hkHint : '·' + s.weight_sum.toFixed(0) + '%'}` : `${s.count}只 · 核心龙头`;
         return `
           <button class="sector-row-btn ${selected ? 'is-selected' : ''}" type="button" data-sector-id="${esc(s.id)}" aria-pressed="${selected ? 'true' : 'false'}">
             <div style="min-width:0">
@@ -507,7 +527,7 @@
         <div class="card-header">
           <div>
             <h3 class="card-title">红利内部「高切低」拥挤排行</h3>
-            <p class="card-subtitle">当前 ${esc(hottest.name)} 最拥挤 (${Math.round(hottest.crowding)}%)，${esc(coldest.name)} 处左侧低位 (${Math.round(coldest.crowding)}%) · 点板块联动下方成分股</p>
+            <p class="card-subtitle">当前 ${esc(hottest.name)} 最拥挤 (${Math.round(hottest.crowding)}%)，${esc(coldest.name)} 处左侧低位 (${Math.round(coldest.crowding)}%) · 点板块联动 A+H 成分股</p>
           </div>
         </div>
         <div class="sector-list" id="const-sector-list">${sectorRowsHtml}</div>
@@ -519,13 +539,20 @@
       <div class="card" id="const-stocks-card">
         <div class="card-header" style="margin-bottom:10px">
           <div>
-            <h3 class="card-title">红利核心成分股排雷与精选</h3>
-            <p class="card-subtitle" id="const-count-label">红利全景样本 · 共 ${data.meta.total} 只 · 点个股看分红排雷体检</p>
+            <h3 class="card-title">A+H 红利核心成分股排雷与精选</h3>
+            <p class="card-subtitle" id="const-count-label">A+H全景红利样本 · 共 ${data.meta.total} 只 · 点个股看分红排雷体检</p>
           </div>
           <span class="fib-auto-pill num">${ov.safe}过关${ov.danger > 0 ? ` · ${ov.danger}红灯` : ''}</span>
         </div>
 
         <div class="const-toolbar">
+          ${hkCnt > 0 ? `
+          <div class="segmented" id="seg-const-mkt" style="width:100%;display:grid;grid-template-columns:1fr 1fr 1fr">
+            <button class="seg-btn ${uiState.marketFilter === 'all' ? 'active' : ''}" type="button" data-const-mkt="all">全部 (${data.meta.total})</button>
+            <button class="seg-btn ${uiState.marketFilter === 'A' ? 'active' : ''}" type="button" data-const-mkt="A">A股 (${aCnt})</button>
+            <button class="seg-btn ${uiState.marketFilter === 'HK' ? 'active' : ''}" type="button" data-const-mkt="HK">港股通 (${hkCnt})</button>
+          </div>` : ''}
+
           <div class="search-wrap">
             <span class="search-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -538,7 +565,7 @@
               type="search"
               inputmode="search"
               autocomplete="off"
-              placeholder="搜股票名称、代码或行业（如：美的、茅台、601088、银行）"
+              placeholder="搜名称、代码或行业（如：美的、茅台、00941、中海油）"
               value="${esc(uiState.searchQuery)}"
             >
             <button class="search-clear-btn ${uiState.searchQuery ? 'is-visible' : ''}" id="const-search-clear" type="button" aria-label="清除搜索">✕</button>
@@ -553,10 +580,10 @@
               <tr>
                 <th>名称 / 板块</th>
                 <th class="num-col col-wide">
-                  <button class="th-sort" type="button" data-const-sort="weight">权重 <span class="sort-arrow">▼</span></button>
+                  <button class="th-sort" type="button" data-const-sort="weight">归属 / 权重 <span class="sort-arrow">▼</span></button>
                 </th>
                 <th class="num-col">
-                  <button class="th-sort" type="button" data-const-sort="dividend_yield">股息率 <span class="sort-arrow">▼</span></button>
+                  <button class="th-sort" type="button" data-const-sort="dividend_yield">实得股息 <span class="sort-arrow">▼</span></button>
                 </th>
                 <th class="num-col col-wide">盈利 / 分红</th>
                 <th class="num-col">
@@ -574,10 +601,32 @@
         <div class="const-expand-row" id="const-expand-wrap"></div>
 
         <div class="const-meta-foot">
-          <span>样本：${esc(data.meta.official_source || '中证红利 000922（100只）')}</span>
-          <span>行情日 ${esc(data.meta.trade_date)} · 10Y基准 ${effectiveCn10y().toFixed(2)}%</span>
+          <span>样本：${esc(data.meta.official_source || '000922 + 港股通高息')}</span>
+          <span>行情日 ${esc(data.meta.trade_date)} · 港股股息已自动扣20%/28%税</span>
         </div>
       </div>`;
+
+    // Bind A/HK market segmented toggle
+    const segMkt = hostEl.querySelector('#seg-const-mkt');
+    if (segMkt) {
+      if (window.DividendMotion) {
+        requestAnimationFrame(() => window.DividendMotion.syncSegmentedThumb(segMkt, true));
+      }
+      segMkt.querySelectorAll('[data-const-mkt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-const-mkt');
+          if (next === uiState.marketFilter) return;
+          haptic();
+          uiState.marketFilter = next;
+          uiState.expanded = false;
+          segMkt.querySelectorAll('[data-const-mkt]').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-const-mkt') === next);
+          });
+          if (window.DividendMotion) window.DividendMotion.syncSegmentedThumb(segMkt, false);
+          updateTableAndPillsInPlace(hostEl);
+        });
+      });
+    }
 
     // Bind sector row clicks (toggle selection in-place, never re-render outer card!)
     hostEl.querySelectorAll('[data-sector-id]').forEach((btn) => {
@@ -904,9 +953,12 @@
       <div>
         <div class="audit-kpi-grid">
           <div class="audit-kpi-tile">
-            <div class="audit-kpi-label">股息率 (TTM)</div>
+            <div class="audit-kpi-head">
+              <div class="audit-kpi-label">${item.market === 'HK' ? '实得股息(税后)' : '股息率 (TTM)'}</div>
+              ${item.market === 'HK' ? '<button class="info-btn" type="button" data-audit-tip="kpi-hktax" aria-label="港股通红利税说明" aria-expanded="false">?</button>' : ''}
+            </div>
             <div class="audit-kpi-val">${Number(item.dividend_yield).toFixed(2)}%</div>
-            <div class="audit-kpi-sub">板块应有 ≥${Number(item.audit.required_dy).toFixed(1)}%</div>
+            <div class="audit-kpi-sub">${item.market === 'HK' ? `税前 ${Number(item.dy_pre_tax || item.dividend_yield).toFixed(2)}% · 扣${Math.round((Number(item.tax_rate) || 0.2) * 100)}%税` : `板块应有 ≥${Number(item.audit.required_dy).toFixed(1)}%`}</div>
           </div>
           <div class="audit-kpi-tile">
             <div class="audit-kpi-label">股债息差</div>
@@ -927,6 +979,7 @@
             <div class="audit-kpi-sub">${isBank ? `分红率 ${Math.round(item.payout_ratio)}% · PE ${Number(item.pe_ttm).toFixed(1)}` : `分红率 ${Math.round(item.payout_ratio)}% · 负债 ${Math.round(item.debt_ratio)}%`}</div>
           </div>
         </div>
+        ${item.market === 'HK' ? `<div class="collapsible-tray" data-audit-tip-tray="kpi-hktax"><div class="collapsible-inner"><div class="info-tip-box" style="margin:8px 0 0">内地个人投资者通过港股通买入港股分红需缴纳红利税：H 股与香港本地股综合扣 20%，境内认定红筹股（如中国移动、中海油、华润电力）扣 28%。系统已自动按实得税后股息率参与息差与体检打分，便于与 A 股直接拉齐比较。</div></div></div>` : ''}
         ${isBank ? '' : `<div class="collapsible-tray" data-audit-tip-tray="kpi-cf"><div class="collapsible-inner"><div class="info-tip-box" style="margin:8px 0 0">${esc(CF_COV_TIP)}</div></div></div>`}
       </div>
 
@@ -953,7 +1006,7 @@
       </div>
 
       <div class="audit-footer">
-        <span>最新价 <strong class="num">${Number(item.price).toFixed(2)}</strong> (<span class="num ${chgCls}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}%</span>) · 财报 ${esc(item.report_date)}</span>
+        <span>最新价 <strong class="num">${item.market === 'HK' ? 'HK$' : ''}${Number(item.price).toFixed(2)}</strong> (<span class="num ${chgCls}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}%</span>) · 财报 ${esc(item.report_date)}</span>
         <button class="audit-sim-link ${uiState.auditSimMode ? 'is-on' : ''}" id="btn-toggle-sim" type="button">
           ${uiState.auditSimMode ? '收起模拟' : '手动模拟纠正'}
         </button>
@@ -1053,11 +1106,11 @@
     const body = document.getElementById('audit-sheet-body');
 
     if (titleEl) titleEl.textContent = item.name;
-    if (codeEl) codeEl.textContent = item.code;
+    if (codeEl) codeEl.textContent = item.market === 'HK' ? `${item.code}.HK` : item.code;
     if (subEl) {
       const poolInfo =
-        item.pool === 'core_leader'
-          ? (item.pool_label || '红利质量/低波核心')
+        item.market === 'HK' || item.pool === 'core_leader'
+          ? (item.pool_label || '核心红利龙头')
           : `000922 权重 ${Number(item.weight).toFixed(2)}%`;
       subEl.textContent = `${item.sector} · ${item.sub_segment || ''} · ${poolInfo}`;
     }

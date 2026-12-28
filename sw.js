@@ -1,14 +1,14 @@
-const CACHE_NAME = 'dividend-temp-v1.3.3';
+const CACHE_NAME = 'dividend-temp-v1.3.4';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.3.3',
+  './styles.css?v=1.3.4',
   './manifest.webmanifest',
-  './js/engine.js?v=1.3.3',
-  './js/motion.js?v=1.3.3',
-  './js/charts.js?v=1.3.3',
-  './js/constituents.js?v=1.3.3',
-  './js/app.js?v=1.3.3',
+  './js/engine.js?v=1.3.4',
+  './js/motion.js?v=1.3.4',
+  './js/charts.js?v=1.3.4',
+  './js/constituents.js?v=1.3.4',
+  './js/app.js?v=1.3.4',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
