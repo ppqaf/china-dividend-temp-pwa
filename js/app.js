@@ -295,18 +295,44 @@
     }
   }
 
+  let swRegistration = null;
+  let swReloading = false;
+
   function registerSW() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (!('serviceWorker' in navigator)) return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || swReloading) return;
+      swReloading = true;
+      showToast('已同步新版界面，正在刷新…', { duration: 1500 });
+      setTimeout(() => window.location.reload(), 260);
+    });
+
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        swRegistration = reg;
+        reg.update().catch(() => {});
+      })
+      .catch(() => {});
+  }
+
+  function checkAppUpdate() {
+    if (swRegistration) {
+      swRegistration.update().catch(() => {});
     }
   }
 
   // ---------------- Cloud Data Loading ----------------
   async function loadDashboardData(mode = 'init') {
     const refreshBtn = document.getElementById('btn-refresh-cloud');
-    if (mode === 'manual' && refreshBtn) {
-      refreshBtn.classList.remove('is-done');
-      refreshBtn.classList.add('spinning');
+    if (mode === 'manual') {
+      checkAppUpdate();
+      if (refreshBtn) {
+        refreshBtn.classList.remove('is-done');
+        refreshBtn.classList.add('spinning');
+      }
     }
     try {
       const bypass = mode !== 'init';
@@ -2268,8 +2294,11 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && Date.now() - state.lastSyncAt > 15 * 60 * 1000) {
-        loadDashboardData('silent');
+      if (document.visibilityState === 'visible') {
+        checkAppUpdate();
+        if (Date.now() - state.lastSyncAt > 15 * 60 * 1000) {
+          loadDashboardData('silent');
+        }
       }
     });
 

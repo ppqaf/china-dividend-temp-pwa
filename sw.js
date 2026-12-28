@@ -1,14 +1,14 @@
-const CACHE_NAME = 'dividend-temp-v1.3.2';
+const CACHE_NAME = 'dividend-temp-v1.3.3';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=1.3.3',
   './manifest.webmanifest',
-  './js/engine.js',
-  './js/motion.js',
-  './js/charts.js',
-  './js/constituents.js',
-  './js/app.js',
+  './js/engine.js?v=1.3.3',
+  './js/motion.js?v=1.3.3',
+  './js/charts.js?v=1.3.3',
+  './js/constituents.js?v=1.3.3',
+  './js/app.js?v=1.3.3',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -16,7 +16,15 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        STATIC_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((resp) => (resp && resp.ok ? cache.put(url, resp) : null))
+            .catch(() => null)
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -32,9 +40,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Network-first for live JSON payloads so daily Actions & manual refreshes always arrive fresh
+  // 1. 行情与成分股 JSON：始终走网络优先（no-store），离线再兜底缓存
   if (url.pathname.includes('dashboard_data.json') || url.pathname.includes('constituents.json')) {
     const cacheKey = url.pathname.includes('constituents.json') ? './data/constituents.json' : './data/dashboard_data.json';
     event.respondWith(
@@ -51,21 +59,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static UI shell
-  if (url.origin === self.location.origin) {
+  // 2. 图标资源：缓存优先（极少变化）
+  if (url.pathname.includes('/icons/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
-        const networkFetch = fetch(event.request)
-          .then((resp) => {
-            if (resp && resp.ok) {
-              const clone = resp.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-            }
-            return resp;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.ok) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return resp;
+        });
       })
     );
+    return;
   }
+
+  // 3. HTML / CSS / JS：网络优先（no-cache 走轻量 ETag 304 校验），确保每次发版立刻生效、离线无缝兜底
+  event.respondWith(
+    fetch(event.request, { cache: 'no-cache' })
+      .then((resp) => {
+        if (resp && resp.ok) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request))
+  );
 });
