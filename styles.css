@@ -2572,9 +2572,24 @@ body {
   padding: 9px 10px;
 }
 
+.audit-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .audit-kpi-label {
   font-size: 10.5px;
   color: var(--ink-secondary);
+}
+
+.audit-inline-tip {
+  margin: 0 10px 9px;
+}
+
+.check-info-btn {
+  margin-right: 10px;
 }
 
 .audit-kpi-val {

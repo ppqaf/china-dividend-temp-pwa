@@ -806,9 +806,13 @@
     const chg = Number(item.change_pct) || 0;
     const chgCls = chg > 0 ? 'up-text' : chg < 0 ? 'down-text' : '';
 
+    const CF_COV_TIP =
+      '「经营现金流对现金分红覆盖倍数」（简称现金流覆盖）= 公司主业实际赚进兜里的经营现金流 ÷ 当年现金分红总额，用来判断分红是不是「真金白银赚出来的」：≥1.5x 最安全（赚回的现金是分红的 1.5 倍以上，发完息还有富余）；1.0x–1.5x 偏紧（刚好够发，抗波动余量小）；<1.0x 须警惕（主业回款不够发股息，可能动用账面老本、卖资产或借债硬撑）。';
+
     const fraudsHtml = eff.frauds
       .map((f) => {
         const open = f.effTriggered; // Auto-open triggered red flags so user sees risk immediately
+        const showCfTip = !isBank && f.id === 'overpay';
         return `
           <div class="check-item ${f.effTriggered ? 'is-fail' : ''} ${open ? 'is-open' : ''}" data-check-fraud="${esc(f.id)}">
             <div class="check-item-head">
@@ -828,7 +832,9 @@
                   <svg class="check-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
               </button>
+              ${showCfTip ? `<button class="info-btn check-info-btn" type="button" data-audit-tip="fraud-overpay-cf" aria-label="什么是现金流覆盖" aria-expanded="false">?</button>` : ''}
             </div>
+            ${showCfTip ? `<div class="collapsible-tray" data-audit-tip-tray="fraud-overpay-cf"><div class="collapsible-inner"><div class="info-tip-box audit-inline-tip">${esc(CF_COV_TIP)}</div></div></div>` : ''}
             <div class="collapsible-tray ${open ? 'open' : ''}" data-check-tray="fraud-${esc(f.id)}">
               <div class="collapsible-inner">
                 <div class="check-reason-body">${esc(f.reason)}</div>
@@ -841,6 +847,7 @@
     const factorsHtml = eff.factors
       .map((f) => {
         const open = !f.effPassed; // Auto-open failed factors so user doesn't have to hunt for weaknesses
+        const showCfTip = !isBank && f.id === 'cash_quality';
         return `
           <div class="check-item ${!f.effPassed ? 'is-warn' : ''} ${open ? 'is-open' : ''}" data-check-factor="${esc(f.id)}">
             <div class="check-item-head">
@@ -860,7 +867,9 @@
                   <svg class="check-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
               </button>
+              ${showCfTip ? `<button class="info-btn check-info-btn" type="button" data-audit-tip="factor-cf" aria-label="什么是经营现金流对现金分红覆盖倍数" aria-expanded="false">?</button>` : ''}
             </div>
+            ${showCfTip ? `<div class="collapsible-tray" data-audit-tip-tray="factor-cf"><div class="collapsible-inner"><div class="info-tip-box audit-inline-tip">${esc(CF_COV_TIP)}</div></div></div>` : ''}
             <div class="collapsible-tray ${open ? 'open' : ''}" data-check-tray="factor-${esc(f.id)}">
               <div class="collapsible-inner">
                 <div class="check-reason-body">${esc(f.reason)}</div>
@@ -892,27 +901,33 @@
         </div>
       </div>
 
-      <div class="audit-kpi-grid">
-        <div class="audit-kpi-tile">
-          <div class="audit-kpi-label">股息率 (TTM)</div>
-          <div class="audit-kpi-val">${Number(item.dividend_yield).toFixed(2)}%</div>
-          <div class="audit-kpi-sub">板块应有 ≥${Number(item.audit.required_dy).toFixed(1)}%</div>
+      <div>
+        <div class="audit-kpi-grid">
+          <div class="audit-kpi-tile">
+            <div class="audit-kpi-label">股息率 (TTM)</div>
+            <div class="audit-kpi-val">${Number(item.dividend_yield).toFixed(2)}%</div>
+            <div class="audit-kpi-sub">板块应有 ≥${Number(item.audit.required_dy).toFixed(1)}%</div>
+          </div>
+          <div class="audit-kpi-tile">
+            <div class="audit-kpi-label">股债息差</div>
+            <div class="audit-kpi-val" style="color:${spread >= 2.2 ? '#0D9488' : 'var(--status-warn)'}">${spread >= 0 ? '+' : ''}${spread.toFixed(2)}%</div>
+            <div class="audit-kpi-sub">10Y国债 ${effectiveCn10y().toFixed(2)}%</div>
+          </div>
+          <div class="audit-kpi-tile">
+            <div class="audit-kpi-label">盈利与增速</div>
+            <div class="audit-kpi-val">ROE ${Number(item.roe).toFixed(1)}%</div>
+            <div class="audit-kpi-sub">净利同比 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}%</div>
+          </div>
+          <div class="audit-kpi-tile">
+            <div class="audit-kpi-head">
+              <div class="audit-kpi-label">${isBank ? '估值与派息' : '现金流与分红'}</div>
+              ${isBank ? '' : '<button class="info-btn" type="button" data-audit-tip="kpi-cf" aria-label="什么是现金流覆盖" aria-expanded="false">?</button>'}
+            </div>
+            <div class="audit-kpi-val">${isBank ? `PB ${Number(item.pb).toFixed(2)}x` : `覆盖 ${Number(item.cf_coverage).toFixed(2)}x`}</div>
+            <div class="audit-kpi-sub">${isBank ? `分红率 ${Math.round(item.payout_ratio)}% · PE ${Number(item.pe_ttm).toFixed(1)}` : `分红率 ${Math.round(item.payout_ratio)}% · 负债 ${Math.round(item.debt_ratio)}%`}</div>
+          </div>
         </div>
-        <div class="audit-kpi-tile">
-          <div class="audit-kpi-label">股债息差</div>
-          <div class="audit-kpi-val" style="color:${spread >= 2.2 ? '#0D9488' : 'var(--status-warn)'}">${spread >= 0 ? '+' : ''}${spread.toFixed(2)}%</div>
-          <div class="audit-kpi-sub">10Y国债 ${effectiveCn10y().toFixed(2)}%</div>
-        </div>
-        <div class="audit-kpi-tile">
-          <div class="audit-kpi-label">盈利与增速</div>
-          <div class="audit-kpi-val">ROE ${Number(item.roe).toFixed(1)}%</div>
-          <div class="audit-kpi-sub">净利同比 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}%</div>
-        </div>
-        <div class="audit-kpi-tile">
-          <div class="audit-kpi-label">${isBank ? '估值与派息' : '现金流与分红'}</div>
-          <div class="audit-kpi-val">${isBank ? `PB ${Number(item.pb).toFixed(2)}x` : `覆盖 ${Number(item.cf_coverage).toFixed(2)}x`}</div>
-          <div class="audit-kpi-sub">${isBank ? `分红率 ${Math.round(item.payout_ratio)}% · PE ${Number(item.pe_ttm).toFixed(1)}` : `分红率 ${Math.round(item.payout_ratio)}% · 负债 ${Math.round(item.debt_ratio)}%`}</div>
-        </div>
+        ${isBank ? '' : `<div class="collapsible-tray" data-audit-tip-tray="kpi-cf"><div class="collapsible-inner"><div class="info-tip-box" style="margin:8px 0 0">${esc(CF_COV_TIP)}</div></div></div>`}
       </div>
 
       <div class="audit-logic-box">
@@ -946,6 +961,19 @@
 
     uiState.auditLastScore = eff.score;
     updateAuditVerdictInPlace(item, false);
+
+    // Bind inline (?) glossary tips (tap to reveal, tap again to retract, zero interruption)
+    body.querySelectorAll('[data-audit-tip]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        haptic();
+        const key = btn.getAttribute('data-audit-tip');
+        const tray = body.querySelector(`[data-audit-tip-tray="${key}"]`);
+        const isOpen = btn.classList.toggle('active');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (tray) tray.classList.toggle('open', isOpen);
+      });
+    });
 
     // Bind expandable reason trays (in-place smooth grid-row collapse)
     body.querySelectorAll('[data-toggle-check]').forEach((btn) => {

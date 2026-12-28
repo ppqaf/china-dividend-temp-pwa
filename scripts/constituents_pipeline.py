@@ -349,7 +349,11 @@ def run_dividend_safety_audit(
                 else (
                     f"银行股受资本充足率刚性监管，当前分红率 {payout:.1f}% 稳健合规，无透支分红风险。"
                     if is_bank
-                    else f"当前分红率 {payout:.1f}%、现金流覆盖 {cf_cov:.2f}x，派息有真实经营现金流支撑。"
+                    else (
+                        f"当前分红率 {payout:.1f}%、现金流覆盖 {cf_cov:.2f}x，派息有真实经营现金流支撑。"
+                        if cf_cov >= 1.2
+                        else f"当前分红率 {payout:.1f}% 未超 105% 透支红线，但现金流覆盖仅 {cf_cov:.2f}x 偏低，须结合账面现金与下期回款持续观察。"
+                    )
                 )
             ),
         },
