@@ -76,33 +76,62 @@ def _build_f10_url(code: str) -> str:
     return f"https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code={pfx}{code}#/cwfx"
 
 
+OFFICIAL_CACHE_PATH = DATA_DIR / "official_000922_cache.json"
+
+
 def _fetch_official_000922_weights() -> Optional[List[Dict[str, Any]]]:
-    """尝试从中证官网（via AKShare）拉取最新 000922 官方 100 只成分与权重"""
+    """尝试从中证官网（via AKShare）拉取最新 000922 官方 100 只成分与权重（3次重试 + 上期官方缓存兜底）"""
     try:
         import akshare as ak  # type: ignore
 
         fn = getattr(ak, "index_stock_cons_weight_csindex", None)
-        if fn is None:
-            return None
-        df = fn(symbol="000922")
-        if df is None or len(df) < 80:
-            return None
-        rows: List[Dict[str, Any]] = []
-        code_col = next((c for c in df.columns if "成分券代码" in str(c)), df.columns[4] if len(df.columns) > 4 else None)
-        name_col = next((c for c in df.columns if "成分券名称" in str(c)), df.columns[5] if len(df.columns) > 5 else None)
-        wt_col = next((c for c in df.columns if "权重" in str(c)), df.columns[-1])
-        if code_col is None or name_col is None:
-            return None
-        for _, r in df.iterrows():
-            code = str(r[code_col]).strip().zfill(6)
-            name = str(r[name_col]).strip()
-            wt = _safe_float(r[wt_col], 1.0) or 1.0
-            if len(code) == 6 and code.isdigit():
-                rows.append({"code": code, "name": name, "weight": round(wt, 2)})
-        return rows if len(rows) >= 80 else None
+        if fn is not None:
+            df = None
+            last_err = None
+            for attempt in range(3):
+                try:
+                    df = fn(symbol="000922")
+                    if df is not None and len(df) >= 80:
+                        break
+                except Exception as exc:
+                    last_err = exc
+                    time.sleep(2.0 * (attempt + 1))
+            if df is not None and len(df) >= 80:
+                rows: List[Dict[str, Any]] = []
+                code_col = next((c for c in df.columns if "成分券代码" in str(c)), df.columns[4] if len(df.columns) > 4 else None)
+                name_col = next((c for c in df.columns if "成分券名称" in str(c)), df.columns[5] if len(df.columns) > 5 else None)
+                wt_col = next((c for c in df.columns if "权重" in str(c)), df.columns[-1])
+                if code_col is not None and name_col is not None:
+                    for _, r in df.iterrows():
+                        code = str(r[code_col]).strip().zfill(6)
+                        name = str(r[name_col]).strip()
+                        wt = _safe_float(r[wt_col], 1.0) or 1.0
+                        if len(code) == 6 and code.isdigit():
+                            rows.append({"code": code, "name": name, "weight": round(wt, 2)})
+                if len(rows) >= 80:
+                    try:
+                        DATA_DIR.mkdir(parents=True, exist_ok=True)
+                        tmp = OFFICIAL_CACHE_PATH.with_suffix(".json.tmp")
+                        tmp.write_text(json.dumps(rows[:100], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+                        tmp.replace(OFFICIAL_CACHE_PATH)
+                    except Exception:
+                        pass
+                    return rows[:100]
+            if last_err:
+                print(f"[constituents] csindex weight retry exhausted: {last_err}")
     except Exception as exc:
         print(f"[constituents] csindex weight skip: {exc}")
-        return None
+
+    # 降级兜底：优先复用最近一次成功拉取的官方 000922 100 只成分缓存，防止瞬时网络波动导致样本缩水
+    if OFFICIAL_CACHE_PATH.exists():
+        try:
+            cached = json.loads(OFFICIAL_CACHE_PATH.read_text(encoding="utf-8"))
+            if isinstance(cached, list) and len(cached) >= 80:
+                print(f"[constituents] using persisted official_000922_cache ({len(cached)} stocks)")
+                return cached[:100]
+        except Exception:
+            pass
+    return None
 
 
 def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict[str, Dict[str, Any]]:

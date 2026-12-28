@@ -60,6 +60,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json data/dashboard_data.json data/constituents.json
           [ -f data/fundamentals_cache.json ] && git add data/fundamentals_cache.json || true
+          [ -f data/official_000922_cache.json ] && git add data/official_000922_cache.json || true
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No data changes detected."
