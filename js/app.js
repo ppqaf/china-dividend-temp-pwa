@@ -1189,6 +1189,52 @@
         <div class="idx-card-list" id="indices-cmp-list">${initParts.listHtml}</div>
       </div>`;
 
+    const rivalsSummaryLine = `TMT 成交占比 ${tmtVal.toFixed(1)}%（${tmtAlert ? '虹吸警报' : '占比正常'} · 警戒线 40%）· 含 ${raw.counterparties.length} 大对手盘`;
+    const rivalsHtml = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+        <p class="card-subtitle" style="margin:0">科技成交占比超过 40% 时警惕短期抽血，不急于抄底红利</p>
+        <span class="guardrail-badge ${tmtAlert ? 'sev-danger' : 'sev-ok'}" style="flex-shrink:0">${tmtAlert ? '虹吸警报' : '占比正常'}</span>
+      </div>
+      <div class="card-subtle" style="margin-bottom:10px">
+        <div class="factor-head" style="margin-bottom:6px">
+          <span class="factor-name">TMT / 泛科技成交占比</span>
+          <strong class="num" style="color:${tmtAlert ? '#DC2626' : 'var(--ink-primary)'}">${tmtVal.toFixed(1)}% / 警戒线 40%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${Math.min(100, (tmtVal / 55) * 100)}%;background:${tmtAlert ? '#DC2626' : '#0D9488'}"></div>
+        </div>
+      </div>
+      <div class="scroll-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>对手盘指数</th>
+              <th class="table-num">相关性</th>
+              <th class="table-num">近20日</th>
+              <th class="table-num">下半年</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${raw.counterparties
+              .map((cp) => {
+                const c20 = cp.chg_20d >= 0 ? 'up-text' : 'down-text';
+                const ch2 = cp.chg_h2 >= 0 ? 'up-text' : 'down-text';
+                return `
+                  <tr>
+                    <td>
+                      <div style="font-weight:700">${esc(cp.name)}</div>
+                      <div class="sector-sub">${esc(cp.tier)}</div>
+                    </td>
+                    <td class="table-num">${cp.corr.toFixed(2)}</td>
+                    <td class="table-num ${c20}">${cp.chg_20d >= 0 ? '+' : ''}${cp.chg_20d.toFixed(2)}%</td>
+                    <td class="table-num ${ch2}">${cp.chg_h2 >= 0 ? '+' : ''}${cp.chg_h2.toFixed(1)}%</td>
+                  </tr>`;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>`;
+
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
@@ -1209,55 +1255,7 @@
 
       <div id="seesaw-constituents-host" class="view-stack"></div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">科技主线虹吸与四大对手盘</h3>
-            <p class="card-subtitle">科技成交占比超过 40% 时警惕短期抽血，不急于抄底红利</p>
-          </div>
-          <span class="guardrail-badge ${tmtAlert ? 'sev-danger' : 'sev-ok'}">${tmtAlert ? '虹吸警报' : '占比正常'}</span>
-        </div>
-        <div class="card-subtle" style="margin-bottom:10px">
-          <div class="factor-head" style="margin-bottom:6px">
-            <span class="factor-name">TMT / 泛科技成交占比</span>
-            <strong class="num" style="color:${tmtAlert ? '#DC2626' : 'var(--ink-primary)'}">${tmtVal.toFixed(1)}% / 警戒线 40%</strong>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width:${Math.min(100, (tmtVal / 55) * 100)}%;background:${tmtAlert ? '#DC2626' : '#0D9488'}"></div>
-          </div>
-        </div>
-        <div class="scroll-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>对手盘指数</th>
-                <th class="table-num">相关性</th>
-                <th class="table-num">近20日</th>
-                <th class="table-num">下半年</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${raw.counterparties
-                .map((cp) => {
-                  const c20 = cp.chg_20d >= 0 ? 'up-text' : 'down-text';
-                  const ch2 = cp.chg_h2 >= 0 ? 'up-text' : 'down-text';
-                  return `
-                    <tr>
-                      <td>
-                        <div style="font-weight:700">${esc(cp.name)}</div>
-                        <div class="sector-sub">${esc(cp.tier)}</div>
-                      </td>
-                      <td class="table-num">${cp.corr.toFixed(2)}</td>
-                      <td class="table-num ${c20}">${cp.chg_20d >= 0 ? '+' : ''}${cp.chg_20d.toFixed(2)}%</td>
-                      <td class="table-num ${ch2}">${cp.chg_h2 >= 0 ? '+' : ''}${cp.chg_h2.toFixed(1)}%</td>
-                    </tr>`;
-                })
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
+      ${renderDisclosure('seesaw_rivals', '科技主线虹吸与四大对手盘', rivalsSummaryLine, rivalsHtml)}
       ${renderDisclosure('seesaw_indices', '七大主流红利指数对比', indicesSummaryLine, indicesHtml)}
       ${renderDisclosure('seesaw_etf', '头部红利 ETF 资金流监测', etfSummaryLine, etfFlowsHtml)}
     `;
