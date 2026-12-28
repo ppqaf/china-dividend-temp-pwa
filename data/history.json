@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_trade_date": "2026-12-25",
+  "last_trade_date": "2026-12-28",
   "monthly_history": [
     {
       "date": "2015-06",
@@ -1798,15 +1798,15 @@
     },
     {
       "date": "2026-12",
-      "dy2": 4.76,
+      "dy2": 4.74,
       "cn10y": 1.55,
-      "pe": 10.47,
+      "pe": 10.51,
       "pb": 0.88,
-      "t_strat": 36.3,
-      "t_tact": 69.6,
-      "t_total": 52.9,
-      "spread": 3.21,
-      "ratio": 3.07,
+      "t_strat": 36.6,
+      "t_tact": 76.0,
+      "t_total": 56.3,
+      "spread": 3.19,
+      "ratio": 3.06,
       "rebalance_event": true
     }
   ],
@@ -2937,7 +2937,7 @@
       "high": 1.913,
       "low": 1.875,
       "close": 1.91,
-      "volume": 2985348
+      "volume": 2986286
     },
     {
       "date": "2026-07-07",
@@ -2945,7 +2945,7 @@
       "high": 1.912,
       "low": 1.884,
       "close": 1.891,
-      "volume": 2705202
+      "volume": 2707081
     },
     {
       "date": "2026-07-08",
@@ -2953,7 +2953,7 @@
       "high": 1.911,
       "low": 1.882,
       "close": 1.9,
-      "volume": 2323127
+      "volume": 2324301
     },
     {
       "date": "2026-07-09",
@@ -2961,7 +2961,7 @@
       "high": 1.895,
       "low": 1.876,
       "close": 1.881,
-      "volume": 2659061
+      "volume": 2659894
     },
     {
       "date": "2026-07-10",
@@ -2969,7 +2969,7 @@
       "high": 1.889,
       "low": 1.867,
       "close": 1.88,
-      "volume": 2132973
+      "volume": 2133660
     },
     {
       "date": "2026-07-13",
@@ -2977,7 +2977,7 @@
       "high": 1.891,
       "low": 1.872,
       "close": 1.887,
-      "volume": 2302303
+      "volume": 2303802
     },
     {
       "date": "2026-07-14",
@@ -2985,7 +2985,7 @@
       "high": 1.917,
       "low": 1.885,
       "close": 1.914,
-      "volume": 3146063
+      "volume": 3147633
     },
     {
       "date": "2026-07-15",
@@ -2993,7 +2993,7 @@
       "high": 1.939,
       "low": 1.908,
       "close": 1.936,
-      "volume": 2992217
+      "volume": 2992754
     },
     {
       "date": "2026-07-16",
@@ -3001,7 +3001,7 @@
       "high": 1.944,
       "low": 1.917,
       "close": 1.921,
-      "volume": 2560940
+      "volume": 2561313
     },
     {
       "date": "2026-07-17",
@@ -3009,7 +3009,7 @@
       "high": 1.934,
       "low": 1.911,
       "close": 1.913,
-      "volume": 3267736
+      "volume": 3268794
     },
     {
       "date": "2026-07-20",
@@ -3017,7 +3017,7 @@
       "high": 1.958,
       "low": 1.915,
       "close": 1.957,
-      "volume": 3950260
+      "volume": 3952759
     },
     {
       "date": "2026-07-21",
@@ -3025,7 +3025,7 @@
       "high": 1.973,
       "low": 1.939,
       "close": 1.944,
-      "volume": 4095498
+      "volume": 4095816
     },
     {
       "date": "2026-07-22",
@@ -3033,7 +3033,7 @@
       "high": 1.96,
       "low": 1.931,
       "close": 1.96,
-      "volume": 2962980
+      "volume": 2965235
     },
     {
       "date": "2026-07-23",
@@ -3041,7 +3041,7 @@
       "high": 1.976,
       "low": 1.951,
       "close": 1.975,
-      "volume": 2491028
+      "volume": 2492811
     },
     {
       "date": "2026-07-24",
@@ -3049,7 +3049,7 @@
       "high": 1.979,
       "low": 1.948,
       "close": 1.951,
-      "volume": 2361578
+      "volume": 2364281
     },
     {
       "date": "2026-07-27",
@@ -3057,7 +3057,7 @@
       "high": 1.96,
       "low": 1.941,
       "close": 1.958,
-      "volume": 1640023
+      "volume": 1640627
     },
     {
       "date": "2026-07-28",
@@ -3065,7 +3065,7 @@
       "high": 1.959,
       "low": 1.94,
       "close": 1.958,
-      "volume": 2084547
+      "volume": 2086560
     },
     {
       "date": "2026-07-29",
@@ -3073,7 +3073,7 @@
       "high": 1.986,
       "low": 1.954,
       "close": 1.981,
-      "volume": 3229680
+      "volume": 3230405
     },
     {
       "date": "2026-07-30",
@@ -3081,7 +3081,7 @@
       "high": 2.0,
       "low": 1.978,
       "close": 1.997,
-      "volume": 2835650
+      "volume": 2837523
     },
     {
       "date": "2026-07-31",
@@ -3089,7 +3089,7 @@
       "high": 1.999,
       "low": 1.971,
       "close": 1.997,
-      "volume": 2974049
+      "volume": 2976058
     },
     {
       "date": "2026-08-03",
@@ -3097,7 +3097,7 @@
       "high": 2.006,
       "low": 1.99,
       "close": 1.991,
-      "volume": 2188572
+      "volume": 2188729
     },
     {
       "date": "2026-08-04",
@@ -3105,7 +3105,7 @@
       "high": 1.991,
       "low": 1.963,
       "close": 1.968,
-      "volume": 3337552
+      "volume": 3338391
     },
     {
       "date": "2026-08-05",
@@ -3113,7 +3113,7 @@
       "high": 1.968,
       "low": 1.954,
       "close": 1.964,
-      "volume": 2591619
+      "volume": 2592435
     },
     {
       "date": "2026-08-06",
@@ -3121,7 +3121,7 @@
       "high": 1.988,
       "low": 1.96,
       "close": 1.983,
-      "volume": 2800095
+      "volume": 2801484
     },
     {
       "date": "2026-08-07",
@@ -3129,7 +3129,7 @@
       "high": 1.983,
       "low": 1.97,
       "close": 1.979,
-      "volume": 2024229
+      "volume": 2024906
     },
     {
       "date": "2026-08-10",
@@ -3137,7 +3137,7 @@
       "high": 2.001,
       "low": 1.975,
       "close": 1.997,
-      "volume": 2196714
+      "volume": 2198246
     },
     {
       "date": "2026-08-11",
@@ -3145,7 +3145,7 @@
       "high": 2.005,
       "low": 1.987,
       "close": 1.989,
-      "volume": 2385157
+      "volume": 2385416
     },
     {
       "date": "2026-08-12",
@@ -3153,7 +3153,7 @@
       "high": 1.991,
       "low": 1.979,
       "close": 1.985,
-      "volume": 1553159
+      "volume": 1553776
     },
     {
       "date": "2026-08-13",
@@ -3161,7 +3161,7 @@
       "high": 1.982,
       "low": 1.969,
       "close": 1.969,
-      "volume": 1912705
+      "volume": 1915257
     },
     {
       "date": "2026-08-14",
@@ -3169,7 +3169,7 @@
       "high": 1.976,
       "low": 1.961,
       "close": 1.975,
-      "volume": 1623289
+      "volume": 1624648
     },
     {
       "date": "2026-08-17",
@@ -3177,7 +3177,7 @@
       "high": 1.979,
       "low": 1.965,
       "close": 1.979,
-      "volume": 1857608
+      "volume": 1858256
     },
     {
       "date": "2026-08-18",
@@ -3185,7 +3185,7 @@
       "high": 1.992,
       "low": 1.976,
       "close": 1.988,
-      "volume": 3061646
+      "volume": 3063348
     },
     {
       "date": "2026-08-19",
@@ -3193,7 +3193,7 @@
       "high": 2.001,
       "low": 1.99,
       "close": 1.994,
-      "volume": 2776382
+      "volume": 2778256
     },
     {
       "date": "2026-08-20",
@@ -3201,7 +3201,7 @@
       "high": 2.01,
       "low": 1.987,
       "close": 2.005,
-      "volume": 2283844
+      "volume": 2284692
     },
     {
       "date": "2026-08-21",
@@ -3209,7 +3209,7 @@
       "high": 2.005,
       "low": 1.996,
       "close": 2.002,
-      "volume": 1648998
+      "volume": 1649403
     },
     {
       "date": "2026-08-24",
@@ -3217,7 +3217,7 @@
       "high": 2.025,
       "low": 2.0,
       "close": 2.022,
-      "volume": 3401887
+      "volume": 3403611
     },
     {
       "date": "2026-08-25",
@@ -3225,7 +3225,7 @@
       "high": 2.028,
       "low": 2.01,
       "close": 2.014,
-      "volume": 2269031
+      "volume": 2270274
     },
     {
       "date": "2026-08-26",
@@ -3233,7 +3233,7 @@
       "high": 2.027,
       "low": 2.005,
       "close": 2.026,
-      "volume": 2192007
+      "volume": 2193445
     },
     {
       "date": "2026-08-27",
@@ -3241,7 +3241,7 @@
       "high": 2.032,
       "low": 2.011,
       "close": 2.03,
-      "volume": 2060095
+      "volume": 2060159
     },
     {
       "date": "2026-08-28",
@@ -3249,7 +3249,7 @@
       "high": 2.036,
       "low": 2.017,
       "close": 2.034,
-      "volume": 1933925
+      "volume": 1936056
     },
     {
       "date": "2026-08-31",
@@ -3257,7 +3257,7 @@
       "high": 2.044,
       "low": 2.028,
       "close": 2.042,
-      "volume": 2276052
+      "volume": 2277570
     },
     {
       "date": "2026-09-01",
@@ -3265,7 +3265,7 @@
       "high": 2.06,
       "low": 2.038,
       "close": 2.04,
-      "volume": 4437272
+      "volume": 4437971
     },
     {
       "date": "2026-09-02",
@@ -3273,7 +3273,7 @@
       "high": 2.048,
       "low": 2.015,
       "close": 2.015,
-      "volume": 2650556
+      "volume": 2651225
     },
     {
       "date": "2026-09-03",
@@ -3281,7 +3281,7 @@
       "high": 2.038,
       "low": 2.013,
       "close": 2.019,
-      "volume": 2171374
+      "volume": 2173105
     },
     {
       "date": "2026-09-04",
@@ -3289,7 +3289,7 @@
       "high": 2.031,
       "low": 2.017,
       "close": 2.024,
-      "volume": 1281183
+      "volume": 1282149
     },
     {
       "date": "2026-09-07",
@@ -3297,7 +3297,7 @@
       "high": 2.023,
       "low": 1.997,
       "close": 2.003,
-      "volume": 2801205
+      "volume": 2805878
     },
     {
       "date": "2026-09-08",
@@ -3305,7 +3305,7 @@
       "high": 2.026,
       "low": 2.002,
       "close": 2.025,
-      "volume": 1980440
+      "volume": 1981230
     },
     {
       "date": "2026-09-09",
@@ -3313,7 +3313,7 @@
       "high": 2.044,
       "low": 2.017,
       "close": 2.041,
-      "volume": 2912519
+      "volume": 2913336
     },
     {
       "date": "2026-09-10",
@@ -3321,7 +3321,7 @@
       "high": 2.042,
       "low": 2.03,
       "close": 2.032,
-      "volume": 1419037
+      "volume": 1419976
     },
     {
       "date": "2026-09-11",
@@ -3329,7 +3329,7 @@
       "high": 2.03,
       "low": 2.002,
       "close": 2.006,
-      "volume": 3040320
+      "volume": 3040534
     },
     {
       "date": "2026-09-14",
@@ -3337,7 +3337,7 @@
       "high": 2.011,
       "low": 1.997,
       "close": 2.001,
-      "volume": 1821858
+      "volume": 1822160
     },
     {
       "date": "2026-09-15",
@@ -3345,7 +3345,7 @@
       "high": 2.003,
       "low": 1.99,
       "close": 1.992,
-      "volume": 1860055
+      "volume": 1860592
     },
     {
       "date": "2026-09-16",
@@ -3353,7 +3353,7 @@
       "high": 1.997,
       "low": 1.974,
       "close": 1.985,
-      "volume": 2449930
+      "volume": 2450296
     },
     {
       "date": "2026-09-17",
@@ -3361,7 +3361,7 @@
       "high": 1.982,
       "low": 1.97,
       "close": 1.976,
-      "volume": 2163819
+      "volume": 2164674
     },
     {
       "date": "2026-09-18",
@@ -3369,7 +3369,7 @@
       "high": 1.981,
       "low": 1.969,
       "close": 1.974,
-      "volume": 1876409
+      "volume": 1878252
     },
     {
       "date": "2026-09-21",
@@ -3377,7 +3377,7 @@
       "high": 1.993,
       "low": 1.968,
       "close": 1.992,
-      "volume": 1956937
+      "volume": 1957538
     },
     {
       "date": "2026-09-22",
@@ -3385,7 +3385,7 @@
       "high": 1.994,
       "low": 1.98,
       "close": 1.991,
-      "volume": 2891086
+      "volume": 2891401
     },
     {
       "date": "2026-09-23",
@@ -3393,7 +3393,7 @@
       "high": 1.991,
       "low": 1.978,
       "close": 1.978,
-      "volume": 1582565
+      "volume": 1586338
     },
     {
       "date": "2026-09-24",
@@ -3401,7 +3401,7 @@
       "high": 1.986,
       "low": 1.974,
       "close": 1.976,
-      "volume": 1426318
+      "volume": 1427627
     },
     {
       "date": "2026-09-28",
@@ -3409,7 +3409,7 @@
       "high": 1.976,
       "low": 1.961,
       "close": 1.963,
-      "volume": 1867855
+      "volume": 1870658
     },
     {
       "date": "2026-09-29",
@@ -3417,7 +3417,7 @@
       "high": 1.968,
       "low": 1.953,
       "close": 1.965,
-      "volume": 1512703
+      "volume": 1513141
     },
     {
       "date": "2026-09-30",
@@ -3425,7 +3425,7 @@
       "high": 1.986,
       "low": 1.962,
       "close": 1.984,
-      "volume": 1365746
+      "volume": 1366736
     },
     {
       "date": "2026-10-08",
@@ -3433,7 +3433,7 @@
       "high": 2.003,
       "low": 1.984,
       "close": 2.001,
-      "volume": 2420582
+      "volume": 2421921
     },
     {
       "date": "2026-10-09",
@@ -3441,7 +3441,7 @@
       "high": 2.018,
       "low": 2.0,
       "close": 2.013,
-      "volume": 2473644
+      "volume": 2477772
     },
     {
       "date": "2026-10-12",
@@ -3449,7 +3449,7 @@
       "high": 2.028,
       "low": 2.012,
       "close": 2.018,
-      "volume": 1840653
+      "volume": 1843542
     },
     {
       "date": "2026-10-13",
@@ -3457,7 +3457,7 @@
       "high": 2.028,
       "low": 2.011,
       "close": 2.022,
-      "volume": 2355594
+      "volume": 2355781
     },
     {
       "date": "2026-10-14",
@@ -3465,7 +3465,7 @@
       "high": 2.041,
       "low": 2.019,
       "close": 2.033,
-      "volume": 2265294
+      "volume": 2266081
     },
     {
       "date": "2026-10-15",
@@ -3473,7 +3473,7 @@
       "high": 2.029,
       "low": 1.985,
       "close": 1.997,
-      "volume": 3395305
+      "volume": 3397324
     },
     {
       "date": "2026-10-16",
@@ -3481,7 +3481,7 @@
       "high": 2.02,
       "low": 1.995,
       "close": 2.008,
-      "volume": 2474992
+      "volume": 2476548
     },
     {
       "date": "2026-10-19",
@@ -3489,7 +3489,7 @@
       "high": 2.027,
       "low": 2.002,
       "close": 2.021,
-      "volume": 2331494
+      "volume": 2333123
     },
     {
       "date": "2026-10-20",
@@ -3497,7 +3497,7 @@
       "high": 2.022,
       "low": 1.994,
       "close": 2.002,
-      "volume": 3712343
+      "volume": 3712954
     },
     {
       "date": "2026-10-21",
@@ -3505,7 +3505,7 @@
       "high": 2.004,
       "low": 1.985,
       "close": 1.986,
-      "volume": 1553739
+      "volume": 1558779
     },
     {
       "date": "2026-10-22",
@@ -3513,7 +3513,7 @@
       "high": 1.986,
       "low": 1.959,
       "close": 1.963,
-      "volume": 2617516
+      "volume": 2619421
     },
     {
       "date": "2026-10-23",
@@ -3521,7 +3521,7 @@
       "high": 1.962,
       "low": 1.941,
       "close": 1.959,
-      "volume": 2668240
+      "volume": 2669006
     },
     {
       "date": "2026-10-26",
@@ -3529,7 +3529,7 @@
       "high": 1.98,
       "low": 1.954,
       "close": 1.979,
-      "volume": 1679733
+      "volume": 1680078
     },
     {
       "date": "2026-10-27",
@@ -3537,7 +3537,7 @@
       "high": 1.998,
       "low": 1.975,
       "close": 1.993,
-      "volume": 2404360
+      "volume": 2405620
     },
     {
       "date": "2026-10-28",
@@ -3545,7 +3545,7 @@
       "high": 1.998,
       "low": 1.978,
       "close": 1.989,
-      "volume": 1829296
+      "volume": 1831142
     },
     {
       "date": "2026-10-29",
@@ -3553,7 +3553,7 @@
       "high": 2.005,
       "low": 1.987,
       "close": 2.001,
-      "volume": 1662973
+      "volume": 1663962
     },
     {
       "date": "2026-10-30",
@@ -3561,7 +3561,7 @@
       "high": 2.022,
       "low": 1.99,
       "close": 2.013,
-      "volume": 2608986
+      "volume": 2610470
     },
     {
       "date": "2026-11-02",
@@ -3569,7 +3569,7 @@
       "high": 2.027,
       "low": 2.006,
       "close": 2.013,
-      "volume": 2666269
+      "volume": 2668117
     },
     {
       "date": "2026-11-03",
@@ -3577,7 +3577,7 @@
       "high": 2.017,
       "low": 1.987,
       "close": 2.015,
-      "volume": 3053273
+      "volume": 3053732
     },
     {
       "date": "2026-11-04",
@@ -3585,7 +3585,7 @@
       "high": 2.028,
       "low": 2.01,
       "close": 2.013,
-      "volume": 3403308
+      "volume": 3404146
     },
     {
       "date": "2026-11-05",
@@ -3593,7 +3593,7 @@
       "high": 2.009,
       "low": 1.985,
       "close": 1.994,
-      "volume": 3607018
+      "volume": 3607895
     },
     {
       "date": "2026-11-06",
@@ -3601,7 +3601,7 @@
       "high": 2.002,
       "low": 1.978,
       "close": 1.998,
-      "volume": 1761511
+      "volume": 1764492
     },
     {
       "date": "2026-11-09",
@@ -3609,7 +3609,7 @@
       "high": 2.013,
       "low": 1.992,
       "close": 2.009,
-      "volume": 1603635
+      "volume": 1606074
     },
     {
       "date": "2026-11-10",
@@ -3617,7 +3617,7 @@
       "high": 2.006,
       "low": 1.993,
       "close": 1.999,
-      "volume": 1423325
+      "volume": 1424488
     },
     {
       "date": "2026-11-11",
@@ -3625,7 +3625,7 @@
       "high": 2.004,
       "low": 1.996,
       "close": 1.998,
-      "volume": 1318036
+      "volume": 1318858
     },
     {
       "date": "2026-11-12",
@@ -3633,7 +3633,7 @@
       "high": 1.997,
       "low": 1.982,
       "close": 1.991,
-      "volume": 1872006
+      "volume": 1873232
     },
     {
       "date": "2026-11-13",
@@ -3641,7 +3641,7 @@
       "high": 2.002,
       "low": 1.985,
       "close": 1.992,
-      "volume": 1676014
+      "volume": 1677218
     },
     {
       "date": "2026-11-16",
@@ -3649,7 +3649,7 @@
       "high": 2.013,
       "low": 1.987,
       "close": 2.011,
-      "volume": 2308936
+      "volume": 2309994
     },
     {
       "date": "2026-11-17",
@@ -3657,7 +3657,7 @@
       "high": 2.011,
       "low": 1.997,
       "close": 2.007,
-      "volume": 1768159
+      "volume": 1769283
     },
     {
       "date": "2026-11-18",
@@ -3665,7 +3665,7 @@
       "high": 2.016,
       "low": 2.004,
       "close": 2.011,
-      "volume": 2114315
+      "volume": 2115643
     },
     {
       "date": "2026-11-19",
@@ -3673,7 +3673,7 @@
       "high": 2.01,
       "low": 1.996,
       "close": 2.003,
-      "volume": 2072780
+      "volume": 2074955
     },
     {
       "date": "2026-11-20",
@@ -3681,7 +3681,7 @@
       "high": 1.999,
       "low": 1.983,
       "close": 1.994,
-      "volume": 2023040
+      "volume": 2024249
     },
     {
       "date": "2026-11-23",
@@ -3689,7 +3689,7 @@
       "high": 1.989,
       "low": 1.979,
       "close": 1.985,
-      "volume": 2031431
+      "volume": 2031906
     },
     {
       "date": "2026-11-24",
@@ -3697,7 +3697,7 @@
       "high": 1.987,
       "low": 1.973,
       "close": 1.976,
-      "volume": 2963491
+      "volume": 2963816
     },
     {
       "date": "2026-11-25",
@@ -3705,7 +3705,7 @@
       "high": 1.978,
       "low": 1.965,
       "close": 1.97,
-      "volume": 1736062
+      "volume": 1737519
     },
     {
       "date": "2026-11-26",
@@ -3713,7 +3713,7 @@
       "high": 1.987,
       "low": 1.967,
       "close": 1.985,
-      "volume": 1994649
+      "volume": 1997030
     },
     {
       "date": "2026-11-27",
@@ -3721,7 +3721,7 @@
       "high": 1.991,
       "low": 1.963,
       "close": 1.985,
-      "volume": 2579463
+      "volume": 2580373
     },
     {
       "date": "2026-11-30",
@@ -3729,7 +3729,7 @@
       "high": 1.986,
       "low": 1.971,
       "close": 1.979,
-      "volume": 2490085
+      "volume": 2491035
     },
     {
       "date": "2026-12-01",
@@ -3737,7 +3737,7 @@
       "high": 1.993,
       "low": 1.969,
       "close": 1.989,
-      "volume": 1834756
+      "volume": 1838665
     },
     {
       "date": "2026-12-02",
@@ -3745,7 +3745,7 @@
       "high": 1.986,
       "low": 1.977,
       "close": 1.982,
-      "volume": 1624983
+      "volume": 1626321
     },
     {
       "date": "2026-12-03",
@@ -3753,7 +3753,7 @@
       "high": 1.987,
       "low": 1.976,
       "close": 1.977,
-      "volume": 1205774
+      "volume": 1206036
     },
     {
       "date": "2026-12-04",
@@ -3761,7 +3761,7 @@
       "high": 1.979,
       "low": 1.966,
       "close": 1.971,
-      "volume": 1858208
+      "volume": 1859732
     },
     {
       "date": "2026-12-07",
@@ -3769,7 +3769,7 @@
       "high": 1.99,
       "low": 1.967,
       "close": 1.989,
-      "volume": 2124634
+      "volume": 2126898
     },
     {
       "date": "2026-12-08",
@@ -3777,7 +3777,7 @@
       "high": 2.004,
       "low": 1.987,
       "close": 2.001,
-      "volume": 2250228
+      "volume": 2254171
     },
     {
       "date": "2026-12-09",
@@ -3785,7 +3785,7 @@
       "high": 2.005,
       "low": 1.985,
       "close": 1.992,
-      "volume": 1646349
+      "volume": 1647545
     },
     {
       "date": "2026-12-10",
@@ -3793,7 +3793,7 @@
       "high": 1.997,
       "low": 1.986,
       "close": 1.997,
-      "volume": 1446412
+      "volume": 1447665
     },
     {
       "date": "2026-12-11",
@@ -3801,7 +3801,7 @@
       "high": 2.0,
       "low": 1.987,
       "close": 1.995,
-      "volume": 1450962
+      "volume": 1451985
     },
     {
       "date": "2026-12-14",
@@ -3809,7 +3809,7 @@
       "high": 2.028,
       "low": 1.993,
       "close": 2.023,
-      "volume": 3969971
+      "volume": 3971046
     },
     {
       "date": "2026-12-15",
@@ -3817,7 +3817,7 @@
       "high": 2.034,
       "low": 2.018,
       "close": 2.025,
-      "volume": 1954068
+      "volume": 1955369
     },
     {
       "date": "2026-12-16",
@@ -3825,7 +3825,7 @@
       "high": 2.027,
       "low": 2.016,
       "close": 2.017,
-      "volume": 1659104
+      "volume": 1659312
     },
     {
       "date": "2026-12-17",
@@ -3833,7 +3833,7 @@
       "high": 2.022,
       "low": 2.005,
       "close": 2.006,
-      "volume": 1644919
+      "volume": 1645970
     },
     {
       "date": "2026-12-18",
@@ -3841,7 +3841,7 @@
       "high": 2.016,
       "low": 1.999,
       "close": 2.014,
-      "volume": 1725520
+      "volume": 1726915
     },
     {
       "date": "2026-12-21",
@@ -3849,7 +3849,7 @@
       "high": 2.018,
       "low": 2.001,
       "close": 2.005,
-      "volume": 2659686
+      "volume": 2660197
     },
     {
       "date": "2026-12-22",
@@ -3857,7 +3857,7 @@
       "high": 2.014,
       "low": 1.999,
       "close": 2.013,
-      "volume": 2007347
+      "volume": 2008093
     },
     {
       "date": "2026-12-23",
@@ -3865,7 +3865,7 @@
       "high": 2.023,
       "low": 2.01,
       "close": 2.021,
-      "volume": 1503871
+      "volume": 1504615
     },
     {
       "date": "2026-12-24",
@@ -3873,7 +3873,7 @@
       "high": 2.024,
       "low": 2.006,
       "close": 2.014,
-      "volume": 1915054
+      "volume": 1916750
     },
     {
       "date": "2026-12-25",
@@ -3881,7 +3881,7 @@
       "high": 2.023,
       "low": 2.011,
       "close": 2.02,
-      "volume": 1674555
+      "volume": 1676359
     },
     {
       "date": "2026-12-28",
@@ -3893,12 +3893,6 @@
     }
   ],
   "daily_seesaw": [
-    {
-      "date": "2025-12-02",
-      "excess_40d": 3.56,
-      "turnover_pct_3y": 23.0,
-      "tmt_share": 34.9
-    },
     {
       "date": "2025-12-03",
       "excess_40d": 4.87,
@@ -3950,19 +3944,19 @@
     {
       "date": "2025-12-15",
       "excess_40d": -4.16,
-      "turnover_pct_3y": 50.1,
+      "turnover_pct_3y": 50.0,
       "tmt_share": 34.9
     },
     {
       "date": "2025-12-16",
       "excess_40d": -1.92,
-      "turnover_pct_3y": 38.7,
+      "turnover_pct_3y": 38.6,
       "tmt_share": 34.9
     },
     {
       "date": "2025-12-17",
       "excess_40d": -3.68,
-      "turnover_pct_3y": 31.9,
+      "turnover_pct_3y": 31.8,
       "tmt_share": 34.9
     },
     {
@@ -4010,7 +4004,7 @@
     {
       "date": "2025-12-29",
       "excess_40d": -3.66,
-      "turnover_pct_3y": 31.3,
+      "turnover_pct_3y": 31.2,
       "tmt_share": 34.9
     },
     {
@@ -4028,7 +4022,7 @@
     {
       "date": "2026-01-05",
       "excess_40d": -5.82,
-      "turnover_pct_3y": 33.9,
+      "turnover_pct_3y": 33.8,
       "tmt_share": 34.9
     },
     {
@@ -4040,7 +4034,7 @@
     {
       "date": "2026-01-07",
       "excess_40d": -7.14,
-      "turnover_pct_3y": 25.2,
+      "turnover_pct_3y": 25.1,
       "tmt_share": 34.9
     },
     {
@@ -4082,7 +4076,7 @@
     {
       "date": "2026-01-16",
       "excess_40d": -10.92,
-      "turnover_pct_3y": 22.8,
+      "turnover_pct_3y": 22.7,
       "tmt_share": 34.9
     },
     {
@@ -4100,13 +4094,13 @@
     {
       "date": "2026-01-21",
       "excess_40d": -10.88,
-      "turnover_pct_3y": 34.9,
+      "turnover_pct_3y": 34.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-01-22",
       "excess_40d": -9.8,
-      "turnover_pct_3y": 37.6,
+      "turnover_pct_3y": 37.5,
       "tmt_share": 34.9
     },
     {
@@ -4118,7 +4112,7 @@
     {
       "date": "2026-01-26",
       "excess_40d": -9.03,
-      "turnover_pct_3y": 50.4,
+      "turnover_pct_3y": 50.3,
       "tmt_share": 34.9
     },
     {
@@ -4136,43 +4130,43 @@
     {
       "date": "2026-01-29",
       "excess_40d": -6.81,
-      "turnover_pct_3y": 70.6,
+      "turnover_pct_3y": 70.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-01-30",
       "excess_40d": -7.34,
-      "turnover_pct_3y": 60.6,
+      "turnover_pct_3y": 60.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-02",
       "excess_40d": -7.15,
-      "turnover_pct_3y": 67.7,
+      "turnover_pct_3y": 67.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-03",
       "excess_40d": -7.52,
-      "turnover_pct_3y": 34.3,
+      "turnover_pct_3y": 34.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-04",
       "excess_40d": -3.68,
-      "turnover_pct_3y": 52.2,
+      "turnover_pct_3y": 52.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-05",
       "excess_40d": -2.6,
-      "turnover_pct_3y": 59.5,
+      "turnover_pct_3y": 59.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-06",
       "excess_40d": -2.61,
-      "turnover_pct_3y": 38.0,
+      "turnover_pct_3y": 37.9,
       "tmt_share": 34.9
     },
     {
@@ -4196,7 +4190,7 @@
     {
       "date": "2026-02-12",
       "excess_40d": -4.91,
-      "turnover_pct_3y": 26.9,
+      "turnover_pct_3y": 26.8,
       "tmt_share": 34.9
     },
     {
@@ -4220,7 +4214,7 @@
     {
       "date": "2026-02-26",
       "excess_40d": -3.53,
-      "turnover_pct_3y": 24.2,
+      "turnover_pct_3y": 24.1,
       "tmt_share": 34.9
     },
     {
@@ -4232,7 +4226,7 @@
     {
       "date": "2026-03-02",
       "excess_40d": -0.45,
-      "turnover_pct_3y": 66.6,
+      "turnover_pct_3y": 66.5,
       "tmt_share": 34.9
     },
     {
@@ -4250,7 +4244,7 @@
     {
       "date": "2026-03-05",
       "excess_40d": 1.46,
-      "turnover_pct_3y": 64.7,
+      "turnover_pct_3y": 64.6,
       "tmt_share": 34.9
     },
     {
@@ -4262,19 +4256,19 @@
     {
       "date": "2026-03-09",
       "excess_40d": 1.81,
-      "turnover_pct_3y": 79.2,
+      "turnover_pct_3y": 79.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-10",
       "excess_40d": 1.03,
-      "turnover_pct_3y": 51.1,
+      "turnover_pct_3y": 51.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-11",
       "excess_40d": 2.66,
-      "turnover_pct_3y": 44.0,
+      "turnover_pct_3y": 43.9,
       "tmt_share": 34.9
     },
     {
@@ -4286,13 +4280,13 @@
     {
       "date": "2026-03-13",
       "excess_40d": 5.59,
-      "turnover_pct_3y": 61.7,
+      "turnover_pct_3y": 61.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-16",
       "excess_40d": 5.73,
-      "turnover_pct_3y": 54.2,
+      "turnover_pct_3y": 54.1,
       "tmt_share": 34.9
     },
     {
@@ -4304,7 +4298,7 @@
     {
       "date": "2026-03-18",
       "excess_40d": 5.63,
-      "turnover_pct_3y": 53.2,
+      "turnover_pct_3y": 53.1,
       "tmt_share": 34.9
     },
     {
@@ -4316,25 +4310,25 @@
     {
       "date": "2026-03-20",
       "excess_40d": 8.86,
-      "turnover_pct_3y": 47.1,
+      "turnover_pct_3y": 47.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-23",
       "excess_40d": 10.8,
-      "turnover_pct_3y": 75.8,
+      "turnover_pct_3y": 75.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-24",
       "excess_40d": 9.97,
-      "turnover_pct_3y": 62.9,
+      "turnover_pct_3y": 62.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-25",
       "excess_40d": 6.65,
-      "turnover_pct_3y": 54.6,
+      "turnover_pct_3y": 54.5,
       "tmt_share": 34.9
     },
     {
@@ -4352,13 +4346,13 @@
     {
       "date": "2026-03-30",
       "excess_40d": 10.07,
-      "turnover_pct_3y": 57.8,
+      "turnover_pct_3y": 57.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-31",
       "excess_40d": 8.89,
-      "turnover_pct_3y": 65.4,
+      "turnover_pct_3y": 65.3,
       "tmt_share": 34.9
     },
     {
@@ -4370,25 +4364,25 @@
     {
       "date": "2026-04-02",
       "excess_40d": 8.45,
-      "turnover_pct_3y": 44.7,
+      "turnover_pct_3y": 44.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-04-03",
       "excess_40d": 6.48,
-      "turnover_pct_3y": 30.9,
+      "turnover_pct_3y": 30.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-04-07",
       "excess_40d": 6.59,
-      "turnover_pct_3y": 44.4,
+      "turnover_pct_3y": 44.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-04-08",
       "excess_40d": 4.12,
-      "turnover_pct_3y": 46.5,
+      "turnover_pct_3y": 46.4,
       "tmt_share": 34.9
     },
     {
@@ -4472,7 +4466,7 @@
     {
       "date": "2026-04-28",
       "excess_40d": 0.73,
-      "turnover_pct_3y": 26.5,
+      "turnover_pct_3y": 26.4,
       "tmt_share": 34.9
     },
     {
@@ -4592,7 +4586,7 @@
     {
       "date": "2026-05-29",
       "excess_40d": -11.23,
-      "turnover_pct_3y": 8.3,
+      "turnover_pct_3y": 8.2,
       "tmt_share": 34.9
     },
     {
@@ -4610,13 +4604,13 @@
     {
       "date": "2026-06-03",
       "excess_40d": -9.8,
-      "turnover_pct_3y": 6.3,
+      "turnover_pct_3y": 6.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-04",
       "excess_40d": -9.39,
-      "turnover_pct_3y": 10.0,
+      "turnover_pct_3y": 9.9,
       "tmt_share": 34.9
     },
     {
@@ -4634,13 +4628,13 @@
     {
       "date": "2026-06-09",
       "excess_40d": -4.79,
-      "turnover_pct_3y": 21.5,
+      "turnover_pct_3y": 21.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-10",
       "excess_40d": -3.19,
-      "turnover_pct_3y": 21.1,
+      "turnover_pct_3y": 21.0,
       "tmt_share": 34.9
     },
     {
@@ -4652,13 +4646,13 @@
     {
       "date": "2026-06-12",
       "excess_40d": -1.13,
-      "turnover_pct_3y": 30.2,
+      "turnover_pct_3y": 30.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-15",
       "excess_40d": -5.95,
-      "turnover_pct_3y": 35.6,
+      "turnover_pct_3y": 35.5,
       "tmt_share": 34.9
     },
     {
@@ -4688,13 +4682,13 @@
     {
       "date": "2026-06-23",
       "excess_40d": -9.11,
-      "turnover_pct_3y": 7.3,
+      "turnover_pct_3y": 7.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-24",
       "excess_40d": -12.59,
-      "turnover_pct_3y": 4.6,
+      "turnover_pct_3y": 4.5,
       "tmt_share": 34.9
     },
     {
@@ -4784,7 +4778,7 @@
     {
       "date": "2026-07-15",
       "excess_40d": 1.89,
-      "turnover_pct_3y": 28.2,
+      "turnover_pct_3y": 28.1,
       "tmt_share": 34.9
     },
     {
@@ -4796,25 +4790,25 @@
     {
       "date": "2026-07-17",
       "excess_40d": 6.03,
-      "turnover_pct_3y": 36.6,
+      "turnover_pct_3y": 36.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-20",
       "excess_40d": 11.27,
-      "turnover_pct_3y": 61.2,
+      "turnover_pct_3y": 61.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-21",
       "excess_40d": 7.82,
-      "turnover_pct_3y": 50.8,
+      "turnover_pct_3y": 50.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-22",
       "excess_40d": 9.12,
-      "turnover_pct_3y": 34.0,
+      "turnover_pct_3y": 33.9,
       "tmt_share": 34.9
     },
     {
@@ -4826,25 +4820,25 @@
     {
       "date": "2026-07-24",
       "excess_40d": 10.25,
-      "turnover_pct_3y": 50.2,
+      "turnover_pct_3y": 50.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-27",
       "excess_40d": 6.22,
-      "turnover_pct_3y": 45.7,
+      "turnover_pct_3y": 45.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-28",
       "excess_40d": 5.6,
-      "turnover_pct_3y": 53.1,
+      "turnover_pct_3y": 53.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-29",
       "excess_40d": 7.3,
-      "turnover_pct_3y": 44.1,
+      "turnover_pct_3y": 44.0,
       "tmt_share": 34.9
     },
     {
@@ -4862,7 +4856,7 @@
     {
       "date": "2026-08-03",
       "excess_40d": 7.8,
-      "turnover_pct_3y": 63.0,
+      "turnover_pct_3y": 62.9,
       "tmt_share": 34.9
     },
     {
@@ -4886,7 +4880,7 @@
     {
       "date": "2026-08-07",
       "excess_40d": 1.57,
-      "turnover_pct_3y": 14.4,
+      "turnover_pct_3y": 14.3,
       "tmt_share": 34.9
     },
     {
@@ -4934,7 +4928,7 @@
     {
       "date": "2026-08-19",
       "excess_40d": 16.01,
-      "turnover_pct_3y": 44.8,
+      "turnover_pct_3y": 44.7,
       "tmt_share": 34.9
     },
     {
@@ -4946,25 +4940,25 @@
     {
       "date": "2026-08-21",
       "excess_40d": 17.5,
-      "turnover_pct_3y": 40.7,
+      "turnover_pct_3y": 40.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-08-24",
       "excess_40d": 20.1,
-      "turnover_pct_3y": 64.0,
+      "turnover_pct_3y": 63.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-08-25",
       "excess_40d": 22.85,
-      "turnover_pct_3y": 54.9,
+      "turnover_pct_3y": 54.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-08-26",
       "excess_40d": 21.38,
-      "turnover_pct_3y": 58.6,
+      "turnover_pct_3y": 58.5,
       "tmt_share": 34.9
     },
     {
@@ -4982,25 +4976,25 @@
     {
       "date": "2026-08-31",
       "excess_40d": 13.6,
-      "turnover_pct_3y": 67.3,
+      "turnover_pct_3y": 67.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-01",
       "excess_40d": 14.07,
-      "turnover_pct_3y": 71.4,
+      "turnover_pct_3y": 71.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-02",
       "excess_40d": 11.83,
-      "turnover_pct_3y": 61.3,
+      "turnover_pct_3y": 61.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-03",
       "excess_40d": 15.29,
-      "turnover_pct_3y": 60.3,
+      "turnover_pct_3y": 60.2,
       "tmt_share": 34.9
     },
     {
@@ -5012,13 +5006,13 @@
     {
       "date": "2026-09-07",
       "excess_40d": 9.16,
-      "turnover_pct_3y": 56.3,
+      "turnover_pct_3y": 56.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-08",
       "excess_40d": 10.17,
-      "turnover_pct_3y": 40.3,
+      "turnover_pct_3y": 40.2,
       "tmt_share": 34.9
     },
     {
@@ -5036,13 +5030,13 @@
     {
       "date": "2026-09-11",
       "excess_40d": 3.94,
-      "turnover_pct_3y": 59.2,
+      "turnover_pct_3y": 59.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-14",
       "excess_40d": -0.02,
-      "turnover_pct_3y": 51.9,
+      "turnover_pct_3y": 51.8,
       "tmt_share": 34.9
     },
     {
@@ -5072,7 +5066,7 @@
     {
       "date": "2026-09-21",
       "excess_40d": -0.25,
-      "turnover_pct_3y": 20.8,
+      "turnover_pct_3y": 20.7,
       "tmt_share": 34.9
     },
     {
@@ -5108,19 +5102,19 @@
     {
       "date": "2026-09-30",
       "excess_40d": 2.67,
-      "turnover_pct_3y": 52.1,
+      "turnover_pct_3y": 52.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-08",
       "excess_40d": 7.45,
-      "turnover_pct_3y": 59.3,
+      "turnover_pct_3y": 59.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-09",
       "excess_40d": 7.12,
-      "turnover_pct_3y": 58.9,
+      "turnover_pct_3y": 58.8,
       "tmt_share": 34.9
     },
     {
@@ -5132,7 +5126,7 @@
     {
       "date": "2026-10-13",
       "excess_40d": 9.95,
-      "turnover_pct_3y": 70.8,
+      "turnover_pct_3y": 70.7,
       "tmt_share": 34.9
     },
     {
@@ -5144,31 +5138,31 @@
     {
       "date": "2026-10-15",
       "excess_40d": 12.7,
-      "turnover_pct_3y": 77.5,
+      "turnover_pct_3y": 77.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-16",
       "excess_40d": 13.58,
-      "turnover_pct_3y": 70.3,
+      "turnover_pct_3y": 70.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-19",
       "excess_40d": 14.31,
-      "turnover_pct_3y": 67.4,
+      "turnover_pct_3y": 67.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-20",
       "excess_40d": 14.2,
-      "turnover_pct_3y": 72.5,
+      "turnover_pct_3y": 72.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-21",
       "excess_40d": 12.68,
-      "turnover_pct_3y": 63.6,
+      "turnover_pct_3y": 63.5,
       "tmt_share": 34.9
     },
     {
@@ -5180,13 +5174,13 @@
     {
       "date": "2026-10-23",
       "excess_40d": 7.35,
-      "turnover_pct_3y": 71.3,
+      "turnover_pct_3y": 71.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-26",
       "excess_40d": 9.61,
-      "turnover_pct_3y": 73.5,
+      "turnover_pct_3y": 73.6,
       "tmt_share": 34.9
     },
     {
@@ -5198,13 +5192,13 @@
     {
       "date": "2026-10-28",
       "excess_40d": 9.1,
-      "turnover_pct_3y": 64.6,
+      "turnover_pct_3y": 64.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-29",
       "excess_40d": 11.6,
-      "turnover_pct_3y": 74.5,
+      "turnover_pct_3y": 74.6,
       "tmt_share": 34.9
     },
     {
@@ -5228,31 +5222,31 @@
     {
       "date": "2026-11-04",
       "excess_40d": 11.1,
-      "turnover_pct_3y": 70.0,
+      "turnover_pct_3y": 69.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-05",
       "excess_40d": 9.0,
-      "turnover_pct_3y": 65.6,
+      "turnover_pct_3y": 65.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-06",
       "excess_40d": 10.99,
-      "turnover_pct_3y": 69.0,
+      "turnover_pct_3y": 68.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-09",
       "excess_40d": 10.66,
-      "turnover_pct_3y": 65.0,
+      "turnover_pct_3y": 64.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-10",
       "excess_40d": 11.51,
-      "turnover_pct_3y": 56.9,
+      "turnover_pct_3y": 56.8,
       "tmt_share": 34.9
     },
     {
@@ -5270,7 +5264,7 @@
     {
       "date": "2026-11-13",
       "excess_40d": 10.63,
-      "turnover_pct_3y": 67.1,
+      "turnover_pct_3y": 67.0,
       "tmt_share": 34.9
     },
     {
@@ -5288,7 +5282,7 @@
     {
       "date": "2026-11-18",
       "excess_40d": 14.74,
-      "turnover_pct_3y": 73.8,
+      "turnover_pct_3y": 73.9,
       "tmt_share": 34.9
     },
     {
@@ -5300,7 +5294,7 @@
     {
       "date": "2026-11-20",
       "excess_40d": 18.9,
-      "turnover_pct_3y": 90.0,
+      "turnover_pct_3y": 90.1,
       "tmt_share": 34.9
     },
     {
@@ -5324,7 +5318,7 @@
     {
       "date": "2026-11-26",
       "excess_40d": 20.7,
-      "turnover_pct_3y": 78.9,
+      "turnover_pct_3y": 79.0,
       "tmt_share": 34.9
     },
     {
@@ -5336,13 +5330,13 @@
     {
       "date": "2026-11-30",
       "excess_40d": 10.07,
-      "turnover_pct_3y": 69.1,
+      "turnover_pct_3y": 69.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-01",
       "excess_40d": 12.01,
-      "turnover_pct_3y": 60.5,
+      "turnover_pct_3y": 60.4,
       "tmt_share": 34.9
     },
     {
@@ -5372,19 +5366,19 @@
     {
       "date": "2026-12-08",
       "excess_40d": 7.19,
-      "turnover_pct_3y": 69.8,
+      "turnover_pct_3y": 69.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-09",
       "excess_40d": 5.27,
-      "turnover_pct_3y": 78.5,
+      "turnover_pct_3y": 78.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-10",
       "excess_40d": 4.89,
-      "turnover_pct_3y": 68.0,
+      "turnover_pct_3y": 67.9,
       "tmt_share": 34.9
     },
     {
@@ -5396,78 +5390,84 @@
     {
       "date": "2026-12-14",
       "excess_40d": 5.02,
-      "turnover_pct_3y": 82.9,
+      "turnover_pct_3y": 83.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-15",
       "excess_40d": 6.82,
-      "turnover_pct_3y": 72.1,
+      "turnover_pct_3y": 72.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-16",
       "excess_40d": 6.98,
-      "turnover_pct_3y": 59.6,
+      "turnover_pct_3y": 59.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-17",
       "excess_40d": 5.56,
-      "turnover_pct_3y": 60.0,
+      "turnover_pct_3y": 59.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-18",
       "excess_40d": 8.57,
-      "turnover_pct_3y": 61.9,
+      "turnover_pct_3y": 61.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-21",
       "excess_40d": 5.04,
-      "turnover_pct_3y": 59.0,
+      "turnover_pct_3y": 58.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-22",
       "excess_40d": 4.16,
-      "turnover_pct_3y": 55.9,
+      "turnover_pct_3y": 55.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-23",
       "excess_40d": 7.52,
-      "turnover_pct_3y": 73.1,
+      "turnover_pct_3y": 73.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-24",
       "excess_40d": 3.72,
-      "turnover_pct_3y": 62.3,
+      "turnover_pct_3y": 62.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-25",
       "excess_40d": 2.54,
-      "turnover_pct_3y": 63.9,
+      "turnover_pct_3y": 63.8,
+      "tmt_share": 34.9
+    },
+    {
+      "date": "2026-12-28",
+      "excess_40d": 4.78,
+      "turnover_pct_3y": 71.4,
       "tmt_share": 34.9
     }
   ],
   "latest_inputs": {
-    "date": "2026-12-25",
-    "dy2": 4.76,
+    "date": "2026-12-28",
+    "dy2": 4.74,
     "cn10y": 1.55,
     "cn1y": 1.12,
-    "cn30y": 1.96,
+    "cn30y": 1.93,
     "us10y": 4.28,
-    "pe_ttm": 10.47,
+    "pe_ttm": 10.51,
     "pb": 0.88,
-    "turnover_pct_3y": 63.9,
-    "composite_crowding": 64.6,
-    "excess_40d": 2.54,
-    "excess_40d_temp": 64.62,
-    "seesaw_bias_temp": 97.27,
+    "turnover_pct_3y": 71.4,
+    "composite_crowding": 70.5,
+    "excess_40d": 4.78,
+    "excess_40d_temp": 74.02,
+    "seesaw_bias_temp": 98.06,
     "tmt_share": 34.9,
     "tmt_share_pct": 90.9,
     "rebalance_note": "2026-12-14 年度调样生效：煤炭权重 17.0%→6.6%，消费 10.2%→20.4%，股息率2由4.45%抬升至4.61%-4.77%（调样效应，非暴跌买点）",
@@ -5493,9 +5493,9 @@
       "tr_source": "中证全收益 H00922",
       "etf": "515080",
       "style": "传统纯红利",
-      "dy_raw": 4.76,
-      "dy_after_tax": 4.76,
-      "pe": 10.47,
+      "dy_raw": 4.74,
+      "dy_after_tax": 4.74,
+      "pe": 10.51,
       "pb": 0.88,
       "max_dd_6y": -19.8,
       "role": "核心主基准",
@@ -5503,28 +5503,28 @@
       "highlight": "2026.12调样去周期化：煤炭17%→6.6%，消费翻倍至20.4%",
       "risk_metrics": {
         "5y": {
-          "cagr": 6.91,
-          "ann_vol": 15.64,
-          "down_dev": 11.36,
+          "cagr": 6.97,
+          "ann_vol": 15.63,
+          "down_dev": 11.35,
           "max_dd": -14.53,
-          "sharpe": 0.34,
-          "sortino": 0.47,
+          "sharpe": 0.35,
+          "sortino": 0.48,
           "calmar": 0.48,
           "steadiness": 69,
           "rf_used": 1.55,
-          "span": "2021-12-24~2026-12-25"
+          "span": "2021-12-24~2026-12-28"
         },
         "3y": {
-          "cagr": 9.44,
-          "ann_vol": 15.38,
-          "down_dev": 10.92,
+          "cagr": 9.53,
+          "ann_vol": 15.36,
+          "down_dev": 10.9,
           "max_dd": -14.53,
-          "sharpe": 0.51,
-          "sortino": 0.72,
-          "calmar": 0.65,
+          "sharpe": 0.52,
+          "sortino": 0.73,
+          "calmar": 0.66,
           "steadiness": 75,
           "rf_used": 1.55,
-          "span": "2023-12-27~2026-12-25"
+          "span": "2023-12-27~2026-12-28"
         }
       }
     },
@@ -5545,28 +5545,28 @@
       "highlight": "金融底色强（银行超54%），12月新规降单股上限至10%",
       "risk_metrics": {
         "5y": {
-          "cagr": 10.3,
-          "ann_vol": 15.41,
-          "down_dev": 10.88,
+          "cagr": 10.36,
+          "ann_vol": 15.4,
+          "down_dev": 10.87,
           "max_dd": -14.0,
           "sharpe": 0.57,
-          "sortino": 0.8,
+          "sortino": 0.81,
           "calmar": 0.74,
           "steadiness": 77,
           "rf_used": 1.55,
-          "span": "2021-12-24~2026-12-25"
+          "span": "2021-12-24~2026-12-28"
         },
         "3y": {
-          "cagr": 12.05,
-          "ann_vol": 14.79,
-          "down_dev": 10.33,
+          "cagr": 12.15,
+          "ann_vol": 14.77,
+          "down_dev": 10.32,
           "max_dd": -14.0,
-          "sharpe": 0.71,
-          "sortino": 1.02,
-          "calmar": 0.86,
+          "sharpe": 0.72,
+          "sortino": 1.03,
+          "calmar": 0.87,
           "steadiness": 80,
           "rf_used": 1.55,
-          "span": "2023-12-27~2026-12-25"
+          "span": "2023-12-27~2026-12-28"
         }
       }
     },
@@ -5587,28 +5587,28 @@
       "highlight": "2026.12新增公用事业、医药生物、轻工制造",
       "risk_metrics": {
         "5y": {
-          "cagr": 9.78,
-          "ann_vol": 16.05,
-          "down_dev": 11.38,
+          "cagr": 9.91,
+          "ann_vol": 16.04,
+          "down_dev": 11.37,
           "max_dd": -13.85,
-          "sharpe": 0.51,
-          "sortino": 0.72,
-          "calmar": 0.71,
+          "sharpe": 0.52,
+          "sortino": 0.74,
+          "calmar": 0.72,
           "steadiness": 76,
           "rf_used": 1.55,
-          "span": "2021-12-24~2026-12-25"
+          "span": "2021-12-24~2026-12-28"
         },
         "3y": {
-          "cagr": 11.97,
-          "ann_vol": 16.03,
-          "down_dev": 11.1,
+          "cagr": 12.19,
+          "ann_vol": 16.01,
+          "down_dev": 11.08,
           "max_dd": -13.85,
-          "sharpe": 0.65,
-          "sortino": 0.94,
-          "calmar": 0.86,
+          "sharpe": 0.66,
+          "sortino": 0.96,
+          "calmar": 0.88,
           "steadiness": 79,
           "rf_used": 1.55,
-          "span": "2023-12-27~2026-12-25"
+          "span": "2023-12-27~2026-12-28"
         }
       }
     },
@@ -5629,28 +5629,28 @@
       "highlight": "银行权重仅20.4%，近5年最大回撤 13.6% 全场最浅",
       "risk_metrics": {
         "5y": {
-          "cagr": 8.92,
-          "ann_vol": 14.58,
-          "down_dev": 10.34,
+          "cagr": 8.97,
+          "ann_vol": 14.57,
+          "down_dev": 10.33,
           "max_dd": -13.6,
           "sharpe": 0.51,
-          "sortino": 0.71,
+          "sortino": 0.72,
           "calmar": 0.66,
           "steadiness": 75,
           "rf_used": 1.55,
-          "span": "2021-12-24~2026-12-25"
+          "span": "2021-12-24~2026-12-28"
         },
         "3y": {
-          "cagr": 9.73,
-          "ann_vol": 14.57,
-          "down_dev": 10.2,
+          "cagr": 9.81,
+          "ann_vol": 14.55,
+          "down_dev": 10.18,
           "max_dd": -13.6,
-          "sharpe": 0.56,
-          "sortino": 0.8,
+          "sharpe": 0.57,
+          "sortino": 0.81,
           "calmar": 0.72,
           "steadiness": 77,
           "rf_used": 1.55,
-          "span": "2023-12-27~2026-12-25"
+          "span": "2023-12-27~2026-12-28"
         }
       }
     },
@@ -5671,28 +5671,28 @@
       "highlight": "覆盖国资委/财政部实控央企，增配火电与国有大行",
       "risk_metrics": {
         "5y": {
-          "cagr": 10.58,
-          "ann_vol": 15.68,
-          "down_dev": 10.82,
+          "cagr": 10.71,
+          "ann_vol": 15.67,
+          "down_dev": 10.81,
           "max_dd": -17.47,
           "sharpe": 0.58,
-          "sortino": 0.83,
+          "sortino": 0.85,
           "calmar": 0.61,
           "steadiness": 74,
           "rf_used": 1.55,
-          "span": "2021-12-24~2026-12-25"
+          "span": "2021-12-24~2026-12-28"
         },
         "3y": {
-          "cagr": 16.38,
-          "ann_vol": 15.35,
-          "down_dev": 10.34,
+          "cagr": 16.58,
+          "ann_vol": 15.33,
+          "down_dev": 10.33,
           "max_dd": -17.47,
-          "sharpe": 0.97,
-          "sortino": 1.43,
-          "calmar": 0.94,
+          "sharpe": 0.98,
+          "sortino": 1.46,
+          "calmar": 0.95,
           "steadiness": 81,
           "rf_used": 1.55,
-          "span": "2023-12-27~2026-12-25"
+          "span": "2023-12-27~2026-12-28"
         }
       }
     },
@@ -5755,28 +5755,28 @@
       "highlight": "账面超6%，个人经港股通扣20%-28%红利税后实得约4.7%-4.9%",
       "risk_metrics": {
         "5y": {
-          "cagr": 14.07,
-          "ann_vol": 21.65,
-          "down_dev": 15.18,
+          "cagr": 14.05,
+          "ann_vol": 21.63,
+          "down_dev": 15.16,
           "max_dd": -34.1,
           "sharpe": 0.58,
-          "sortino": 0.83,
+          "sortino": 0.82,
           "calmar": 0.41,
           "steadiness": 62,
           "rf_used": 1.55,
-          "span": "2021-12-24~2026-12-24"
+          "span": "2021-12-24~2026-12-28"
         },
         "3y": {
-          "cagr": 22.11,
-          "ann_vol": 19.47,
-          "down_dev": 14.11,
+          "cagr": 22.04,
+          "ann_vol": 19.43,
+          "down_dev": 14.09,
           "max_dd": -17.43,
-          "sharpe": 1.06,
-          "sortino": 1.46,
-          "calmar": 1.27,
+          "sharpe": 1.05,
+          "sortino": 1.45,
+          "calmar": 1.26,
           "steadiness": 82,
           "rf_used": 1.55,
-          "span": "2023-12-27~2026-12-24"
+          "span": "2023-12-27~2026-12-28"
         }
       }
     }
@@ -5787,8 +5787,8 @@
       "code": "000688",
       "tier": "第一梯队 · 硬科技进攻",
       "corr": 0.31,
-      "chg_1d": -2.25,
-      "chg_20d": -8.29,
+      "chg_1d": -1.83,
+      "chg_20d": -14.76,
       "chg_h2": -38.35,
       "signal": "下半年大幅回撤，避险资金回流红利"
     },
