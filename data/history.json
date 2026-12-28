@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_trade_date": "2026-12-25",
+  "last_trade_date": "2026-12-28",
   "monthly_history": [
     {
       "date": "2015-06",
@@ -1811,14 +1811,6 @@
     }
   ],
   "daily_ohlc_515080_hfq": [
-    {
-      "date": "2025-12-02",
-      "open": 1.954,
-      "high": 1.955,
-      "low": 1.948,
-      "close": 1.953,
-      "volume": 907463
-    },
     {
       "date": "2025-12-03",
       "open": 1.953,
@@ -3890,6 +3882,14 @@
       "low": 2.011,
       "close": 2.02,
       "volume": 1674555
+    },
+    {
+      "date": "2026-12-28",
+      "open": 2.019,
+      "high": 2.027,
+      "low": 2.016,
+      "close": 2.022,
+      "volume": 1576134
     }
   ],
   "daily_seesaw": [
@@ -3950,19 +3950,19 @@
     {
       "date": "2025-12-15",
       "excess_40d": -4.16,
-      "turnover_pct_3y": 50.0,
+      "turnover_pct_3y": 50.1,
       "tmt_share": 34.9
     },
     {
       "date": "2025-12-16",
       "excess_40d": -1.92,
-      "turnover_pct_3y": 38.6,
+      "turnover_pct_3y": 38.7,
       "tmt_share": 34.9
     },
     {
       "date": "2025-12-17",
       "excess_40d": -3.68,
-      "turnover_pct_3y": 31.8,
+      "turnover_pct_3y": 31.9,
       "tmt_share": 34.9
     },
     {
@@ -4010,7 +4010,7 @@
     {
       "date": "2025-12-29",
       "excess_40d": -3.66,
-      "turnover_pct_3y": 31.2,
+      "turnover_pct_3y": 31.3,
       "tmt_share": 34.9
     },
     {
@@ -4028,7 +4028,7 @@
     {
       "date": "2026-01-05",
       "excess_40d": -5.82,
-      "turnover_pct_3y": 33.8,
+      "turnover_pct_3y": 33.9,
       "tmt_share": 34.9
     },
     {
@@ -4040,7 +4040,7 @@
     {
       "date": "2026-01-07",
       "excess_40d": -7.14,
-      "turnover_pct_3y": 25.1,
+      "turnover_pct_3y": 25.2,
       "tmt_share": 34.9
     },
     {
@@ -4082,7 +4082,7 @@
     {
       "date": "2026-01-16",
       "excess_40d": -10.92,
-      "turnover_pct_3y": 22.7,
+      "turnover_pct_3y": 22.8,
       "tmt_share": 34.9
     },
     {
@@ -4100,13 +4100,13 @@
     {
       "date": "2026-01-21",
       "excess_40d": -10.88,
-      "turnover_pct_3y": 34.8,
+      "turnover_pct_3y": 34.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-01-22",
       "excess_40d": -9.8,
-      "turnover_pct_3y": 37.5,
+      "turnover_pct_3y": 37.6,
       "tmt_share": 34.9
     },
     {
@@ -4118,7 +4118,7 @@
     {
       "date": "2026-01-26",
       "excess_40d": -9.03,
-      "turnover_pct_3y": 50.3,
+      "turnover_pct_3y": 50.4,
       "tmt_share": 34.9
     },
     {
@@ -4130,49 +4130,49 @@
     {
       "date": "2026-01-28",
       "excess_40d": -7.7,
-      "turnover_pct_3y": 71.9,
+      "turnover_pct_3y": 72.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-01-29",
       "excess_40d": -6.81,
-      "turnover_pct_3y": 70.5,
+      "turnover_pct_3y": 70.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-01-30",
       "excess_40d": -7.34,
-      "turnover_pct_3y": 60.5,
+      "turnover_pct_3y": 60.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-02",
       "excess_40d": -7.15,
-      "turnover_pct_3y": 67.6,
+      "turnover_pct_3y": 67.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-03",
       "excess_40d": -7.52,
-      "turnover_pct_3y": 34.2,
+      "turnover_pct_3y": 34.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-04",
       "excess_40d": -3.68,
-      "turnover_pct_3y": 52.1,
+      "turnover_pct_3y": 52.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-05",
       "excess_40d": -2.6,
-      "turnover_pct_3y": 59.4,
+      "turnover_pct_3y": 59.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-02-06",
       "excess_40d": -2.61,
-      "turnover_pct_3y": 37.9,
+      "turnover_pct_3y": 38.0,
       "tmt_share": 34.9
     },
     {
@@ -4196,7 +4196,7 @@
     {
       "date": "2026-02-12",
       "excess_40d": -4.91,
-      "turnover_pct_3y": 26.8,
+      "turnover_pct_3y": 26.9,
       "tmt_share": 34.9
     },
     {
@@ -4220,7 +4220,7 @@
     {
       "date": "2026-02-26",
       "excess_40d": -3.53,
-      "turnover_pct_3y": 24.1,
+      "turnover_pct_3y": 24.2,
       "tmt_share": 34.9
     },
     {
@@ -4232,25 +4232,25 @@
     {
       "date": "2026-03-02",
       "excess_40d": -0.45,
-      "turnover_pct_3y": 66.5,
+      "turnover_pct_3y": 66.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-03",
       "excess_40d": 3.93,
-      "turnover_pct_3y": 84.7,
+      "turnover_pct_3y": 84.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-04",
       "excess_40d": 2.76,
-      "turnover_pct_3y": 91.3,
+      "turnover_pct_3y": 91.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-05",
       "excess_40d": 1.46,
-      "turnover_pct_3y": 64.6,
+      "turnover_pct_3y": 64.7,
       "tmt_share": 34.9
     },
     {
@@ -4262,19 +4262,19 @@
     {
       "date": "2026-03-09",
       "excess_40d": 1.81,
-      "turnover_pct_3y": 79.1,
+      "turnover_pct_3y": 79.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-10",
       "excess_40d": 1.03,
-      "turnover_pct_3y": 51.0,
+      "turnover_pct_3y": 51.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-11",
       "excess_40d": 2.66,
-      "turnover_pct_3y": 43.9,
+      "turnover_pct_3y": 44.0,
       "tmt_share": 34.9
     },
     {
@@ -4286,13 +4286,13 @@
     {
       "date": "2026-03-13",
       "excess_40d": 5.59,
-      "turnover_pct_3y": 61.6,
+      "turnover_pct_3y": 61.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-16",
       "excess_40d": 5.73,
-      "turnover_pct_3y": 54.1,
+      "turnover_pct_3y": 54.2,
       "tmt_share": 34.9
     },
     {
@@ -4304,7 +4304,7 @@
     {
       "date": "2026-03-18",
       "excess_40d": 5.63,
-      "turnover_pct_3y": 53.1,
+      "turnover_pct_3y": 53.2,
       "tmt_share": 34.9
     },
     {
@@ -4316,25 +4316,25 @@
     {
       "date": "2026-03-20",
       "excess_40d": 8.86,
-      "turnover_pct_3y": 47.0,
+      "turnover_pct_3y": 47.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-23",
       "excess_40d": 10.8,
-      "turnover_pct_3y": 75.7,
+      "turnover_pct_3y": 75.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-24",
       "excess_40d": 9.97,
-      "turnover_pct_3y": 62.8,
+      "turnover_pct_3y": 62.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-25",
       "excess_40d": 6.65,
-      "turnover_pct_3y": 54.5,
+      "turnover_pct_3y": 54.6,
       "tmt_share": 34.9
     },
     {
@@ -4352,13 +4352,13 @@
     {
       "date": "2026-03-30",
       "excess_40d": 10.07,
-      "turnover_pct_3y": 57.7,
+      "turnover_pct_3y": 57.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-31",
       "excess_40d": 8.89,
-      "turnover_pct_3y": 65.3,
+      "turnover_pct_3y": 65.4,
       "tmt_share": 34.9
     },
     {
@@ -4370,25 +4370,25 @@
     {
       "date": "2026-04-02",
       "excess_40d": 8.45,
-      "turnover_pct_3y": 44.6,
+      "turnover_pct_3y": 44.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-04-03",
       "excess_40d": 6.48,
-      "turnover_pct_3y": 30.8,
+      "turnover_pct_3y": 30.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-04-07",
       "excess_40d": 6.59,
-      "turnover_pct_3y": 44.3,
+      "turnover_pct_3y": 44.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-04-08",
       "excess_40d": 4.12,
-      "turnover_pct_3y": 46.4,
+      "turnover_pct_3y": 46.5,
       "tmt_share": 34.9
     },
     {
@@ -4472,7 +4472,7 @@
     {
       "date": "2026-04-28",
       "excess_40d": 0.73,
-      "turnover_pct_3y": 26.4,
+      "turnover_pct_3y": 26.5,
       "tmt_share": 34.9
     },
     {
@@ -4592,7 +4592,7 @@
     {
       "date": "2026-05-29",
       "excess_40d": -11.23,
-      "turnover_pct_3y": 8.2,
+      "turnover_pct_3y": 8.3,
       "tmt_share": 34.9
     },
     {
@@ -4610,13 +4610,13 @@
     {
       "date": "2026-06-03",
       "excess_40d": -9.8,
-      "turnover_pct_3y": 6.2,
+      "turnover_pct_3y": 6.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-04",
       "excess_40d": -9.39,
-      "turnover_pct_3y": 9.9,
+      "turnover_pct_3y": 10.0,
       "tmt_share": 34.9
     },
     {
@@ -4634,13 +4634,13 @@
     {
       "date": "2026-06-09",
       "excess_40d": -4.79,
-      "turnover_pct_3y": 21.4,
+      "turnover_pct_3y": 21.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-10",
       "excess_40d": -3.19,
-      "turnover_pct_3y": 21.0,
+      "turnover_pct_3y": 21.1,
       "tmt_share": 34.9
     },
     {
@@ -4652,13 +4652,13 @@
     {
       "date": "2026-06-12",
       "excess_40d": -1.13,
-      "turnover_pct_3y": 30.1,
+      "turnover_pct_3y": 30.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-15",
       "excess_40d": -5.95,
-      "turnover_pct_3y": 35.5,
+      "turnover_pct_3y": 35.6,
       "tmt_share": 34.9
     },
     {
@@ -4688,13 +4688,13 @@
     {
       "date": "2026-06-23",
       "excess_40d": -9.11,
-      "turnover_pct_3y": 7.2,
+      "turnover_pct_3y": 7.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-06-24",
       "excess_40d": -12.59,
-      "turnover_pct_3y": 4.5,
+      "turnover_pct_3y": 4.6,
       "tmt_share": 34.9
     },
     {
@@ -4784,7 +4784,7 @@
     {
       "date": "2026-07-15",
       "excess_40d": 1.89,
-      "turnover_pct_3y": 28.1,
+      "turnover_pct_3y": 28.2,
       "tmt_share": 34.9
     },
     {
@@ -4796,25 +4796,25 @@
     {
       "date": "2026-07-17",
       "excess_40d": 6.03,
-      "turnover_pct_3y": 36.5,
+      "turnover_pct_3y": 36.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-20",
       "excess_40d": 11.27,
-      "turnover_pct_3y": 61.1,
+      "turnover_pct_3y": 61.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-21",
       "excess_40d": 7.82,
-      "turnover_pct_3y": 50.7,
+      "turnover_pct_3y": 50.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-22",
       "excess_40d": 9.12,
-      "turnover_pct_3y": 33.9,
+      "turnover_pct_3y": 34.0,
       "tmt_share": 34.9
     },
     {
@@ -4826,25 +4826,25 @@
     {
       "date": "2026-07-24",
       "excess_40d": 10.25,
-      "turnover_pct_3y": 50.1,
+      "turnover_pct_3y": 50.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-27",
       "excess_40d": 6.22,
-      "turnover_pct_3y": 45.6,
+      "turnover_pct_3y": 45.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-28",
       "excess_40d": 5.6,
-      "turnover_pct_3y": 53.0,
+      "turnover_pct_3y": 53.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-07-29",
       "excess_40d": 7.3,
-      "turnover_pct_3y": 44.0,
+      "turnover_pct_3y": 44.1,
       "tmt_share": 34.9
     },
     {
@@ -4862,7 +4862,7 @@
     {
       "date": "2026-08-03",
       "excess_40d": 7.8,
-      "turnover_pct_3y": 62.9,
+      "turnover_pct_3y": 63.0,
       "tmt_share": 34.9
     },
     {
@@ -4886,7 +4886,7 @@
     {
       "date": "2026-08-07",
       "excess_40d": 1.57,
-      "turnover_pct_3y": 14.3,
+      "turnover_pct_3y": 14.4,
       "tmt_share": 34.9
     },
     {
@@ -4934,7 +4934,7 @@
     {
       "date": "2026-08-19",
       "excess_40d": 16.01,
-      "turnover_pct_3y": 44.7,
+      "turnover_pct_3y": 44.8,
       "tmt_share": 34.9
     },
     {
@@ -4946,25 +4946,25 @@
     {
       "date": "2026-08-21",
       "excess_40d": 17.5,
-      "turnover_pct_3y": 40.6,
+      "turnover_pct_3y": 40.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-08-24",
       "excess_40d": 20.1,
-      "turnover_pct_3y": 63.9,
+      "turnover_pct_3y": 64.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-08-25",
       "excess_40d": 22.85,
-      "turnover_pct_3y": 54.8,
+      "turnover_pct_3y": 54.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-08-26",
       "excess_40d": 21.38,
-      "turnover_pct_3y": 58.5,
+      "turnover_pct_3y": 58.6,
       "tmt_share": 34.9
     },
     {
@@ -4982,25 +4982,25 @@
     {
       "date": "2026-08-31",
       "excess_40d": 13.6,
-      "turnover_pct_3y": 67.2,
+      "turnover_pct_3y": 67.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-01",
       "excess_40d": 14.07,
-      "turnover_pct_3y": 71.3,
+      "turnover_pct_3y": 71.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-02",
       "excess_40d": 11.83,
-      "turnover_pct_3y": 61.2,
+      "turnover_pct_3y": 61.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-03",
       "excess_40d": 15.29,
-      "turnover_pct_3y": 60.2,
+      "turnover_pct_3y": 60.3,
       "tmt_share": 34.9
     },
     {
@@ -5012,13 +5012,13 @@
     {
       "date": "2026-09-07",
       "excess_40d": 9.16,
-      "turnover_pct_3y": 56.2,
+      "turnover_pct_3y": 56.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-08",
       "excess_40d": 10.17,
-      "turnover_pct_3y": 40.2,
+      "turnover_pct_3y": 40.3,
       "tmt_share": 34.9
     },
     {
@@ -5036,13 +5036,13 @@
     {
       "date": "2026-09-11",
       "excess_40d": 3.94,
-      "turnover_pct_3y": 59.1,
+      "turnover_pct_3y": 59.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-09-14",
       "excess_40d": -0.02,
-      "turnover_pct_3y": 51.8,
+      "turnover_pct_3y": 51.9,
       "tmt_share": 34.9
     },
     {
@@ -5072,7 +5072,7 @@
     {
       "date": "2026-09-21",
       "excess_40d": -0.25,
-      "turnover_pct_3y": 20.7,
+      "turnover_pct_3y": 20.8,
       "tmt_share": 34.9
     },
     {
@@ -5108,151 +5108,151 @@
     {
       "date": "2026-09-30",
       "excess_40d": 2.67,
-      "turnover_pct_3y": 52.0,
+      "turnover_pct_3y": 52.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-08",
       "excess_40d": 7.45,
-      "turnover_pct_3y": 59.2,
+      "turnover_pct_3y": 59.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-09",
       "excess_40d": 7.12,
-      "turnover_pct_3y": 58.8,
+      "turnover_pct_3y": 58.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-12",
       "excess_40d": 10.19,
-      "turnover_pct_3y": 76.7,
+      "turnover_pct_3y": 76.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-13",
       "excess_40d": 9.95,
-      "turnover_pct_3y": 70.7,
+      "turnover_pct_3y": 70.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-14",
       "excess_40d": 11.98,
-      "turnover_pct_3y": 76.3,
+      "turnover_pct_3y": 76.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-15",
       "excess_40d": 12.7,
-      "turnover_pct_3y": 77.4,
+      "turnover_pct_3y": 77.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-16",
       "excess_40d": 13.58,
-      "turnover_pct_3y": 70.2,
+      "turnover_pct_3y": 70.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-19",
       "excess_40d": 14.31,
-      "turnover_pct_3y": 67.3,
+      "turnover_pct_3y": 67.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-20",
       "excess_40d": 14.2,
-      "turnover_pct_3y": 72.4,
+      "turnover_pct_3y": 72.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-21",
       "excess_40d": 12.68,
-      "turnover_pct_3y": 63.5,
+      "turnover_pct_3y": 63.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-22",
       "excess_40d": 9.19,
-      "turnover_pct_3y": 74.3,
+      "turnover_pct_3y": 74.4,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-23",
       "excess_40d": 7.35,
-      "turnover_pct_3y": 71.2,
+      "turnover_pct_3y": 71.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-26",
       "excess_40d": 9.61,
-      "turnover_pct_3y": 73.4,
+      "turnover_pct_3y": 73.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-27",
       "excess_40d": 9.62,
-      "turnover_pct_3y": 76.8,
+      "turnover_pct_3y": 77.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-28",
       "excess_40d": 9.1,
-      "turnover_pct_3y": 64.5,
+      "turnover_pct_3y": 64.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-29",
       "excess_40d": 11.6,
-      "turnover_pct_3y": 74.4,
+      "turnover_pct_3y": 74.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-10-30",
       "excess_40d": 15.42,
-      "turnover_pct_3y": 74.9,
+      "turnover_pct_3y": 75.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-02",
       "excess_40d": 13.35,
-      "turnover_pct_3y": 83.1,
+      "turnover_pct_3y": 83.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-03",
       "excess_40d": 14.33,
-      "turnover_pct_3y": 87.5,
+      "turnover_pct_3y": 87.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-04",
       "excess_40d": 11.1,
-      "turnover_pct_3y": 69.9,
+      "turnover_pct_3y": 70.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-05",
       "excess_40d": 9.0,
-      "turnover_pct_3y": 65.5,
+      "turnover_pct_3y": 65.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-06",
       "excess_40d": 10.99,
-      "turnover_pct_3y": 68.9,
+      "turnover_pct_3y": 69.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-09",
       "excess_40d": 10.66,
-      "turnover_pct_3y": 64.9,
+      "turnover_pct_3y": 65.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-10",
       "excess_40d": 11.51,
-      "turnover_pct_3y": 56.8,
+      "turnover_pct_3y": 56.9,
       "tmt_share": 34.9
     },
     {
@@ -5270,79 +5270,79 @@
     {
       "date": "2026-11-13",
       "excess_40d": 10.63,
-      "turnover_pct_3y": 67.0,
+      "turnover_pct_3y": 67.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-16",
       "excess_40d": 14.2,
-      "turnover_pct_3y": 78.7,
+      "turnover_pct_3y": 78.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-17",
       "excess_40d": 14.44,
-      "turnover_pct_3y": 74.1,
+      "turnover_pct_3y": 74.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-18",
       "excess_40d": 14.74,
-      "turnover_pct_3y": 73.7,
+      "turnover_pct_3y": 73.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-19",
       "excess_40d": 16.68,
-      "turnover_pct_3y": 73.6,
+      "turnover_pct_3y": 73.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-20",
       "excess_40d": 18.9,
-      "turnover_pct_3y": 89.9,
+      "turnover_pct_3y": 90.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-23",
       "excess_40d": 18.45,
-      "turnover_pct_3y": 83.7,
+      "turnover_pct_3y": 83.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-24",
       "excess_40d": 17.29,
-      "turnover_pct_3y": 75.9,
+      "turnover_pct_3y": 76.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-25",
       "excess_40d": 19.16,
-      "turnover_pct_3y": 83.4,
+      "turnover_pct_3y": 83.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-26",
       "excess_40d": 20.7,
-      "turnover_pct_3y": 78.8,
+      "turnover_pct_3y": 78.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-27",
       "excess_40d": 14.71,
-      "turnover_pct_3y": 72.6,
+      "turnover_pct_3y": 72.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-30",
       "excess_40d": 10.07,
-      "turnover_pct_3y": 69.0,
+      "turnover_pct_3y": 69.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-01",
       "excess_40d": 12.01,
-      "turnover_pct_3y": 60.4,
+      "turnover_pct_3y": 60.5,
       "tmt_share": 34.9
     },
     {
@@ -5372,90 +5372,90 @@
     {
       "date": "2026-12-08",
       "excess_40d": 7.19,
-      "turnover_pct_3y": 69.7,
+      "turnover_pct_3y": 69.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-09",
       "excess_40d": 5.27,
-      "turnover_pct_3y": 78.4,
+      "turnover_pct_3y": 78.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-10",
       "excess_40d": 4.89,
-      "turnover_pct_3y": 67.9,
+      "turnover_pct_3y": 68.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-11",
       "excess_40d": 4.73,
-      "turnover_pct_3y": 91.2,
+      "turnover_pct_3y": 91.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-14",
       "excess_40d": 5.02,
-      "turnover_pct_3y": 82.8,
+      "turnover_pct_3y": 82.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-15",
       "excess_40d": 6.82,
-      "turnover_pct_3y": 72.0,
+      "turnover_pct_3y": 72.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-16",
       "excess_40d": 6.98,
-      "turnover_pct_3y": 59.5,
+      "turnover_pct_3y": 59.6,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-17",
       "excess_40d": 5.56,
-      "turnover_pct_3y": 59.9,
+      "turnover_pct_3y": 60.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-18",
       "excess_40d": 8.57,
-      "turnover_pct_3y": 61.8,
+      "turnover_pct_3y": 61.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-21",
       "excess_40d": 5.04,
-      "turnover_pct_3y": 58.9,
+      "turnover_pct_3y": 59.0,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-22",
       "excess_40d": 4.16,
-      "turnover_pct_3y": 55.8,
+      "turnover_pct_3y": 55.9,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-23",
       "excess_40d": 7.52,
-      "turnover_pct_3y": 73.0,
+      "turnover_pct_3y": 73.1,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-24",
       "excess_40d": 3.72,
-      "turnover_pct_3y": 62.2,
+      "turnover_pct_3y": 62.3,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-25",
       "excess_40d": 2.54,
-      "turnover_pct_3y": 63.8,
+      "turnover_pct_3y": 63.9,
       "tmt_share": 34.9
     }
   ],
   "latest_inputs": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "dy2": 4.76,
     "cn10y": 1.55,
     "cn1y": 1.12,
@@ -5463,11 +5463,11 @@
     "us10y": 4.28,
     "pe_ttm": 10.47,
     "pb": 0.88,
-    "turnover_pct_3y": 63.8,
+    "turnover_pct_3y": 63.9,
     "composite_crowding": 64.6,
     "excess_40d": 2.54,
-    "excess_40d_temp": 64.52,
-    "seesaw_bias_temp": 97.26,
+    "excess_40d_temp": 64.62,
+    "seesaw_bias_temp": 97.27,
     "tmt_share": 34.9,
     "tmt_share_pct": 90.9,
     "rebalance_note": "2026-12-14 年度调样生效：煤炭权重 17.0%→6.6%，消费 10.2%→20.4%，股息率2由4.45%抬升至4.61%-4.77%（调样效应，非暴跌买点）",
@@ -5644,15 +5644,16 @@
       "color": "#EA580C",
       "crowding": 88.1,
       "zone": "过热防追高",
-      "dy": 4.59,
+      "dy": 4.42,
       "required_dy": 3.4,
       "roe_std": 1.4,
-      "count": 25,
+      "count": 31,
+      "hk_count": 6,
       "weight_sum": 27.1,
-      "avg_chg": 0.69,
-      "up_count": 22,
-      "down_count": 1,
-      "safe_count": 15,
+      "avg_chg": -0.23,
+      "up_count": 11,
+      "down_count": 17,
+      "safe_count": 19,
       "red_count": 0,
       "note": "申万一级拥挤度居首，国有大行与优质城农商行息差稳固，但短期交易偏热，宜底仓收息、勿追高。"
     },
@@ -5662,14 +5663,15 @@
       "color": "#0284C7",
       "crowding": 83.5,
       "zone": "过热防追高",
-      "dy": 2.95,
+      "dy": 2.93,
       "required_dy": 3.1,
       "roe_std": 1.1,
       "count": 5,
+      "hk_count": 0,
       "weight_sum": 0.0,
-      "avg_chg": -0.45,
-      "up_count": 0,
-      "down_count": 5,
+      "avg_chg": 0.99,
+      "up_count": 5,
+      "down_count": 0,
       "safe_count": 1,
       "red_count": 0,
       "note": "水电折旧完成后现金流近乎永续类债，3.1% 股息率即满足波动补偿，但筹码拥挤偏高，宜逢回调吸纳。"
@@ -5680,14 +5682,15 @@
       "color": "#0D9488",
       "crowding": 76.2,
       "zone": "温和偏暖",
-      "dy": 5.18,
+      "dy": 5.0,
       "required_dy": 3.8,
       "roe_std": 1.9,
-      "count": 7,
+      "count": 8,
+      "hk_count": 1,
       "weight_sum": 1.1,
-      "avg_chg": 0.99,
-      "up_count": 6,
-      "down_count": 1,
+      "avg_chg": -0.21,
+      "up_count": 1,
+      "down_count": 7,
       "safe_count": 3,
       "red_count": 1,
       "note": "双寡头格局稳固、自由现金流充沛且叠加回购注销，广义股东回报突出，温和偏暖区适合回调配置。"
@@ -5698,15 +5701,16 @@
       "color": "#B45309",
       "crowding": 64.0,
       "zone": "中性观察",
-      "dy": 4.49,
+      "dy": 4.82,
       "required_dy": 3.4,
       "roe_std": 1.5,
-      "count": 5,
+      "count": 7,
+      "hk_count": 2,
       "weight_sum": 4.3,
-      "avg_chg": 1.4,
+      "avg_chg": 0.33,
       "up_count": 5,
-      "down_count": 0,
-      "safe_count": 4,
+      "down_count": 2,
+      "safe_count": 6,
       "red_count": 0,
       "note": "核心经济带路产现金流确定性极强、承诺高分红比例，类债底仓属性鲜明，中性区间稳健持有。"
     },
@@ -5716,15 +5720,16 @@
       "color": "#64748B",
       "crowding": 52.0,
       "zone": "中性观察",
-      "dy": 4.82,
+      "dy": 4.71,
       "required_dy": 4.7,
       "roe_std": 2.9,
-      "count": 27,
+      "count": 33,
+      "hk_count": 6,
       "weight_sum": 20.0,
-      "avg_chg": -0.15,
-      "up_count": 14,
-      "down_count": 12,
-      "safe_count": 9,
+      "avg_chg": 0.6,
+      "up_count": 25,
+      "down_count": 8,
+      "safe_count": 14,
       "red_count": 6,
       "note": "涵盖三桶油、水泥建材、矿业化工与基建制造龙头，周期属性分化较大，须严选现金流覆盖率 >1.5x 的低估值龙头。"
     },
@@ -5734,15 +5739,16 @@
       "color": "#78716C",
       "crowding": 46.5,
       "zone": "中性观察",
-      "dy": 3.36,
+      "dy": 3.46,
       "required_dy": 6.5,
       "roe_std": 5.0,
-      "count": 15,
+      "count": 18,
+      "hk_count": 3,
       "weight_sum": 19.2,
-      "avg_chg": -0.42,
-      "up_count": 4,
-      "down_count": 11,
-      "safe_count": 3,
+      "avg_chg": 0.09,
+      "up_count": 9,
+      "down_count": 7,
+      "safe_count": 5,
       "red_count": 1,
       "note": "广发模型测算动力煤需 ≥6.5% 股息率方充分补偿盈利波动；聚焦高长协煤电一体化龙头，警惕高弹性焦煤盈利断崖。"
     },
@@ -5752,13 +5758,14 @@
       "color": "#6366F1",
       "crowding": 36.8,
       "zone": "低拥挤左侧",
-      "dy": 4.35,
+      "dy": 4.37,
       "required_dy": 3.7,
       "roe_std": 1.8,
       "count": 5,
+      "hk_count": 0,
       "weight_sum": 3.6,
-      "avg_chg": -0.44,
-      "up_count": 0,
+      "avg_chg": -0.43,
+      "up_count": 1,
       "down_count": 4,
       "safe_count": 3,
       "red_count": 1,
@@ -5770,15 +5777,16 @@
       "color": "#0EA5E9",
       "crowding": 34.2,
       "zone": "低拥挤左侧",
-      "dy": 4.64,
+      "dy": 4.33,
       "required_dy": 4.2,
       "roe_std": 2.3,
-      "count": 5,
+      "count": 9,
+      "hk_count": 4,
       "weight_sum": 3.5,
-      "avg_chg": -0.03,
-      "up_count": 3,
-      "down_count": 2,
-      "safe_count": 2,
+      "avg_chg": 0.12,
+      "up_count": 5,
+      "down_count": 4,
+      "safe_count": 4,
       "red_count": 1,
       "note": "覆盖环保水务、燃气公用与火电龙头，现金流抗周期性强且处于低拥挤左侧高切低窗口。"
     },
@@ -5788,15 +5796,16 @@
       "color": "#14B8A6",
       "crowding": 31.8,
       "zone": "低拥挤左侧",
-      "dy": 4.6,
+      "dy": 4.35,
       "required_dy": 4.3,
       "roe_std": 2.4,
-      "count": 11,
+      "count": 14,
+      "hk_count": 3,
       "weight_sum": 12.0,
-      "avg_chg": 1.09,
-      "up_count": 9,
-      "down_count": 2,
-      "safe_count": 4,
+      "avg_chg": 1.17,
+      "up_count": 11,
+      "down_count": 1,
+      "safe_count": 6,
       "red_count": 0,
       "note": "涵盖枢纽港口、集运物流与大宗供应链龙头，筹码出清承接银行止盈轮动，须甄别现金流覆盖厚度。"
     },
@@ -5806,14 +5815,15 @@
       "color": "#DB2777",
       "crowding": 29.5,
       "zone": "低拥挤左侧",
-      "dy": 5.9,
+      "dy": 5.91,
       "required_dy": 4.3,
       "roe_std": 2.5,
       "count": 9,
+      "hk_count": 0,
       "weight_sum": 7.4,
-      "avg_chg": 0.74,
-      "up_count": 7,
-      "down_count": 2,
+      "avg_chg": -0.38,
+      "up_count": 2,
+      "down_count": 6,
       "safe_count": 3,
       "red_count": 4,
       "note": "中证红利 000922 实盘高息纺服、家居与百货零售标的，静态股息率诱人但盈利分化剧烈，必须严防业绩断崖伪高息。"
@@ -5824,14 +5834,15 @@
       "color": "#16A34A",
       "crowding": 26.4,
       "zone": "低拥挤左侧",
-      "dy": 4.9,
+      "dy": 4.98,
       "required_dy": 4.0,
       "roe_std": 2.1,
-      "count": 10,
+      "count": 11,
+      "hk_count": 1,
       "weight_sum": 1.8,
-      "avg_chg": 0.4,
-      "up_count": 6,
-      "down_count": 4,
+      "avg_chg": -0.31,
+      "up_count": 4,
+      "down_count": 6,
       "safe_count": 2,
       "red_count": 4,
       "note": "涵盖白酒、乳品、肉制品与啤酒核心高息龙头（融合 000922 与消费/红利质量核心标的），交易拥挤度处左侧低位，龙头提分红率后安全边际凸显。"
@@ -5845,10 +5856,10 @@
       "scale_bn": 74.2,
       "flow_5d_mn": 1.85,
       "flow_20d_mn": 8.4,
-      "change_pct": 0.38,
-      "turnover_yi": 2.62,
+      "change_pct": 0.06,
+      "turnover_yi": 2.47,
       "note": "累计分红19次，连续7年分红率超4%，后复权画线主基准",
-      "price": 1.565
+      "price": 1.566
     },
     {
       "code": "515180",
@@ -5857,8 +5868,8 @@
       "scale_bn": 102.5,
       "flow_5d_mn": 2.15,
       "flow_20d_mn": 9.8,
-      "change_pct": 0.51,
-      "turnover_yi": 3.05,
+      "change_pct": 0.0,
+      "turnover_yi": 2.39,
       "note": "中证红利百亿级机构主通道，流动性充裕且跟踪误差低",
       "price": 1.388
     },
@@ -5869,8 +5880,8 @@
       "scale_bn": 128.6,
       "flow_5d_mn": -2.52,
       "flow_20d_mn": 6.15,
-      "change_pct": 0.64,
-      "turnover_yi": 4.91,
+      "change_pct": 0.0,
+      "turnover_yi": 4.84,
       "note": "银行与公用事业低波压舱，短线净流出常提示银行拥挤止盈",
       "price": 1.25
     },
@@ -5881,10 +5892,10 @@
       "scale_bn": 41.8,
       "flow_5d_mn": 1.12,
       "flow_20d_mn": 4.85,
-      "change_pct": 0.5,
-      "turnover_yi": 2.54,
+      "change_pct": 0.08,
+      "turnover_yi": 2.91,
       "note": "0.15%低管理费率标杆，定投与配置型增量资金风向标",
-      "price": 1.214
+      "price": 1.215
     },
     {
       "code": "510880",
@@ -5893,10 +5904,10 @@
       "scale_bn": 216.4,
       "flow_5d_mn": -1.1,
       "flow_20d_mn": 3.9,
-      "change_pct": 0.35,
-      "turnover_yi": 3.61,
+      "change_pct": 0.37,
+      "turnover_yi": 2.86,
       "note": "A股最大规模老牌红利旗舰，沪市金融与周期权重代表",
-      "price": 3.47
+      "price": 3.483
     },
     {
       "code": "513530",
@@ -5905,10 +5916,10 @@
       "scale_bn": 34.5,
       "flow_5d_mn": 1.46,
       "flow_20d_mn": 5.3,
-      "change_pct": 0.27,
-      "turnover_yi": 1.83,
+      "change_pct": 0.13,
+      "turnover_yi": 2.96,
       "note": "聚焦港股通高股息央国企，观测南向资金高息偏好",
-      "price": 1.504
+      "price": 1.506
     },
     {
       "code": "513630",
@@ -5917,10 +5928,10 @@
       "scale_bn": 88.4,
       "flow_5d_mn": 3.2,
       "flow_20d_mn": 11.6,
-      "change_pct": 0.0,
-      "turnover_yi": 0.73,
+      "change_pct": 0.88,
+      "turnover_yi": 1.79,
       "note": "险资与长线配置主力通道，港股通低波红利资金晴雨表",
-      "price": 1.594
+      "price": 1.608
     },
     {
       "code": "560700",
@@ -5929,10 +5940,10 @@
       "scale_bn": 28.6,
       "flow_5d_mn": 0.68,
       "flow_20d_mn": 2.95,
-      "change_pct": 0.09,
+      "change_pct": 0.68,
       "turnover_yi": 0.08,
       "note": "同时纳入现金分红与股份回购，追踪央企市值管理主线",
-      "price": 1.172
+      "price": 1.18
     }
   ],
   "historical_scenarios": [
