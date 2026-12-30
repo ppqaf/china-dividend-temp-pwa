@@ -24,10 +24,12 @@ from constituents_seed import (
     HK_DIVIDEND_CORE_26,
     HK_SOE_931233_META,
     SEED_CONSTITUENTS_100,
+    SIX_NETWORKS_META,
     SUBSECTOR_META,
     SUB_SEGMENT_LOGIC,
     classify_ownership,
     classify_sector_auto,
+    classify_six_networks,
     classify_soe_tier,
 )
 
@@ -1825,6 +1827,7 @@ def _enrich_and_summarize_pool(
         soe_tier = classify_soe_tier(own["ownership_type"], own["controller_name"], sec_name)
         pb_repair = _assess_pb_repair(item, own["ownership_type"], audit)
         div_freq = item.get("div_freq") or ("年度分红" if dy_val > 0 else "暂未分红")
+        six_nets, six_net_note = classify_six_networks(item["code"], item["name"], sec_name, own["ownership_type"])
 
         enriched = {
             "code": item["code"],
@@ -1842,6 +1845,8 @@ def _enrich_and_summarize_pool(
             "controller_note": own["controller_note"],
             "soe_tier": soe_tier,
             "div_freq": div_freq,
+            "six_networks": six_nets,
+            "six_net_note": six_net_note,
             "weight": round(float(item["weight"]), 2),
             "price": round(float(item["price"]), 2),
             "change_pct": round(float(item["change_pct"]), 2),
@@ -2231,6 +2236,19 @@ def build_soe_dataset(
     a_cnt = sum(1 for x in enriched_items if x["market"] == "A")
     hk_cnt = sum(1 for x in enriched_items if x["market"] == "HK")
     ah_pair_cnt = sum(1 for x in enriched_items if x.get("ah_pair")) // 2
+    six_net_counts: Dict[str, int] = {m["id"]: 0 for m in SIX_NETWORKS_META}
+    six_any_cnt = 0
+    six_multi_cnt = 0
+    for x in enriched_items:
+        nets = x.get("six_networks") or []
+        if nets:
+            six_any_cnt += 1
+            if len(nets) >= 2:
+                six_multi_cnt += 1
+            for nid in nets:
+                if nid in six_net_counts:
+                    six_net_counts[nid] += 1
+    six_networks_overview = {**six_net_counts, "any": six_any_cnt, "multi": six_multi_cnt}
 
     now_bj = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M CST")
     payload = {
@@ -2246,6 +2264,8 @@ def build_soe_dataset(
             "central_count": ownership_overview["central_soe"],
             "local_count": ownership_overview["local_soe"],
             "ah_pair_count": ah_pair_cnt,
+            "six_networks_any": six_any_cnt,
+            "six_networks_multi": six_multi_cnt,
             "official_source": "中证国企红利(000824) + 央企红利(000825) + 港股通央企红利(931233) + 000922纯国央企",
             "live_quotes_count": quote_ok,
         },
@@ -2254,6 +2274,8 @@ def build_soe_dataset(
             "central_soe": ownership_overview["central_soe"],
             "local_soe": ownership_overview["local_soe"],
         },
+        "six_networks_meta": SIX_NETWORKS_META,
+        "six_networks_overview": six_networks_overview,
         "sectors": sectors_summary,
         "items": enriched_items,
     }
@@ -2265,7 +2287,7 @@ def build_soe_dataset(
     print(
         f"[soe_constituents] 完成 {len(enriched_items)} 只 100% 纯国央企 A+H 标的体检"
         f"（A股 {a_cnt} + 港股通 {hk_cnt} | 央企 {ownership_overview['central_soe']} / 国企 {ownership_overview['local_soe']} | "
-        f"AH成对 {ah_pair_cnt} 组 | 优质破净 {safety_overview['pb_quality']} 只）"
+        f"AH成对 {ah_pair_cnt} 组 | 优质破净 {safety_overview['pb_quality']} 只 | 六张网 {six_any_cnt} 只/多网共振 {six_multi_cnt} 只）"
     )
     return payload
 

@@ -4653,7 +4653,331 @@ body {
   transform: scale(0.98);
 }
 
+/* ---------------- National "Six Networks" (六张网) Temperature Grid, Tags & Drawer Card ---------------- */
+.soe-sixnet-section {
+  margin: 2px 0 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+}
+
+.soe-sixnet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.soe-sixnet-head-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.soe-sixnet-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.sixnet-multi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform var(--dur-micro) var(--ease-press),
+              background-color var(--dur-fast) var(--ease-spring),
+              border-color var(--dur-fast) var(--ease-spring),
+              color var(--dur-fast) var(--ease-spring);
+}
+
+.sixnet-multi-pill:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.sixnet-multi-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .sixnet-multi-pill.is-active {
+  color: #0D1219;
+}
+
+.sixnet-multi-pill:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.sixnet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.sixnet-tile {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  padding: 7px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-press),
+              border-color var(--dur-fast) var(--ease-spring),
+              background-color var(--dur-fast) var(--ease-spring),
+              box-shadow var(--dur-fast) var(--ease-spring);
+}
+
+.sixnet-tile:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.sixnet-tile:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.sixnet-tile.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.sixnet-tile.is-empty {
+  opacity: 0.44;
+  cursor: default;
+}
+
+.sixnet-tile-top,
+.sixnet-tile-bot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sixnet-tile-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sixnet-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.sixnet-tile-cnt {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sixnet-tile-temp {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.sixnet-tile-dy {
+  font-size: 9.5px;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sixnet-cool-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(13, 148, 136, 0.14);
+  color: #0F766E;
+}
+
+[data-theme="dark"] .sixnet-cool-badge {
+  background: rgba(45, 212, 191, 0.18);
+  color: #2DD4BF;
+}
+
+.soe-active-net-banner {
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  animation: gentleFade var(--dur-fast) var(--ease-spring) both;
+}
+
+.soe-active-net-banner.hidden {
+  display: none;
+}
+
+.soe-active-net-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.soe-active-net-desc {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* 2-Char Compact Network Badges on List Cards & Table */
+.stock-net-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4.5px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stock-net-tag.net-water {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369A1;
+}
+.stock-net-tag.net-grid {
+  background: rgba(217, 119, 6, 0.13);
+  color: #B45309;
+}
+.stock-net-tag.net-compute {
+  background: rgba(124, 58, 237, 0.12);
+  color: #6D28D9;
+}
+.stock-net-tag.net-telecom {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1D4ED8;
+}
+.stock-net-tag.net-pipe {
+  background: rgba(13, 148, 136, 0.13);
+  color: #0F766E;
+}
+.stock-net-tag.net-logistics {
+  background: rgba(79, 70, 229, 0.12);
+  color: #4338CA;
+}
+.stock-net-tag.net-more {
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-strong);
+  line-height: 1.35;
+}
+
+[data-theme="dark"] .stock-net-tag.net-water {
+  background: rgba(56, 189, 248, 0.17);
+  color: #7DD3FC;
+}
+[data-theme="dark"] .stock-net-tag.net-grid {
+  background: rgba(251, 191, 36, 0.16);
+  color: #FCD34D;
+}
+[data-theme="dark"] .stock-net-tag.net-compute {
+  background: rgba(167, 139, 250, 0.18);
+  color: #DDD6FE;
+}
+[data-theme="dark"] .stock-net-tag.net-telecom {
+  background: rgba(96, 165, 250, 0.17);
+  color: #93C5FD;
+}
+[data-theme="dark"] .stock-net-tag.net-pipe {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+}
+[data-theme="dark"] .stock-net-tag.net-logistics {
+  background: rgba(129, 140, 248, 0.18);
+  color: #C7D2FE;
+}
+
+/* Detail Drawer Six Networks Positioning Card */
+.sixnet-radar-card {
+  background: rgba(2, 132, 199, 0.05);
+  border-color: rgba(2, 132, 199, 0.24);
+}
+
+.sixnet-radar-card.is-resonance {
+  background: rgba(124, 58, 237, 0.055);
+  border-color: rgba(124, 58, 237, 0.26);
+}
+
+[data-theme="dark"] .sixnet-radar-card {
+  background: rgba(56, 189, 248, 0.085);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+[data-theme="dark"] .sixnet-radar-card.is-resonance {
+  background: rgba(167, 139, 250, 0.095);
+  border-color: rgba(167, 139, 250, 0.30);
+}
+
+.sixnet-detail-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sixnet-detail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+}
+
 @media (max-width: 355px) {
+  .sixnet-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .sheet-tab {
     font-size: 11px;
     padding: 7px 1px;

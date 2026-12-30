@@ -12,6 +12,15 @@
 
   const DEFAULT_VISIBLE_LIMIT = 18;
 
+  const SIX_NETS_FALLBACK = [
+    { id: 'water', name: '水网', full_name: '国家水网', short: '水网', color: '#0284C7', desc: '国家骨干水网、流域水利枢纽、调水防洪与原水供排水设施' },
+    { id: 'grid', name: '新型电网', full_name: '新型电网', short: '电网', color: '#D97706', desc: '源网荷储一体化、流域水电/火电灵活调峰电源、绿电并网与储能装备' },
+    { id: 'compute', name: '算力网', full_name: '全国一体化算力网', short: '算力', color: '#7C3AED', desc: '智算中心、国家级云底座、东数西算骨干节点与边缘算力机房' },
+    { id: 'telecom', name: '通信网', full_name: '新一代通信网', short: '通信', color: '#2563EB', desc: '5G-A、万兆光网、6G 前沿通信、铁塔站址与轨交专网通信信号' },
+    { id: 'pipe', name: '地下管网', full_name: '城市地下管网', short: '管网', color: '#0D9488', desc: '城市供水/排水/污水/燃气/供热市政管网、地下综合管廊与盾构改造' },
+    { id: 'logistics', name: '物流网', full_name: '现代物流网', short: '物流', color: '#4F46E5', desc: '国家枢纽港口、干线航运、重载铁路、核心高速公路与多式联运枢纽' },
+  ];
+
   const uiState = {
     data: null,
     loadingPromise: null,
@@ -19,6 +28,7 @@
     cn30y: null,
     marketFilter: 'all', // 'all' | 'A' | 'HK'
     ownFilter: 'all', // 'all' | 'central_soe' | 'local_soe'
+    netFilter: null, // null | 'water' | 'grid' | 'compute' | 'telecom' | 'pipe' | 'logistics' | 'multi'
     selectedSectorId: null,
     signalFilter: 'all', // 'all' | 'low_crowd_safe' | 'safe' | 'pb_quality' | 'ah_pair' | 'ex_soon' | 'warning' | 'danger' | 'anomalous'
     searchQuery: '',
@@ -27,7 +37,26 @@
     expanded: false,
     lastTemp: null,
     rulesOpen: false,
+    sixNetTipOpen: false,
   };
+
+  function getSixNetsMeta() {
+    return (uiState.data && Array.isArray(uiState.data.six_networks_meta) && uiState.data.six_networks_meta.length)
+      ? uiState.data.six_networks_meta
+      : SIX_NETS_FALLBACK;
+  }
+
+  function getNetMetaById(id) {
+    return getSixNetsMeta().find((m) => m.id === id) || null;
+  }
+
+  function matchesNetFilter(item, filterId) {
+    if (!filterId) return true;
+    const nets = Array.isArray(item.six_networks) ? item.six_networks : [];
+    if (filterId === 'multi') return nets.length >= 2;
+    if (filterId === 'any') return nets.length >= 1;
+    return nets.includes(filterId);
+  }
 
   function esc(str) {
     return String(str ?? '')
@@ -120,7 +149,7 @@
     return promise;
   }
 
-  function getGaugeScopeItems() {
+  function getNetBaseItems() {
     const items = (uiState.data && uiState.data.items) || [];
     return items.filter((item) => {
       const mkt = item.market || 'A';
@@ -131,6 +160,20 @@
     });
   }
 
+  function getGaugeScopeItems() {
+    const base = getNetBaseItems();
+    if (!uiState.netFilter) return base;
+    return base.filter((item) => matchesNetFilter(item, uiState.netFilter));
+  }
+
+  function getActiveNetLabel() {
+    if (!uiState.netFilter) return '';
+    if (uiState.netFilter === 'multi') return '多网共振';
+    if (uiState.netFilter === 'any') return '六张网全部';
+    const m = getNetMetaById(uiState.netFilter);
+    return m ? m.name : '';
+  }
+
   function getGaugeScopeLabel(count) {
     const mktTxt = uiState.marketFilter === 'A' ? 'A股' : uiState.marketFilter === 'HK' ? '港股通' : 'A+H';
     const ownTxt = uiState.ownFilter === 'central_soe' ? '中央央企' : uiState.ownFilter === 'local_soe' ? '地方国企' : '国央企';
@@ -138,7 +181,9 @@
       ? uiState.data.sectors.find((s) => s.id === uiState.selectedSectorId)
       : null;
     const secTxt = secObj ? ` · ${secObj.name}` : '';
-    return `${mktTxt} ${ownTxt}${secTxt} · ${count} 只`;
+    const netLabel = getActiveNetLabel();
+    const netTxt = netLabel ? ` · ${netLabel}` : '';
+    return `${mktTxt} ${ownTxt}${netTxt}${secTxt} · ${count} 只`;
   }
 
   function getScopedSignalCounts() {
@@ -187,6 +232,12 @@
       if (uiState.signalFilter === 'pb_quality' && !isQualityBrokenPb(item)) return false;
       if (uiState.signalFilter === 'ah_pair' && !hasAhPair(item)) return false;
       if (q) {
+        const netNames = (item.six_networks || [])
+          .map((nid) => {
+            const m = getNetMetaById(nid);
+            return m ? `${m.short} ${m.name} ${m.full_name}` : nid;
+          })
+          .join(' ');
         const extra = [
           item.name,
           item.code,
@@ -199,6 +250,9 @@
           item.anomaly_top_tag || '',
           item.pb_repair ? '破净' : '',
           item.ah_pair ? 'ah 比价 两地' : '',
+          netNames,
+          (item.six_networks || []).length >= 2 ? '多网 多网共振 六张网 六网' : (item.six_networks || []).length ? '六张网 六网' : '',
+          item.six_net_note || '',
           item.market === 'HK' ? '港股 港股通 hk' : 'a股',
         ]
           .join(' ')
@@ -310,6 +364,23 @@
     const ownCls = item.ownership_type === 'central_soe' ? 'own-central' : 'own-local';
     const ownTag = `<span class="stock-own-tag ${ownCls}">${esc(item.ownership_label || (item.ownership_type === 'central_soe' ? '央企' : '国企'))}</span>`;
     const hkTag = isHK ? '<span class="stock-hk-tag">港股通</span>' : '';
+
+    const nets = Array.isArray(item.six_networks) ? item.six_networks : [];
+    let netTags = '';
+    if (nets.length) {
+      const visible = nets.slice(0, 2);
+      netTags = visible
+        .map((nid) => {
+          const m = getNetMetaById(nid);
+          const lbl = m ? m.short : nid;
+          return `<span class="stock-net-tag net-${esc(nid)}">${esc(lbl)}</span>`;
+        })
+        .join('');
+      if (nets.length > 2) {
+        netTags += `<span class="stock-net-tag net-more">+${nets.length - 2}</span>`;
+      }
+    }
+
     const lowTag = isLowCrowdingSafe(item) ? '<span class="stock-low-tag">低拥挤</span>' : '';
     const pbTag = isQualityBrokenPb(item) ? '<span class="stock-pb-tag">破净</span>' : '';
     const ahTag = item.ah_pair && item.ah_pair.better_market === item.market
@@ -332,7 +403,7 @@
           ? `<span class="stock-anom-tag is-warn">▲ ${esc(item.anomaly_top_tag || '需核实')}</span>`
           : '';
 
-    return `${ownTag}${hkTag}${lowTag}${pbTag}${ahTag}${exTag}${anomTag}`;
+    return `${ownTag}${hkTag}${netTags}${lowTag}${pbTag}${ahTag}${exTag}${anomTag}`;
   }
 
   function getSafetyBadge(item) {
@@ -568,6 +639,123 @@
     });
   }
 
+  function updateSixNetMatrixInPlace(hostEl) {
+    const gridWrap = hostEl.querySelector('#soe-sixnet-grid');
+    const multiBtn = hostEl.querySelector('#btn-soe-net-multi');
+    if (!gridWrap || !uiState.data) return;
+
+    const base = getNetBaseItems();
+    const r10 = effectiveCn10y();
+    const r30 = effectiveCn30y();
+    const metas = getSixNetsMeta();
+
+    // 若当前所选网在切换市场/央地/行业后已无标的，系统自动收回避免空表盘
+    if (uiState.netFilter) {
+      const matchedNow = base.filter((x) => matchesNetFilter(x, uiState.netFilter));
+      if (!matchedNow.length) {
+        uiState.netFilter = null;
+      }
+    }
+
+    const multiItems = base.filter((x) => (x.six_networks || []).length >= 2);
+    if (multiBtn) {
+      const multiAct = uiState.netFilter === 'multi';
+      const multiTemp = multiItems.length ? global.DividendEngine.computeSoeTemperature(multiItems, r10, r30) : null;
+      multiBtn.disabled = multiItems.length === 0;
+      multiBtn.classList.toggle('is-active', multiAct);
+      multiBtn.setAttribute('aria-pressed', multiAct ? 'true' : 'false');
+      multiBtn.innerHTML = multiTemp
+        ? `<span>多网共振</span><strong class="num" style="color:${multiAct ? 'inherit' : multiTemp.band.color}">${multiTemp.total.toFixed(0)}°</strong><span class="num">${multiItems.length}只</span>`
+        : `<span>多网共振</span><span class="num">0只</span>`;
+    }
+
+    // 计算 6 张网各自实时温度，并自动找出当前最冷（最具左侧性价比）的一张网
+    const computed = metas.map((m) => {
+      const sub = base.filter((x) => matchesNetFilter(x, m.id));
+      const t = sub.length ? global.DividendEngine.computeSoeTemperature(sub, r10, r30) : null;
+      return { meta: m, count: sub.length, temp: t };
+    });
+
+    let coldestId = null;
+    let coldestVal = 999;
+    computed.forEach((c) => {
+      if (c.temp && c.count >= 2 && c.temp.total < coldestVal) {
+        coldestVal = c.temp.total;
+        coldestId = c.meta.id;
+      }
+    });
+
+    gridWrap.innerHTML = computed
+      .map(({ meta, count, temp }) => {
+        const isAct = uiState.netFilter === meta.id;
+        const isEmpty = count === 0;
+        const isColdest = meta.id === coldestId && !isEmpty;
+        const tempStr = temp ? `${temp.total.toFixed(1)}°` : '—';
+        const tempCol = temp ? temp.band.color : 'var(--ink-tertiary)';
+        const dyStr = temp ? `息${temp.med_dy.toFixed(1)}%` : '暂无';
+        return `
+          <button
+            class="sixnet-tile ${isAct ? 'is-active' : ''} ${isEmpty ? 'is-empty' : ''}"
+            type="button"
+            data-soe-net="${esc(meta.id)}"
+            aria-pressed="${isAct ? 'true' : 'false'}"
+            ${isEmpty ? 'disabled' : ''}
+          >
+            <div class="sixnet-tile-top">
+              <span class="sixnet-tile-name"><span class="sixnet-dot" style="background:${esc(meta.color)}"></span>${esc(meta.name)}</span>
+              <span class="sixnet-tile-cnt num">${count}只</span>
+            </div>
+            <div class="sixnet-tile-bot">
+              <strong class="sixnet-tile-temp num" style="color:${tempCol}">${tempStr}</strong>
+              <span class="sixnet-tile-dy num">${isColdest ? '<span class="sixnet-cool-badge">最冷</span>' : dyStr}</span>
+            </div>
+          </button>`;
+      })
+      .join('');
+
+    gridWrap.querySelectorAll('[data-soe-net]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nid = btn.getAttribute('data-soe-net');
+        if (!nid || btn.disabled) return;
+        haptic();
+        uiState.netFilter = uiState.netFilter === nid ? null : nid;
+        uiState.expanded = false;
+        updateAllInPlace(hostEl, true);
+      });
+    });
+
+    // 同步列表顶部的轻量当前激活网络条（方便向下浏览个股时随时一键收回）
+    const activeBanner = hostEl.querySelector('#soe-active-net-banner');
+    if (activeBanner) {
+      if (uiState.netFilter) {
+        const lbl = getActiveNetLabel();
+        const m = uiState.netFilter !== 'multi' ? getNetMetaById(uiState.netFilter) : null;
+        const desc = m
+          ? m.desc
+          : '同时命中 ≥2 张国家战略基础设施网络（如 通信+算力、电网+水网、水网+管网）';
+        activeBanner.classList.remove('hidden');
+        activeBanner.innerHTML = `
+          <div style="min-width:0;flex:1">
+            <div class="soe-active-net-title">已按「${esc(lbl)}」联动筛选与测温</div>
+            <div class="soe-active-net-desc">${esc(desc)}</div>
+          </div>
+          <button class="sector-clear-link" id="btn-soe-clear-net" type="button">查看全部</button>`;
+        const clrNet = activeBanner.querySelector('#btn-soe-clear-net');
+        if (clrNet) {
+          clrNet.addEventListener('click', () => {
+            haptic();
+            uiState.netFilter = null;
+            uiState.expanded = false;
+            updateAllInPlace(hostEl, true);
+          });
+        }
+      } else {
+        activeBanner.classList.add('hidden');
+        activeBanner.innerHTML = '';
+      }
+    }
+  }
+
   function updateAllInPlace(hostEl, animateGauge = true) {
     if (!hostEl || !uiState.data) return;
 
@@ -582,6 +770,9 @@
     };
     syncSeg('#seg-soe-mkt', 'data-soe-mkt', uiState.marketFilter);
     syncSeg('#seg-soe-own', 'data-soe-own', uiState.ownFilter);
+
+    // 1b. 更新 2×3「六张网」实时温度矩阵（含自动收回空筛选）
+    updateSixNetMatrixInPlace(hostEl);
 
     // 2. 更新国央企温度表盘（原地弹簧补间）
     updateGaugeInPlace(hostEl, animateGauge);
@@ -691,6 +882,7 @@
           haptic();
           uiState.marketFilter = 'all';
           uiState.ownFilter = 'all';
+          uiState.netFilter = null;
           uiState.selectedSectorId = null;
           uiState.signalFilter = 'all';
           uiState.searchQuery = '';
@@ -872,6 +1064,29 @@
           </div>
         </div>
 
+        <!-- 国家「十五五」六张网 2×3 实时温度速览格（点击原地联动上方指针 + 过滤下方个股，再点收回） -->
+        <div class="soe-sixnet-section">
+          <div class="soe-sixnet-head">
+            <div class="soe-sixnet-head-left">
+              <span class="soe-sixnet-title">国家「六张网」温度速览</span>
+              <button class="info-btn ${uiState.sixNetTipOpen ? 'active' : ''}" id="btn-soe-sixnet-tip" type="button" aria-label="什么是十五五六张网" aria-expanded="${uiState.sixNetTipOpen ? 'true' : 'false'}">?</button>
+            </div>
+            <button class="sixnet-multi-pill" id="btn-soe-net-multi" type="button" aria-pressed="${uiState.netFilter === 'multi' ? 'true' : 'false'}"></button>
+          </div>
+
+          <div class="collapsible-tray ${uiState.sixNetTipOpen ? 'open' : ''}" id="soe-sixnet-tip-tray">
+            <div class="collapsible-inner">
+              <div class="info-tip-box anom-rules-box" style="margin-bottom:8px">
+                <div style="font-weight:700;color:var(--ink-primary);margin-bottom:3px">什么是国家「六张网」？（发改委 2026 两会 / 十五五核心主线）</div>
+                <div>即 <strong>水网、新型电网、算力网、新一代通信网、城市地下管网、物流网</strong> 六大国家基础设施底座（2026 年投资超 7 万亿）。</div>
+                <div><strong>严口径打标原则</strong>：仅给直接掌控、运营或核心承建六张网实体资产/装备的国央企打标（银行、白酒、纯煤纯油气等不强行贴标）；单股可命中多张网（如三大运营商同属「通信+算力」），点任意格即原地重算该网专属温度并筛出对应个股。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sixnet-grid" id="soe-sixnet-grid" role="group" aria-label="六张网温度联动筛选"></div>
+        </div>
+
         <!-- 4 项实时中位核心指标 -->
         <div class="soe-kpi-strip">
           <div class="soe-kpi-cell">
@@ -950,6 +1165,8 @@
           <span class="fib-auto-pill num">${ov.safe}过关${ov.danger > 0 ? ` · ${ov.danger}红灯` : ''}</span>
         </div>
 
+        <div class="soe-active-net-banner hidden" id="soe-active-net-banner"></div>
+
         <div class="const-toolbar">
           <div class="search-wrap">
             <span class="search-icon" aria-hidden="true">
@@ -963,7 +1180,7 @@
               type="search"
               inputmode="search"
               autocomplete="off"
-              placeholder="搜国央企名称、代码、实控人、破净或 AH（如：神华、移动、00883）"
+              placeholder="搜国央企名称、代码、六张网或破净（如：算力、管网、神华、00941）"
               value="${esc(uiState.searchQuery)}"
             >
             <button class="search-clear-btn ${uiState.searchQuery ? 'is-visible' : ''}" id="soe-search-clear" type="button" aria-label="清除搜索">✕</button>
@@ -1002,6 +1219,29 @@
         rulesBtn.setAttribute('aria-expanded', uiState.rulesOpen ? 'true' : 'false');
         rulesBtn.classList.toggle('active', uiState.rulesOpen);
         rulesTray.classList.toggle('open', uiState.rulesOpen);
+      });
+    }
+
+    // 绑定六张网口径 (?) 折叠说明与「多网共振」快捷胶囊
+    const sixTipBtn = hostEl.querySelector('#btn-soe-sixnet-tip');
+    const sixTipTray = hostEl.querySelector('#soe-sixnet-tip-tray');
+    if (sixTipBtn && sixTipTray) {
+      sixTipBtn.addEventListener('click', () => {
+        haptic();
+        uiState.sixNetTipOpen = !uiState.sixNetTipOpen;
+        sixTipBtn.setAttribute('aria-expanded', uiState.sixNetTipOpen ? 'true' : 'false');
+        sixTipBtn.classList.toggle('active', uiState.sixNetTipOpen);
+        sixTipTray.classList.toggle('open', uiState.sixNetTipOpen);
+      });
+    }
+    const multiBtn = hostEl.querySelector('#btn-soe-net-multi');
+    if (multiBtn) {
+      multiBtn.addEventListener('click', () => {
+        if (multiBtn.disabled) return;
+        haptic();
+        uiState.netFilter = uiState.netFilter === 'multi' ? null : 'multi';
+        uiState.expanded = false;
+        updateAllInPlace(hostEl, true);
       });
     }
 

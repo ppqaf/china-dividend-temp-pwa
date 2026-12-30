@@ -1546,6 +1546,50 @@
         </div>`;
     }
 
+    // 国央企专属模块 3：国家「十五五」六张网战略定位卡片（暗黑驾驶舱：仅命中六张网的纯国央企点亮，其余自动隐藏）
+    let sixNetRadarHtml = '';
+    const itemNets = Array.isArray(item.six_networks) ? item.six_networks : [];
+    if (itemNets.length > 0) {
+      const NET_LABELS = {
+        water: { full: '国家水网', color: '#0284C7' },
+        grid: { full: '新型电网', color: '#D97706' },
+        compute: { full: '全国一体化算力网', color: '#7C3AED' },
+        telecom: { full: '新一代通信网', color: '#2563EB' },
+        pipe: { full: '城市地下管网', color: '#0D9488' },
+        logistics: { full: '现代物流网', color: '#4F46E5' },
+      };
+      const isResonance = itemNets.length >= 2;
+      const pillsHtml = itemNets
+        .map((nid) => {
+          const m = NET_LABELS[nid] || { full: nid, color: '#0F4C5C' };
+          return `<span class="sixnet-detail-pill net-${esc(nid)}"><span class="sixnet-dot" style="background:${m.color}"></span>${esc(m.full)}</span>`;
+        })
+        .join('');
+      sixNetRadarHtml = `
+        <div class="soe-radar-card sixnet-radar-card ${isResonance ? 'is-resonance' : ''}" id="audit-sixnet-card">
+          <div class="soe-radar-head">
+            <div class="soe-radar-head-left">
+              <span class="soe-radar-title">国家「六张网」定位</span>
+              <span class="soe-radar-pill ${isResonance ? 'is-alt' : 'is-good'}">${isResonance ? `多网共振 · ${itemNets.length}张网` : '实体核心底座'}</span>
+            </div>
+            <button class="idx-help-trigger" type="button" data-audit-tip="sixnet-drawer-tip" aria-label="什么是十五五六张网" aria-expanded="false" style="padding:2px 5px 2px 8px;font-size:11px">
+              <span>政策口径</span>
+              <span class="info-btn" aria-hidden="true">?</span>
+            </button>
+          </div>
+          <div class="collapsible-tray" data-audit-tip-tray="sixnet-drawer-tip">
+            <div class="collapsible-inner">
+              <div class="info-tip-box anom-rules-box" style="margin-bottom:2px">
+                <div><strong>国家「六张网」（2026 两会 / 十五五核心主线）</strong>：涵盖水网、新型电网、算力网、新一代通信网、城市地下管网、物流网，2026 年投资超 7 万亿元，是国资央企稳投资核心抓手。</div>
+                <div><strong>严口径判定</strong>：仅给主营业务直接掌控、运营或核心承建上述六张网实体资产/装备的纯国央企打标，剔除银行、白酒与纯资源开采，确保标签高含金量。</div>
+              </div>
+            </div>
+          </div>
+          <div class="sixnet-detail-pills">${pillsHtml}</div>
+          ${item.six_net_note ? `<div class="soe-radar-detail">${esc(item.six_net_note)}</div>` : ''}
+        </div>`;
+    }
+
     const profitSubText = hasProfitDistortion
       ? item.ded_profit_yoy != null && Number(item.ded_profit_yoy) < 0
         ? `归母 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}% · 扣非 ${Number(item.ded_profit_yoy).toFixed(1)}%`
@@ -1579,6 +1623,8 @@
       ${ahRadarHtml}
 
       ${pbRepairHtml}
+
+      ${sixNetRadarHtml}
 
       <div>
         <div class="audit-kpi-grid">
