@@ -18,7 +18,8 @@
     cn10y: null,
     selectedSectorId: null,
     marketFilter: 'all', // 'all' | 'A' | 'HK'
-    safetyFilter: 'all', // 'all' | 'low_crowd_safe' | 'safe' | 'warning' | 'danger'
+    ownershipFilter: 'all', // 'all' | 'central_soe' | 'local_soe' | 'private' | 'other'
+    safetyFilter: 'all', // 'all' | 'low_crowd_safe' | 'safe' | 'warning' | 'danger' | 'anomalous' | 'ex_soon'
     searchQuery: '',
     sortKey: 'safety_score', // 'safety_score' | 'dividend_yield' | 'change_pct' | 'weight'
     sortDir: 'desc',
@@ -319,6 +320,42 @@
     return Boolean(r && r.showInList);
   }
 
+  function getOwnershipMeta(item) {
+    if (!item || !item.ownership_type) return null;
+    const type = item.ownership_type;
+    const label =
+      item.ownership_label ||
+      (type === 'central_soe' ? '央企' : type === 'local_soe' ? '国企' : type === 'private' ? '民企' : '公众');
+    const cls =
+      type === 'central_soe'
+        ? 'own-central'
+        : type === 'local_soe'
+          ? 'own-local'
+          : type === 'private'
+            ? 'own-private'
+            : 'own-other';
+    const fullGroup =
+      type === 'central_soe'
+        ? '央企'
+        : type === 'local_soe'
+          ? '地方国企'
+          : type === 'private'
+            ? '民营企业'
+            : label === '外资'
+              ? '外资控股'
+              : label === '港资'
+                ? '港资蓝筹'
+                : '公众/混改企业';
+    return {
+      type,
+      label,
+      cls,
+      fullGroup,
+      controller: item.controller_name || '',
+      note: item.controller_note || '',
+    };
+  }
+
   function getFilteredItems() {
     if (!uiState.data || !Array.isArray(uiState.data.items)) return [];
     const q = uiState.searchQuery.trim().toLowerCase();
@@ -326,6 +363,7 @@
       const mkt = item.market || 'A';
       if (uiState.marketFilter !== 'all' && mkt !== uiState.marketFilter) return false;
       if (uiState.selectedSectorId && item.sector_id !== uiState.selectedSectorId) return false;
+      if (uiState.ownershipFilter !== 'all' && item.ownership_type !== uiState.ownershipFilter) return false;
       if (uiState.safetyFilter === 'low_crowd_safe' && !isLowCrowdingSafe(item)) return false;
       if (uiState.safetyFilter === 'safe' && item.safety_level !== 'safe') return false;
       if (uiState.safetyFilter === 'warning' && item.safety_level !== 'warning') return false;
@@ -333,7 +371,11 @@
       if (uiState.safetyFilter === 'anomalous' && !hasRealAnomaly(item)) return false;
       if (uiState.safetyFilter === 'ex_soon' && !hasImminentExDiv(item)) return false;
       if (q) {
-        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${item.anomaly_top_tag || ''} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
+        const own = getOwnershipMeta(item);
+        const ownSearch = own
+          ? `${own.label} ${own.fullGroup} ${own.type === 'central_soe' ? '央企 中央国企' : own.type === 'local_soe' ? '国企 地方国企' : own.type === 'private' ? '民企 民营' : '公众 混改 外资 港资'} ${own.controller}`
+          : '';
+        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${item.anomaly_top_tag || ''} ${ownSearch} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -357,12 +399,25 @@
 
   function getSectorScopedCounts() {
     const items = (uiState.data && uiState.data.items) || [];
-    const scoped = items.filter((x) => {
+    const baseScoped = items.filter((x) => {
       const mkt = x.market || 'A';
       if (uiState.marketFilter !== 'all' && mkt !== uiState.marketFilter) return false;
       if (uiState.selectedSectorId && x.sector_id !== uiState.selectedSectorId) return false;
       return true;
     });
+
+    const ownCounts = { central_soe: 0, local_soe: 0, private: 0, other: 0 };
+    for (const x of baseScoped) {
+      if (x.ownership_type && Object.prototype.hasOwnProperty.call(ownCounts, x.ownership_type)) {
+        ownCounts[x.ownership_type] += 1;
+      }
+    }
+
+    const scoped =
+      uiState.ownershipFilter === 'all'
+        ? baseScoped
+        : baseScoped.filter((x) => x.ownership_type === uiState.ownershipFilter);
+
     let safe = 0;
     let warning = 0;
     let danger = 0;
@@ -377,7 +432,39 @@
       if (hasRealAnomaly(x)) anomalous += 1;
       if (hasImminentExDiv(x)) exSoon += 1;
     }
-    return { total: scoped.length, safe, warning, danger, lowCrowdSafe, anomalous, exSoon };
+    return {
+      baseTotal: baseScoped.length,
+      ownCounts,
+      total: scoped.length,
+      safe,
+      warning,
+      danger,
+      lowCrowdSafe,
+      anomalous,
+      exSoon,
+    };
+  }
+
+  function renderOwnershipChipsHtml(counts) {
+    const oc = counts.ownCounts || {};
+    const totalTagged = (oc.central_soe || 0) + (oc.local_soe || 0) + (oc.private || 0) + (oc.other || 0);
+    if (totalTagged === 0) return '';
+
+    const pills = [
+      { id: 'all', label: '全部属性', activeCls: 'active', show: true },
+      { id: 'central_soe', label: `央企 ${oc.central_soe}`, activeCls: 'active-central', show: oc.central_soe > 0 },
+      { id: 'local_soe', label: `国企 ${oc.local_soe}`, activeCls: 'active-local', show: oc.local_soe > 0 },
+      { id: 'private', label: `民企 ${oc.private}`, activeCls: 'active-private', show: oc.private > 0 },
+      { id: 'other', label: `公众/外资 ${oc.other}`, activeCls: 'active-other', show: oc.other > 0 },
+    ];
+
+    return pills
+      .filter((p) => p.show)
+      .map((p) => {
+        const isAct = uiState.ownershipFilter === p.id;
+        return `<button class="filter-pill ${isAct ? p.activeCls : ''}" type="button" data-const-own="${p.id}" aria-pressed="${isAct ? 'true' : 'false'}">${p.label}</button>`;
+      })
+      .join('');
   }
 
   function renderSectorInsightHtml() {
@@ -403,8 +490,8 @@
       </div>`;
   }
 
-  function renderFilterChipsHtml() {
-    const c = getSectorScopedCounts();
+  function renderFilterChipsHtml(countsOverride) {
+    const c = countsOverride || getSectorScopedCounts();
     const pills = [
       {
         id: 'all',
@@ -511,6 +598,8 @@
 
         const isHK = item.market === 'HK';
         const isExt = item.pool === 'core_leader';
+        const own = getOwnershipMeta(item);
+        const ownTag = own ? `<span class="stock-own-tag ${own.cls}">${esc(own.label)}</span>` : '';
         const hkTag = isHK ? '<span class="stock-hk-tag">港股通</span>' : '';
         const lowTag = isLowCrowdingSafe(item) ? '<span class="stock-low-tag">低拥挤</span>' : '';
         const anomLvl = item.anomaly_max_level || 'none';
@@ -538,7 +627,7 @@
             <td>
               <div class="stock-name-main">
                 <span>${esc(item.name)}</span>
-                ${hkTag}${lowTag}${exTag}${anomTag}
+                ${ownTag}${hkTag}${lowTag}${exTag}${anomTag}
               </div>
               <div class="stock-sub-line">
                 <span class="num">${esc(codeDisplay)}</span>
@@ -602,8 +691,12 @@
       }
     }
 
-    // 2. If current safetyFilter became invalid under selected sector, gracefully fall back to 'all'
-    const counts = getSectorScopedCounts();
+    // 2. If current ownershipFilter or safetyFilter became invalid under selected sector/market, fall back gracefully
+    let counts = getSectorScopedCounts();
+    if (uiState.ownershipFilter !== 'all' && !(counts.ownCounts && counts.ownCounts[uiState.ownershipFilter] > 0)) {
+      uiState.ownershipFilter = 'all';
+      counts = getSectorScopedCounts();
+    }
     if (
       (uiState.safetyFilter === 'low_crowd_safe' && (counts.lowCrowdSafe === 0 || uiState.selectedSectorId)) ||
       (uiState.safetyFilter === 'danger' && counts.danger === 0) ||
@@ -614,10 +707,27 @@
       uiState.safetyFilter = 'all';
     }
 
-    // 3. Update filter chips
+    // 3a. Update enterprise ownership filter chips (hidden automatically if data has no ownership tags)
+    const ownWrap = hostEl.querySelector('#const-own-chips');
+    if (ownWrap) {
+      const ownHtml = renderOwnershipChipsHtml(counts);
+      ownWrap.innerHTML = ownHtml;
+      ownWrap.classList.toggle('hidden', !ownHtml);
+      ownWrap.querySelectorAll('[data-const-own]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-const-own');
+          haptic();
+          uiState.ownershipFilter = uiState.ownershipFilter === next && next !== 'all' ? 'all' : next;
+          uiState.expanded = false;
+          updateTableAndPillsInPlace(hostEl);
+        });
+      });
+    }
+
+    // 3b. Update safety / signal filter chips
     const chipWrap = hostEl.querySelector('#const-filter-chips');
     if (chipWrap) {
-      chipWrap.innerHTML = renderFilterChipsHtml();
+      chipWrap.innerHTML = renderFilterChipsHtml(counts);
       chipWrap.querySelectorAll('[data-const-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const next = btn.getAttribute('data-const-filter');
@@ -659,6 +769,7 @@
           haptic();
           uiState.selectedSectorId = null;
           uiState.marketFilter = 'all';
+          uiState.ownershipFilter = 'all';
           uiState.safetyFilter = 'all';
           uiState.searchQuery = '';
           uiState.expanded = false;
@@ -680,8 +791,10 @@
         ? uiState.data.sectors.find((s) => s.id === uiState.selectedSectorId)
         : null;
       const mktPrefix = uiState.marketFilter === 'HK' ? '港股通' : uiState.marketFilter === 'A' ? 'A股' : 'A+H全景';
+      const ownNameMap = { central_soe: '央企', local_soe: '地方国企', private: '民企', other: '公众/外资' };
+      const ownPart = uiState.ownershipFilter !== 'all' ? ` · ${ownNameMap[uiState.ownershipFilter] || ''}` : '';
       const scopeName = secObj ? `${secObj.name}(${mktPrefix})` : `${mktPrefix}红利样本`;
-      countEl.textContent = `${scopeName} · 共 ${filtered.length} 只 · 点个股看分红排雷体检`;
+      countEl.textContent = `${scopeName}${ownPart} · 共 ${filtered.length} 只 · 点个股看分红排雷体检`;
     }
 
     const expandWrap = hostEl.querySelector('#const-expand-wrap');
@@ -798,12 +911,13 @@
               type="search"
               inputmode="search"
               autocomplete="off"
-              placeholder="搜名称、代码或行业（如：美的、茅台、00941、中海油）"
+              placeholder="搜名称、代码、行业或属性（如：央企、民企、美的、00941）"
               value="${esc(uiState.searchQuery)}"
             >
             <button class="search-clear-btn ${uiState.searchQuery ? 'is-visible' : ''}" id="const-search-clear" type="button" aria-label="清除搜索">✕</button>
           </div>
 
+          <div class="chip-scroll own-chip-row" id="const-own-chips" role="group" aria-label="企业属性筛选"></div>
           <div class="chip-scroll" id="const-filter-chips" role="group" aria-label="快捷筛选"></div>
         </div>
 
@@ -1378,6 +1492,13 @@
       </div>
 
       <div class="audit-logic-box">
+        ${(() => {
+          const own = getOwnershipMeta(item);
+          if (!own) return '';
+          const noteIsRedundant = !own.note || own.note.startsWith('东财 F10 披露');
+          const noteHtml = noteIsRedundant ? '' : ` <span style="color:var(--ink-tertiary)">（${esc(own.note)}）</span>`;
+          return `<div class="audit-logic-row audit-controller-row"><strong>企业属性：</strong><span class="stock-own-tag ${own.cls}" style="vertical-align:1px;margin-right:5px">${esc(own.label)}</span><strong>实控人：</strong>${esc(own.controller || own.fullGroup)}${noteHtml}</div>`;
+        })()}
         <div class="audit-logic-row"><strong>现金引擎：</strong>${esc(logic.cash_engine || '')}</div>
         <div class="audit-logic-row"><strong>分红护城河：</strong>${esc(logic.dividend_moat || '')}</div>
         <div class="audit-logic-row"><strong>核心风险：</strong>${esc(logic.key_risk || '')}</div>
@@ -1494,6 +1615,7 @@
 
     const titleEl = document.getElementById('audit-stock-title');
     const codeEl = document.getElementById('audit-stock-code');
+    const ownEl = document.getElementById('audit-stock-own');
     const subEl = document.getElementById('audit-stock-sub');
     const f10El = document.getElementById('audit-f10-link');
     const backdrop = document.getElementById('stock-audit-backdrop');
@@ -1501,6 +1623,16 @@
 
     if (titleEl) titleEl.textContent = item.name;
     if (codeEl) codeEl.textContent = item.market === 'HK' ? `${item.code}.HK` : item.code;
+    if (ownEl) {
+      const own = getOwnershipMeta(item);
+      if (own) {
+        ownEl.textContent = own.label;
+        ownEl.className = `stock-own-tag audit-header-own ${own.cls}`;
+      } else {
+        ownEl.textContent = '';
+        ownEl.className = 'stock-own-tag audit-header-own hidden';
+      }
+    }
     if (subEl) {
       const poolInfo =
         item.market === 'HK' || item.pool === 'core_leader'

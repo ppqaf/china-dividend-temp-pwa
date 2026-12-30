@@ -24,6 +24,7 @@ from constituents_seed import (
     SEED_CONSTITUENTS_100,
     SUBSECTOR_META,
     SUB_SEGMENT_LOGIC,
+    classify_ownership,
     classify_sector_auto,
 )
 
@@ -391,7 +392,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             prior_same_roe = _safe_float(prior_same_row.get("ROE_YEARLY")) if prior_same_row else None
 
             return {
-                "v": 4,
+                "v": 5,
                 "fetched_at": today_bj.isoformat(),
                 "report_date": report_date,
                 "roe": round(roe, 2) if roe is not None else None,
@@ -420,6 +421,8 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
                 "latest_div_date": None,
                 "div_event": hk_div_event,
                 "div_years_recent": 3,
+                "sjkzr": None,
+                "top_holders": [],
             }
 
         main_rows = _get(
@@ -437,6 +440,35 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
         )
         if not main_rows and not div_rows:
             return None
+
+        # 同步采集 A 股实际控制人(sjkzr)与前三大股东(sdgd)，用于自动判定央企/国企/民企/公众属性
+        a_sjkzr: Optional[str] = None
+        a_top_holders: List[Dict[str, Any]] = []
+        try:
+            pfx = "BJ" if code.startswith(("92", "8", "4")) else ("SH" if code.startswith(("6", "9")) else "SZ")
+            sh_resp = sess.get(
+                f"https://emweb.securities.eastmoney.com/PC_HSF10/ShareholderResearch/PageAjax?code={pfx}{code}",
+                timeout=timeout,
+            )
+            if sh_resp.status_code == 200:
+                sh_js = sh_resp.json()
+                ctrl_names = [
+                    str(x.get("HOLDER_NAME")).strip()
+                    for x in (sh_js.get("sjkzr") or [])
+                    if x and x.get("HOLDER_NAME")
+                ]
+                if ctrl_names:
+                    a_sjkzr = "; ".join(ctrl_names)
+                for hr in (sh_js.get("sdgd") or [])[:3]:
+                    h_name = str(hr.get("HOLDER_NAME") or "").strip()
+                    if h_name:
+                        h_ratio = _safe_float(hr.get("HOLD_NUM_RATIO"))
+                        a_top_holders.append({
+                            "name": h_name,
+                            "ratio": round(h_ratio, 2) if h_ratio is not None else None,
+                        })
+        except Exception:
+            pass
 
         m0 = main_rows[0] if main_rows else {}
         report_date = str(m0.get("REPORT_DATE") or "")[:10]
@@ -599,7 +631,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
                 cf_cov = round(max(0.0, ocf_ps_ann / eps_ann * 1.5), 2)
 
         return {
-            "v": 4,
+            "v": 5,
             "fetched_at": today_bj.isoformat(),
             "report_date": report_date,
             "roe": roe,
@@ -626,6 +658,8 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             "latest_div_date": latest_div_date,
             "div_event": a_div_event,
             "div_years_recent": len(div_years),
+            "sjkzr": a_sjkzr,
+            "top_holders": a_top_holders,
         }
     except Exception:
         return None
@@ -633,7 +667,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
 
 def _needs_f10_refresh(entry: Optional[Dict[str, Any]], today_bj: dt.date) -> bool:
     """分层智能缓存：常规财报 7 天刷新；派息旺季（5–7月/12–1月）2 天刷新；有待实施预案或临近除息日则每日必刷"""
-    if not entry or entry.get("v") != 4:
+    if not entry or entry.get("v") != 5:
         return True
     fetched_s = str(entry.get("fetched_at") or "")
     try:
@@ -671,7 +705,7 @@ def _needs_f10_refresh(entry: Optional[Dict[str, Any]], today_bj: dt.date) -> bo
 
 
 def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict[str, Any]:
-    """智能分层缓存财报与除息日历数据（v4），常规 7 天、派息旺季 2 天、临近除息/待定预案每日更新"""
+    """智能分层缓存财报、除息日历与实控人数据（v5），常规 7 天、派息旺季 2 天、临近除息/待定预案每日更新"""
     cache: Dict[str, Any] = {}
     if FUND_CACHE_PATH.exists():
         try:
@@ -700,7 +734,7 @@ def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict
         tmp = FUND_CACHE_PATH.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         tmp.replace(FUND_CACHE_PATH)
-        print(f"[constituents] F10 v4 fundamentals & ex-dividend calendar refreshed {updated}/{len(targets)} stocks")
+        print(f"[constituents] F10 v5 fundamentals, ex-dividend & controller refreshed {updated}/{len(targets)} stocks")
     return cache
 
 
@@ -1460,6 +1494,8 @@ def build_constituents_dataset(
                     "div_yoy_pct",
                     "latest_div_date",
                     "div_event",
+                    "sjkzr",
+                    "top_holders",
                 ):
                     if f10.get(fk) is not None:
                         item[fk] = f10[fk]
@@ -1494,10 +1530,11 @@ def build_constituents_dataset(
                                 item["dividend_yield"] = live_dy
                                 item["dy_pre_tax"] = live_dy
 
-    # 4. 对全部标的逐一运行红利排雷体检引擎
+    # 4. 对全部标的逐一运行红利排雷体检引擎 + 实控人企业属性识别
     enriched_items: List[Dict[str, Any]] = []
     sector_buckets: Dict[str, List[Dict[str, Any]]] = {name: [] for name in SUBSECTOR_META}
     safety_overview = {"safe": 0, "warning": 0, "danger": 0, "low_crowding_safe": 0, "anomalous": 0}
+    ownership_overview = {"central_soe": 0, "local_soe": 0, "private": 0, "other": 0}
 
     for item in active_list:
         sec_name = item["sector"] if item["sector"] in SUBSECTOR_META else "能源制造与央企"
@@ -1519,6 +1556,9 @@ def build_constituents_dataset(
             if ps and ps > 0 and px > 0:
                 div_event_out["single_dy"] = round((ps / px) * 100.0, 2)
 
+        own = classify_ownership(item["code"], item.get("sjkzr"), item.get("top_holders"))
+        ownership_overview[own["ownership_type"]] = ownership_overview.get(own["ownership_type"], 0) + 1
+
         audit = run_dividend_safety_audit(item, smeta, cn10y)
 
         enriched = {
@@ -1531,6 +1571,10 @@ def build_constituents_dataset(
             "sub_segment": item["sub_segment"],
             "pool": item.get("pool", "000922"),
             "pool_label": item.get("pool_label", "000922官方"),
+            "ownership_type": own["ownership_type"],
+            "ownership_label": own["ownership_label"],
+            "controller_name": own["controller_name"],
+            "controller_note": own["controller_note"],
             "weight": round(float(item["weight"]), 2),
             "price": round(float(item["price"]), 2),
             "change_pct": round(float(item["change_pct"]), 2),
@@ -1630,6 +1674,7 @@ def build_constituents_dataset(
             "live_quotes_count": quote_ok,
         },
         "safety_overview": safety_overview,
+        "ownership_overview": ownership_overview,
         "sectors": sectors_summary,
         "items": enriched_items,
     }

@@ -2281,15 +2281,15 @@ body {
 .stock-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .stock-table th {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--ink-tertiary);
   text-align: left;
-  padding: 6px 5px 8px;
+  padding: 6px 3px 8px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -2298,12 +2298,45 @@ body {
 .stock-table td.num-col {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .stock-table td {
-  padding: 9px 5px;
+  padding: 8px 2.5px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
+}
+
+.stock-table td:first-child {
+  max-width: 132px;
+}
+
+.stock-table td:first-child .stock-sub-line {
+  max-width: 126px;
+}
+
+@media (max-width: 385px) {
+  .stock-table td:first-child {
+    max-width: 114px;
+  }
+  .stock-table td:first-child .stock-sub-line {
+    max-width: 110px;
+  }
+}
+
+@media (min-width: 480px) {
+  .stock-table {
+    font-size: 12.5px;
+  }
+  .stock-table th,
+  .stock-table td {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .stock-table td:first-child,
+  .stock-table td:first-child .stock-sub-line {
+    max-width: none;
+  }
 }
 
 .stock-table tr:last-child td {
@@ -2352,24 +2385,26 @@ body {
 }
 
 .stock-name-main {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--ink-primary);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   line-height: 1.25;
 }
 
 .stock-sub-line {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-tertiary);
   margin-top: 2px;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stock-low-tag {
@@ -2406,10 +2441,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 3px 7px;
+  gap: 2px;
+  padding: 2px 6px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -3799,6 +3834,106 @@ body {
   color: var(--ink-primary);
   padding-top: 6px;
   border-top: 1px dashed var(--border-strong);
+}
+
+/* ---------------- Enterprise Ownership Tags (央企 / 国企 / 民企 / 公众·外资) ---------------- */
+.stock-own-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4.5px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stock-own-tag.own-central {
+  background: rgba(29, 78, 216, 0.11);
+  color: #1E40AF;
+  border: 1px solid rgba(29, 78, 216, 0.28);
+  line-height: 1.35;
+}
+
+.stock-own-tag.own-local {
+  background: rgba(15, 118, 110, 0.11);
+  color: #0F766E;
+}
+
+.stock-own-tag.own-private {
+  background: rgba(124, 58, 237, 0.11);
+  color: #7C3AED;
+}
+
+.stock-own-tag.own-other {
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-strong);
+  line-height: 1.35;
+}
+
+[data-theme="dark"] .stock-own-tag.own-central {
+  background: rgba(96, 165, 250, 0.17);
+  color: #93C5FD;
+  border-color: rgba(96, 165, 250, 0.34);
+}
+
+[data-theme="dark"] .stock-own-tag.own-local {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .stock-own-tag.own-private {
+  background: rgba(192, 132, 252, 0.16);
+  color: #D8B4FE;
+}
+
+[data-theme="dark"] .stock-own-tag.own-other {
+  background: rgba(148, 163, 184, 0.13);
+  color: #CBD5E1;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+.own-chip-row .filter-pill {
+  height: 27px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+.filter-pill.active-central {
+  background: #1D4ED8;
+  border-color: #1D4ED8;
+  color: #FFFFFF;
+}
+
+.filter-pill.active-local {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
+
+.filter-pill.active-private {
+  background: #7C3AED;
+  border-color: #7C3AED;
+  color: #FFFFFF;
+}
+
+.filter-pill.active-other {
+  background: var(--ink-secondary);
+  border-color: var(--ink-secondary);
+  color: var(--bg);
+}
+
+.audit-header-own {
+  font-size: 10.5px;
+  padding: 1px 6px;
+}
+
+.audit-controller-row {
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--border-strong);
 }
 
 @media (max-width: 355px) {
