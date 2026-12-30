@@ -1678,16 +1678,15 @@ def _assess_pb_repair(
     audit: Dict[str, Any],
 ) -> Optional[Dict[str, Any]]:
     """
-    破净修复与市值管理雷达（暗黑驾驶舱原则：仅对 PB < 1 的国央企点亮，未破净返回 None 自动隐藏）
-    依据证监会《上市公司监管指引第10号——市值管理》对长期破净央国企的估值提升计划要求，
-    结合 ROE 盈利能力与红利排雷结果，帮小白一眼区分「优质破净修复」与「盈利塌陷陷阱」。
+    破净修复雷达（暗黑驾驶舱原则：对所有 PB < 1 的成分股点亮，未破净返回 None 自动隐藏）
+    结合 ROE 盈利能力与红利排雷结果，帮用户一眼区分「优质破净修复」与「盈利塌陷陷阱」；
+    国央企同步衔接证监会《市值管理指引》估值提升计划口径。
     """
-    if ownership_type not in ("central_soe", "local_soe"):
-        return None
     pb = _safe_float(item.get("pb"), 1.0) or 1.0
     if pb <= 0.05 or pb >= 1.0:
         return None
 
+    is_soe = ownership_type in ("central_soe", "local_soe")
     discount_pct = round((1.0 - pb) * 100.0, 1)
     roe = _safe_float(item.get("roe"), 0.0) or 0.0
     pyoy = _safe_float(item.get("profit_yoy"), 0.0) or 0.0
@@ -1713,8 +1712,11 @@ def _assess_pb_repair(
             "discount_pct": discount_pct,
             "grade": "quality_repair",
             "badge": f"优质破净 · 折价 {discount_pct:.0f}%",
-            "title": "盈利扎实 + 破净折价，契合央国企市值管理修复主线",
-            "detail": f"当前 PB 仅 {pb:.2f}x（折价 {discount_pct:.1f}%），但 ROE 稳健在 {roe:.1f}%、实得股息 {dy:.2f}% 且无排雷红灯，属于证监会市值管理指引重点催化的优质破净修复标的。",
+            "title": "盈利扎实 + 破净折价，契合央国企市值管理修复主线" if is_soe else "盈利扎实 + 破净折价，具备净资产安全垫与修复潜力",
+            "detail": (
+                f"当前 PB 仅 {pb:.2f}x（折价 {discount_pct:.1f}%），但 ROE 稳健在 {roe:.1f}%、实得股息 {dy:.2f}% 且无排雷红灯，"
+                + ("属于证监会市值管理指引重点催化的优质破净修复标的。" if is_soe else "净资产折价厚、分红底座稳健，具备较高估值安全边际。")
+            ),
         }
 
     return {
@@ -1723,7 +1725,7 @@ def _assess_pb_repair(
         "discount_pct": discount_pct,
         "grade": "watch",
         "badge": f"破净折价 {discount_pct:.0f}% · 观察修复",
-        "title": "处于破净折价区间，跟踪业绩改善与市值管理落地",
+        "title": "处于破净折价区间，跟踪业绩改善与市值管理落地" if is_soe else "处于破净折价区间，跟踪盈利企稳与分红回购节奏",
         "detail": f"当前 PB {pb:.2f}x（折价 {discount_pct:.1f}%），ROE {roe:.1f}%、实得股息 {dy:.2f}%，具备一定净资产安全垫，可结合提高分红比例或回购注销公告观察修复催化。",
     }
 

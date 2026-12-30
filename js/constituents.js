@@ -381,9 +381,15 @@
     };
   }
 
+  function isBrokenPb(item) {
+    const pb = Number(item.pb);
+    return Number.isFinite(pb) && pb > 0 && pb < 1;
+  }
+
   function getFilteredItems() {
     if (!uiState.data || !Array.isArray(uiState.data.items)) return [];
     const q = uiState.searchQuery.trim().toLowerCase();
+
     const list = uiState.data.items.filter((item) => {
       const mkt = item.market || 'A';
       if (uiState.marketFilter !== 'all' && mkt !== uiState.marketFilter) return false;
@@ -391,6 +397,7 @@
       if (uiState.ownershipFilter !== 'all' && item.ownership_type !== uiState.ownershipFilter) return false;
       if (uiState.safetyFilter === 'low_crowd_safe' && !isLowCrowdingSafe(item)) return false;
       if (uiState.safetyFilter === 'safe' && item.safety_level !== 'safe') return false;
+      if (uiState.safetyFilter === 'broken_pb' && !isBrokenPb(item)) return false;
       if (uiState.safetyFilter === 'warning' && item.safety_level !== 'warning') return false;
       if (uiState.safetyFilter === 'danger' && item.safety_level !== 'danger') return false;
       if (uiState.safetyFilter === 'anomalous' && !hasRealAnomaly(item)) return false;
@@ -400,7 +407,8 @@
         const ownSearch = own
           ? `${own.label} ${own.fullGroup} ${own.type === 'central_soe' ? '央企 中央国企' : own.type === 'local_soe' ? '国企 地方国企' : own.type === 'private' ? '民企 民营' : '公众 混改 外资 港资'} ${own.controller}`
           : '';
-        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${item.anomaly_top_tag || ''} ${ownSearch} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
+        const pbSearch = isBrokenPb(item) ? '破净 pb<1' : '';
+        const hay = `${item.name} ${item.code} ${item.sector} ${item.sub_segment || ''} ${item.anomaly_top_tag || ''} ${ownSearch} ${pbSearch} ${mkt === 'HK' ? '港股 港股通 hk' : 'a股'}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -447,6 +455,7 @@
     let warning = 0;
     let danger = 0;
     let lowCrowdSafe = 0;
+    let brokenPb = 0;
     let anomalous = 0;
     let exSoon = 0;
     for (const x of scoped) {
@@ -454,6 +463,7 @@
       else if (x.safety_level === 'warning') warning += 1;
       else if (x.safety_level === 'danger') danger += 1;
       if (isLowCrowdingSafe(x)) lowCrowdSafe += 1;
+      if (isBrokenPb(x)) brokenPb += 1;
       if (hasRealAnomaly(x)) anomalous += 1;
       if (hasImminentExDiv(x)) exSoon += 1;
     }
@@ -465,6 +475,7 @@
       warning,
       danger,
       lowCrowdSafe,
+      brokenPb,
       anomalous,
       exSoon,
     };
@@ -535,6 +546,12 @@
         label: `安全过关 ${c.safe}`,
         activeCls: 'active-ok',
         show: c.safe > 0,
+      },
+      {
+        id: 'broken_pb',
+        label: `破净 ${c.brokenPb}`,
+        activeCls: 'active-cool',
+        show: c.brokenPb > 0,
       },
       {
         id: 'warning',
@@ -626,6 +643,7 @@
         const own = getOwnershipMeta(item);
         const ownTag = own ? `<span class="stock-own-tag ${own.cls}">${esc(own.label)}</span>` : '';
         const hkTag = isHK ? '<span class="stock-hk-tag">港股通</span>' : '';
+        const pbTag = isBrokenPb(item) ? '<span class="stock-pb-tag">破净</span>' : '';
         const lowTag = isLowCrowdingSafe(item) ? '<span class="stock-low-tag">低拥挤</span>' : '';
         const anomLvl = item.anomaly_max_level || 'none';
         const anomTag =
@@ -652,7 +670,7 @@
             <td>
               <div class="stock-name-main">
                 <span>${esc(item.name)}</span>
-                ${ownTag}${hkTag}${lowTag}${exTag}${anomTag}
+                ${ownTag}${hkTag}${pbTag}${lowTag}${exTag}${anomTag}
               </div>
               <div class="stock-sub-line">
                 <span class="num">${esc(codeDisplay)}</span>
@@ -724,6 +742,7 @@
     }
     if (
       (uiState.safetyFilter === 'low_crowd_safe' && (counts.lowCrowdSafe === 0 || uiState.selectedSectorId)) ||
+      (uiState.safetyFilter === 'broken_pb' && counts.brokenPb === 0) ||
       (uiState.safetyFilter === 'danger' && counts.danger === 0) ||
       (uiState.safetyFilter === 'warning' && counts.warning === 0) ||
       (uiState.safetyFilter === 'anomalous' && counts.anomalous === 0) ||
@@ -1805,6 +1824,7 @@
     const titleEl = document.getElementById('audit-stock-title');
     const codeEl = document.getElementById('audit-stock-code');
     const ownEl = document.getElementById('audit-stock-own');
+    const pbEl = document.getElementById('audit-stock-pb');
     const subEl = document.getElementById('audit-stock-sub');
     const f10El = document.getElementById('audit-f10-link');
     const backdrop = document.getElementById('stock-audit-backdrop');
@@ -1820,6 +1840,15 @@
       } else {
         ownEl.textContent = '';
         ownEl.className = 'stock-own-tag audit-header-own hidden';
+      }
+    }
+    if (pbEl) {
+      if (isBrokenPb(item)) {
+        pbEl.textContent = `破净 ${Number(item.pb).toFixed(2)}x`;
+        pbEl.className = 'stock-pb-tag audit-header-pb num';
+      } else {
+        pbEl.textContent = '';
+        pbEl.className = 'stock-pb-tag audit-header-pb hidden';
       }
     }
     if (subEl) {
@@ -1885,5 +1914,6 @@
     getOwnershipMeta,
     hasRealAnomaly,
     isLowCrowdingSafe,
+    isBrokenPb,
   };
 })(window);

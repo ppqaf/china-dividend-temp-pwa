@@ -105,8 +105,13 @@
     return item.safety_level === 'safe' && Number(item.crowding) <= 40;
   }
 
+  function isBrokenPb(item) {
+    const pb = Number(item.pb);
+    return Number.isFinite(pb) && pb > 0 && pb < 1;
+  }
+
   function isQualityBrokenPb(item) {
-    return Boolean(item.pb_repair && item.pb_repair.grade === 'quality_repair');
+    return isBrokenPb(item) && Boolean(item.pb_repair && item.pb_repair.grade === 'quality_repair');
   }
 
   function hasAhPair(item) {
@@ -194,6 +199,7 @@
     let lowCrowdSafe = 0;
     let anomalous = 0;
     let exSoon = 0;
+    let brokenPb = 0;
     let pbQuality = 0;
     let ahPair = 0;
     for (const x of base) {
@@ -203,6 +209,7 @@
       if (isLowCrowdingSafe(x)) lowCrowdSafe += 1;
       if (hasRealAnomaly(x)) anomalous += 1;
       if (hasImminentExDiv(x)) exSoon += 1;
+      if (isBrokenPb(x)) brokenPb += 1;
       if (isQualityBrokenPb(x)) pbQuality += 1;
       if (hasAhPair(x)) ahPair += 1;
     }
@@ -214,6 +221,7 @@
       lowCrowdSafe,
       anomalous,
       exSoon,
+      brokenPb,
       pbQuality,
       ahPair,
     };
@@ -229,6 +237,7 @@
       if (uiState.signalFilter === 'danger' && item.safety_level !== 'danger') return false;
       if (uiState.signalFilter === 'anomalous' && !hasRealAnomaly(item)) return false;
       if (uiState.signalFilter === 'ex_soon' && !hasImminentExDiv(item)) return false;
+      if (uiState.signalFilter === 'broken_pb' && !isBrokenPb(item)) return false;
       if (uiState.signalFilter === 'pb_quality' && !isQualityBrokenPb(item)) return false;
       if (uiState.signalFilter === 'ah_pair' && !hasAhPair(item)) return false;
       if (q) {
@@ -248,7 +257,7 @@
           item.soe_tier || '',
           item.div_freq || '',
           item.anomaly_top_tag || '',
-          item.pb_repair ? '破净' : '',
+          isBrokenPb(item) ? '破净 pb<1' : '',
           item.ah_pair ? 'ah 比价 两地' : '',
           netNames,
           (item.six_networks || []).length >= 2 ? '多网 多网共振 六张网 六网' : (item.six_networks || []).length ? '六张网 六网' : '',
@@ -343,7 +352,8 @@
       { id: 'all', label: `全部 ${counts.total}`, activeCls: 'active', show: true },
       { id: 'low_crowd_safe', label: `低拥挤高切低 ${counts.lowCrowdSafe}`, activeCls: 'active-cool', show: counts.lowCrowdSafe > 0 && !uiState.selectedSectorId },
       { id: 'safe', label: `安全过关 ${counts.safe}`, activeCls: 'active-ok', show: counts.safe > 0 },
-      { id: 'pb_quality', label: `优质破净 ${counts.pbQuality}`, activeCls: 'active-cool', show: counts.pbQuality > 0 },
+      { id: 'broken_pb', label: `破净 ${counts.brokenPb}`, activeCls: 'active-cool', show: counts.brokenPb > 0 },
+      { id: 'pb_quality', label: `优质破净 ${counts.pbQuality}`, activeCls: 'active-ok', show: counts.pbQuality > 0 },
       { id: 'ah_pair', label: `AH同股 ${counts.ahPair}`, activeCls: 'active-central', show: counts.ahPair > 0 },
       { id: 'ex_soon', label: `近期除息 ${counts.exSoon}`, activeCls: 'active-warn', show: counts.exSoon > 0 },
       { id: 'warning', label: `需留意 ${counts.warning}`, activeCls: 'active-warn', show: counts.warning > 0 },
@@ -382,7 +392,7 @@
     }
 
     const lowTag = isLowCrowdingSafe(item) ? '<span class="stock-low-tag">低拥挤</span>' : '';
-    const pbTag = isQualityBrokenPb(item) ? '<span class="stock-pb-tag">破净</span>' : '';
+    const pbTag = isBrokenPb(item) ? '<span class="stock-pb-tag">破净</span>' : '';
     const ahTag = item.ah_pair && item.ah_pair.better_market === item.market
       ? `<span class="stock-ah-tag">${item.market === 'HK' ? 'H优' : 'A优'}</span>`
       : '';
@@ -813,6 +823,7 @@
       (uiState.signalFilter === 'warning' && counts.warning === 0) ||
       (uiState.signalFilter === 'anomalous' && counts.anomalous === 0) ||
       (uiState.signalFilter === 'ex_soon' && counts.exSoon === 0) ||
+      (uiState.signalFilter === 'broken_pb' && counts.brokenPb === 0) ||
       (uiState.signalFilter === 'pb_quality' && counts.pbQuality === 0) ||
       (uiState.signalFilter === 'ah_pair' && counts.ahPair === 0)
     ) {
