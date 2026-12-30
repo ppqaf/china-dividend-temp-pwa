@@ -1,14 +1,15 @@
-const CACHE_NAME = 'dividend-temp-v1.3.9';
+const CACHE_NAME = 'dividend-temp-v1.4.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.3.9',
+  './styles.css?v=1.4.0',
   './manifest.webmanifest',
-  './js/engine.js?v=1.3.9',
-  './js/motion.js?v=1.3.9',
-  './js/charts.js?v=1.3.9',
-  './js/constituents.js?v=1.3.9',
-  './js/app.js?v=1.3.9',
+  './js/engine.js?v=1.4.0',
+  './js/motion.js?v=1.4.0',
+  './js/charts.js?v=1.4.0',
+  './js/constituents.js?v=1.4.0',
+  './js/soe.js?v=1.4.0',
+  './js/app.js?v=1.4.0',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -42,9 +43,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // 1. 行情与成分股 JSON：始终走网络优先（no-store），离线再兜底缓存
-  if (url.pathname.includes('dashboard_data.json') || url.pathname.includes('constituents.json')) {
-    const cacheKey = url.pathname.includes('constituents.json') ? './data/constituents.json' : './data/dashboard_data.json';
+  // 1. 行情、成分股与国央企 JSON：始终走网络优先（no-store），离线再兜底缓存
+  if (
+    url.pathname.includes('dashboard_data.json') ||
+    url.pathname.includes('soe_constituents.json') ||
+    url.pathname.includes('constituents.json')
+  ) {
+    const cacheKey = url.pathname.includes('soe_constituents.json')
+      ? './data/soe_constituents.json'
+      : url.pathname.includes('constituents.json')
+        ? './data/constituents.json'
+        : './data/dashboard_data.json';
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
         .then((resp) => {

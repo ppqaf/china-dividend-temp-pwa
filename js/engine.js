@@ -300,12 +300,154 @@
     };
   }
 
+  function medianVal(arr, fallback = 0) {
+    if (!arr || !arr.length) return fallback;
+    const s = arr.slice().sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  /**
+   * 国央企红利专属四维温度模型（0°–100° · 险资 FVOCI 类债配置视角）
+   * - 35% 10Y/30Y 超长国债利差锚（70% 30Y + 30% 10Y）
+   * - 25% 破净估值与 52 周位阶（55% PB 估值 + 45% 近一年股价位阶）
+   * - 20% 板块拥挤与 AH 折溢价修正
+   * - 20% 分红排雷质地过滤（防止伪高息错误拉低温度诱多）
+   */
+  function computeSoeTemperature(items, cn10y = 1.56, cn30y = 1.92) {
+    const list = Array.isArray(items) ? items : [];
+    const n = list.length;
+    const r10 = Math.max(0.2, Number(cn10y) || 1.56);
+    const r30 = Math.max(r10 + 0.05, Number(cn30y) || (r10 + 0.36));
+
+    if (!n) {
+      const band = getTempBand(50);
+      return {
+        total: 50,
+        strategic: 50,
+        tactical: 50,
+        t_spread: 50,
+        t_valpos: 50,
+        t_crowd: 50,
+        t_quality: 50,
+        count: 0,
+        med_dy: 0,
+        med_spread_10y: 0,
+        med_spread_30y: 0,
+        med_pb: 1,
+        broken_pb_pct: 0,
+        med_pos_52w: 50,
+        safe_pct: 0,
+        avg_crowding: 50,
+        band,
+        regime: '暂无匹配标的',
+        headline: '当前筛选条件下暂无国央企标的',
+        advice: '可切换「全部国央企」或清空板块筛选以恢复实时温度监测。',
+      };
+    }
+
+    const payingDy = list.map((x) => Number(x.dividend_yield)).filter((v) => Number.isFinite(v) && v > 0.2);
+    const allDy = list.map((x) => Number(x.dividend_yield)).filter((v) => Number.isFinite(v));
+    const medDy = medianVal(payingDy.length >= Math.max(3, Math.floor(n * 0.5)) ? payingDy : allDy, 4.0);
+    const medSpread10 = Math.round((medDy - r10) * 100) / 100;
+    const medSpread30 = Math.round((medDy - r30) * 100) / 100;
+
+    // 1. 10Y / 30Y 超长国债利差锚 (35%)
+    const t30 = clamp(100 - ((medSpread30 - 0.1) / 4.0) * 95, 4, 98);
+    const t10 = clamp(100 - ((medSpread10 - 0.4) / 4.2) * 95, 4, 98);
+    const tSpread = Math.round((0.7 * t30 + 0.3 * t10) * 10) / 10;
+
+    // 2. 破净估值与 52 周位阶 (25%)
+    const pbs = list.map((x) => Number(x.pb)).filter((v) => Number.isFinite(v) && v > 0.05 && v < 15);
+    const medPb = medianVal(pbs, 0.9);
+    const brokenCnt = pbs.filter((v) => v < 1.0).length;
+    const brokenPct = pbs.length ? Math.round((brokenCnt / pbs.length) * 100) : 0;
+    const pbTemp = clamp(((medPb - 0.42) / 1.18) * 100, 5, 98);
+
+    const posArr = list.map((x) => Number(x.pos_52w)).filter((v) => Number.isFinite(v));
+    const medPos52 = medianVal(posArr, 55);
+    const tValPos = Math.round((0.55 * pbTemp + 0.45 * medPos52) * 10) / 10;
+
+    // 3. 板块拥挤度与港股折价修正 (20%)
+    const avgCrowd = list.reduce((acc, x) => acc + (Number(x.crowding) || 55), 0) / n;
+    const hkRatio = list.filter((x) => x.market === 'HK').length / n;
+    const ahPrems = list
+      .map((x) => (x.ah_pair && Number.isFinite(Number(x.ah_pair.ah_premium_pct)) ? Number(x.ah_pair.ah_premium_pct) : null))
+      .filter((v) => v !== null);
+    const medAhPrem = ahPrems.length ? medianVal(ahPrems, 20) : 20;
+    const hkDiscountCredit = hkRatio > 0 && medAhPrem > 15 ? Math.min(14, hkRatio * (medAhPrem - 12) * 0.45) : 0;
+    const tCrowd = Math.round(clamp(avgCrowd - hkDiscountCredit, 8, 96) * 10) / 10;
+
+    // 4. 分红安全质地过滤 (20%)
+    const safeCnt = list.filter((x) => x.safety_level === 'safe').length;
+    const dangerCnt = list.filter((x) => x.safety_level === 'danger' || (x.anomaly_critical_count || 0) > 0).length;
+    const safeRate = safeCnt / n;
+    const riskRate = dangerCnt / n;
+    const tQuality = Math.round(clamp(72 - safeRate * 50 + riskRate * 62, 12, 92) * 10) / 10;
+
+    const strategic = Math.round((0.58 * tSpread + 0.42 * tValPos) * 10) / 10;
+    const tactical = Math.round((0.55 * tCrowd + 0.45 * tQuality) * 10) / 10;
+    const total = Math.round((0.35 * tSpread + 0.25 * tValPos + 0.20 * tCrowd + 0.20 * tQuality) * 10) / 10;
+    const band = getTempBand(total);
+
+    let regime, headline, advice;
+    if (total < 20) {
+      regime = '极寒黄金击球区';
+      headline = '超长债利差极厚 + 深度破净折价，罕见左侧重仓窗口';
+      advice = `篮子中位实得股息 ${medDy.toFixed(2)}%（跑赢 30Y 国债 ${medSpread30 >= 0 ? '+' : ''}${medSpread30.toFixed(2)}%），破净占比 ${brokenPct}%，优先挑选体检 ≥80 分的央国企龙头分批重仓。`;
+    } else if (total < 35) {
+      regime = '偏冷左侧布局区';
+      headline = '类债安全垫扎实，适合分批建仓与收息配置';
+      advice = `中位实得股息 ${medDy.toFixed(2)}%（相对 30Y 国债 ${medSpread30 >= 0 ? '+' : ''}${medSpread30.toFixed(2)}%），整体估值具吸引力；优先从下方低拥挤安全过关标的中分批吸纳。`;
+    } else if (strategic < 48 && tactical >= 65) {
+      regime = '价值稳 · 短期偏挤';
+      headline = '长期利差仍具吸引力，但局部板块偏挤忌追高';
+      advice = `中位股息 ${medDy.toFixed(2)}% 对 30Y 国债仍保有 ${medSpread30 >= 0 ? '+' : ''}${medSpread30.toFixed(2)}% 息差，已持仓者安心收息；新资金建议切向低拥挤子板块或看 AH 折价更深的港股通央企。`;
+    } else if (total < 65) {
+      regime = '中性稳健收息区';
+      headline = '底仓安心吃息，优选低拥挤与破净修复标的';
+      advice = `当前中位实得股息 ${medDy.toFixed(2)}%（10Y利差 ${medSpread10 >= 0 ? '+' : ''}${medSpread10.toFixed(2)}% / 30Y利差 ${medSpread30 >= 0 ? '+' : ''}${medSpread30.toFixed(2)}%），适合持有复投并结合内部高切低轮动。`;
+    } else if (total < 80) {
+      regime = '偏热警戒 · 暂停追买';
+      headline = '股价位阶与拥挤度偏高，停止追涨、逢高优化持仓';
+      advice = `近一年中位股价位阶已至 ${Math.round(medPos52)}%，相对 30Y 国债利差收窄至 ${medSpread30 >= 0 ? '+' : ''}${medSpread30.toFixed(2)}%；底仓拿息不动，新增资金耐心等回撤或转向更冷的港股通央企。`;
+    } else {
+      regime = '过热泡沫警戒';
+      headline = '安全垫明显变薄，果断锁定盈利、严防贴权回撤';
+      advice = `当前估值与交易热度双高，建议阶梯兑现涨幅过大标的，严防业绩不及预期或利率反弹带来的估值回吐。`;
+    }
+
+    return {
+      total,
+      strategic,
+      tactical,
+      t_spread: tSpread,
+      t_valpos: tValPos,
+      t_crowd: tCrowd,
+      t_quality: tQuality,
+      count: n,
+      med_dy: Math.round(medDy * 100) / 100,
+      med_spread_10y: medSpread10,
+      med_spread_30y: medSpread30,
+      med_pb: Math.round(medPb * 100) / 100,
+      broken_pb_pct: brokenPct,
+      med_pos_52w: Math.round(medPos52),
+      safe_pct: Math.round(safeRate * 100),
+      avg_crowding: Math.round(avgCrowd),
+      band,
+      regime,
+      headline,
+      advice,
+    };
+  }
+
   global.DividendEngine = {
     BANDS,
     clamp,
     getTempColor,
     getTempBand,
     computeDualAxis,
+    computeSoeTemperature,
     generateDirective,
     recommendFibScale,
     computeFibonacciLevels,

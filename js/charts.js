@@ -66,14 +66,15 @@
   }
 
   /**
-   * 1. 中央半圆双轴温度表盘 SVG（结构常驻，支持原地丝滑补间旋转指针与数字）
+   * 1. 中央半圆双轴温度表盘 SVG（结构常驻，支持原地丝滑补间旋转指针与数字；idPrefix 支持首页与国央企双表盘复用）
    */
-  function renderGaugeSVG(temp) {
+  function renderGaugeSVG(temp, idPrefix = 'main') {
     const eng = global.DividendEngine;
     const band = eng.getTempBand(temp.total);
     const pal = getPalette();
     const cx = GAUGE_CX, cy = GAUGE_CY, r = GAUGE_R;
     const toDeg = (t) => 180 + (eng.clamp(t) / 100) * 180;
+    const pfx = idPrefix === 'main' ? '' : `${idPrefix}-`;
 
     const arcsHtml = eng.BANDS
       .map((b, i) => {
@@ -100,7 +101,7 @@
     const rot = tempToNeedleAngle(temp.total);
 
     return `
-      <svg class="gauge-svg" id="main-gauge-svg" viewBox="0 0 340 176" role="img" aria-label="综合温度 ${temp.total.toFixed(1)}度，${band.label}">
+      <svg class="gauge-svg" id="${idPrefix}-gauge-svg" viewBox="0 0 340 176" role="img" aria-label="综合温度 ${temp.total.toFixed(1)}度，${band.label}">
         <path d="${describeArc(cx, cy, r + 14, 180, 360)}" fill="none" stroke="${pal.gridStrong}" stroke-width="1.5" stroke-dasharray="3 4"/>
         ${arcsHtml}
         ${ticksHtml}
@@ -110,22 +111,22 @@
         <text x="${cx + r}" y="${cy + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">热 · 卖</text>
 
         <!-- 外圈双轴实时落点（支持弧线滑行） -->
-        <circle id="gauge-strat-dot" cx="${pStrat.x.toFixed(1)}" cy="${pStrat.y.toFixed(1)}" r="5.5" fill="#0D9488" stroke="${pal.bg}" stroke-width="2"/>
-        <circle id="gauge-tact-dot" cx="${pTact.x.toFixed(1)}" cy="${pTact.y.toFixed(1)}" r="5.5" fill="#EA580C" stroke="${pal.bg}" stroke-width="2"/>
+        <circle id="${pfx}gauge-strat-dot" cx="${pStrat.x.toFixed(1)}" cy="${pStrat.y.toFixed(1)}" r="5.5" fill="#0D9488" stroke="${pal.bg}" stroke-width="2"/>
+        <circle id="${pfx}gauge-tact-dot" cx="${pTact.x.toFixed(1)}" cy="${pTact.y.toFixed(1)}" r="5.5" fill="#EA580C" stroke="${pal.bg}" stroke-width="2"/>
 
         <!-- 中央温带徽章 -->
-        <rect id="gauge-band-rect" x="${cx - 52}" y="${cy - 52}" width="104" height="21" rx="10.5" fill="${band.bg}"/>
-        <text id="gauge-band-text" x="${cx}" y="${cy - 38}" text-anchor="middle" font-size="11" font-weight="700" fill="${band.color}">${band.label}</text>
+        <rect id="${pfx}gauge-band-rect" x="${cx - 52}" y="${cy - 52}" width="104" height="21" rx="10.5" fill="${band.bg}"/>
+        <text id="${pfx}gauge-band-text" x="${cx}" y="${cy - 38}" text-anchor="middle" font-size="11" font-weight="700" fill="${band.color}">${band.label}</text>
 
         <!-- 旋转指针组（绕轴心旋转，支持可打断平滑补间） -->
-        <g id="gauge-needle-group" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})">
+        <g id="${pfx}gauge-needle-group" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})">
           <polygon points="${cx - 5.8},${cy} ${cx + 5.8},${cy} ${cx},${cy - (r - 8)}" fill="${pal.ink}" opacity="0.92"/>
         </g>
         <circle cx="${cx}" cy="${cy}" r="8" fill="${pal.ink}"/>
-        <circle id="gauge-hub-dot" cx="${cx}" cy="${cy}" r="3.6" fill="${band.color}"/>
+        <circle id="${pfx}gauge-hub-dot" cx="${cx}" cy="${cy}" r="3.6" fill="${band.color}"/>
 
         <!-- 数字温度读数 -->
-        <text id="gauge-digital-val" x="${cx}" y="${cy + 33}" text-anchor="middle" font-size="33" font-weight="800" fill="${pal.ink}" style="font-variant-numeric:tabular-nums">${temp.total.toFixed(1)}°</text>
+        <text id="${pfx}gauge-digital-val" x="${cx}" y="${cy + 33}" text-anchor="middle" font-size="33" font-weight="800" fill="${pal.ink}" style="font-variant-numeric:tabular-nums">${temp.total.toFixed(1)}°</text>
       </svg>
     `;
   }
@@ -133,19 +134,20 @@
   /**
    * 原地丝滑驱动表盘指针、双轴外圈圆点与数字读数（可随时打断续接）
    */
-  function animateGaugeSVG(fromTemp, toTemp, duration = 460) {
-    const svg = document.getElementById('main-gauge-svg');
+  function animateGaugeSVG(fromTemp, toTemp, duration = 460, idPrefix = 'main') {
+    const svg = document.getElementById(`${idPrefix}-gauge-svg`);
     if (!svg || !global.DividendMotion) return;
     const eng = global.DividendEngine;
     const M = global.DividendMotion;
+    const pfx = idPrefix === 'main' ? '' : `${idPrefix}-`;
 
-    const needle = document.getElementById('gauge-needle-group');
-    const stratDot = document.getElementById('gauge-strat-dot');
-    const tactDot = document.getElementById('gauge-tact-dot');
-    const valText = document.getElementById('gauge-digital-val');
-    const bandRect = document.getElementById('gauge-band-rect');
-    const bandText = document.getElementById('gauge-band-text');
-    const hubDot = document.getElementById('gauge-hub-dot');
+    const needle = document.getElementById(`${pfx}gauge-needle-group`);
+    const stratDot = document.getElementById(`${pfx}gauge-strat-dot`);
+    const tactDot = document.getElementById(`${pfx}gauge-tact-dot`);
+    const valText = document.getElementById(`${pfx}gauge-digital-val`);
+    const bandRect = document.getElementById(`${pfx}gauge-band-rect`);
+    const bandText = document.getElementById(`${pfx}gauge-band-text`);
+    const hubDot = document.getElementById(`${pfx}gauge-hub-dot`);
 
     const applyTotal = (v) => {
       const band = eng.getTempBand(v);
@@ -160,14 +162,14 @@
       svg.setAttribute('aria-label', `综合温度 ${v.toFixed(1)}度，${band.label}`);
     };
 
-    M.tween('gauge-total', fromTemp.total, toTemp.total, duration, applyTotal);
-    M.tween('gauge-strat', fromTemp.strategic, toTemp.strategic, duration, (v) => {
+    M.tween(`${pfx}gauge-total`, fromTemp.total, toTemp.total, duration, applyTotal);
+    M.tween(`${pfx}gauge-strat`, fromTemp.strategic, toTemp.strategic, duration, (v) => {
       if (!stratDot) return;
       const p = tempToOuterXY(v);
       stratDot.setAttribute('cx', p.x.toFixed(1));
       stratDot.setAttribute('cy', p.y.toFixed(1));
     });
-    M.tween('gauge-tact', fromTemp.tactical, toTemp.tactical, duration, (v) => {
+    M.tween(`${pfx}gauge-tact`, fromTemp.tactical, toTemp.tactical, duration, (v) => {
       if (!tactDot) return;
       const p = tempToOuterXY(v);
       tactDot.setAttribute('cx', p.x.toFixed(1));

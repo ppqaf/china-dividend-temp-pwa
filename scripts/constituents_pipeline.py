@@ -19,18 +19,22 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from constituents_seed import (
+    AH_PAIR_LOOKUP,
     CORE_DIVIDEND_EXTENSION,
     HK_DIVIDEND_CORE_26,
+    HK_SOE_931233_META,
     SEED_CONSTITUENTS_100,
     SUBSECTOR_META,
     SUB_SEGMENT_LOGIC,
     classify_ownership,
     classify_sector_auto,
+    classify_soe_tier,
 )
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 CONSTITUENTS_OUT = DATA_DIR / "constituents.json"
+SOE_OUT = DATA_DIR / "soe_constituents.json"
 FUND_CACHE_PATH = DATA_DIR / "fundamentals_cache.json"
 
 HTTP_HEADERS = {
@@ -80,59 +84,123 @@ def _build_f10_url(code: str) -> str:
 OFFICIAL_CACHE_PATH = DATA_DIR / "official_000922_cache.json"
 
 
-def _fetch_official_000922_weights() -> Optional[List[Dict[str, Any]]]:
-    """尝试从中证官网（via AKShare）拉取最新 000922 官方 100 只成分与权重（3次重试 + 上期官方缓存兜底）"""
+def _fetch_hkdcny_rate(timeout: float = 6.0) -> float:
+    """从腾讯财经实时拉取港元兑人民币汇率（用于精准计算 AH 实时溢价率）"""
+    try:
+        import requests  # type: ignore
+
+        resp = requests.get("https://qt.gtimg.cn/q=whHKDCNY", headers=HTTP_HEADERS, timeout=timeout)
+        if resp.status_code == 200 and '="' in resp.text:
+            f = resp.text.split('="', 1)[1].rstrip('";\r\n').split("~")
+            if len(f) > 3:
+                rate = _safe_float(f[3])
+                if rate is not None and 0.70 <= rate <= 1.05:
+                    return round(rate, 4)
+    except Exception:
+        pass
+    return 0.85
+
+
+def _fetch_csindex_weights_generic(
+    idx_code: str,
+    is_hk: bool = False,
+    min_rows: int = 30,
+) -> Optional[List[Dict[str, Any]]]:
+    """拉取中证指数官方最新成分与权重（AKShare 3次重试 + 直连 XLS 解析兜底 + 持久化缓存）"""
+    import re
+
+    cache_path = DATA_DIR / f"official_{idx_code}_cache.json"
+    rows: List[Dict[str, Any]] = []
+
+    def _norm_code(raw_c: Any) -> Optional[str]:
+        s = str(raw_c or "").strip().upper()
+        if is_hk:
+            s = s.replace(".HK", "").strip()
+            digits = "".join(ch for ch in s if ch.isdigit())
+            if 1 <= len(digits) <= 5:
+                return digits.zfill(5)
+            return None
+        digits = "".join(ch for ch in s if ch.isdigit())
+        if len(digits) == 6:
+            return digits
+        return None
+
+    # 1. 首选 AKShare 官方接口（含名称与精确权重）
     try:
         import akshare as ak  # type: ignore
 
         fn = getattr(ak, "index_stock_cons_weight_csindex", None)
         if fn is not None:
             df = None
-            last_err = None
             for attempt in range(3):
                 try:
-                    df = fn(symbol="000922")
-                    if df is not None and len(df) >= 80:
+                    df = fn(symbol=idx_code)
+                    if df is not None and len(df) >= min_rows:
                         break
-                except Exception as exc:
-                    last_err = exc
-                    time.sleep(2.0 * (attempt + 1))
-            if df is not None and len(df) >= 80:
-                rows: List[Dict[str, Any]] = []
+                except Exception:
+                    time.sleep(1.5 * (attempt + 1))
+            if df is not None and len(df) >= min_rows:
                 code_col = next((c for c in df.columns if "成分券代码" in str(c)), df.columns[4] if len(df.columns) > 4 else None)
                 name_col = next((c for c in df.columns if "成分券名称" in str(c)), df.columns[5] if len(df.columns) > 5 else None)
                 wt_col = next((c for c in df.columns if "权重" in str(c)), df.columns[-1])
-                if code_col is not None and name_col is not None:
+                if code_col is not None:
+                    seen = set()
                     for _, r in df.iterrows():
-                        code = str(r[code_col]).strip().zfill(6)
-                        name = str(r[name_col]).strip()
+                        code = _norm_code(r[code_col])
+                        if not code or code in seen:
+                            continue
+                        seen.add(code)
+                        name = str(r[name_col]).strip() if name_col is not None else ""
                         wt = _safe_float(r[wt_col], 1.0) or 1.0
-                        if len(code) == 6 and code.isdigit():
-                            rows.append({"code": code, "name": name, "weight": round(wt, 2)})
-                if len(rows) >= 80:
-                    try:
-                        DATA_DIR.mkdir(parents=True, exist_ok=True)
-                        tmp = OFFICIAL_CACHE_PATH.with_suffix(".json.tmp")
-                        tmp.write_text(json.dumps(rows[:100], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-                        tmp.replace(OFFICIAL_CACHE_PATH)
-                    except Exception:
-                        pass
-                    return rows[:100]
-            if last_err:
-                print(f"[constituents] csindex weight retry exhausted: {last_err}")
+                        rows.append({"code": code, "name": name, "weight": round(wt, 2)})
     except Exception as exc:
-        print(f"[constituents] csindex weight skip: {exc}")
+        print(f"[constituents] csindex {idx_code} akshare skip: {exc}")
 
-    # 降级兜底：优先复用最近一次成功拉取的官方 000922 100 只成分缓存，防止瞬时网络波动导致样本缩水
-    if OFFICIAL_CACHE_PATH.exists():
+    # 2. 次选直连中证官网 closeweight.xls（纯标准库字节解析，免 xlrd 依赖）
+    if len(rows) < min_rows:
         try:
-            cached = json.loads(OFFICIAL_CACHE_PATH.read_text(encoding="utf-8"))
-            if isinstance(cached, list) and len(cached) >= 80:
-                print(f"[constituents] using persisted official_000922_cache ({len(cached)} stocks)")
-                return cached[:100]
+            import requests  # type: ignore
+
+            url = f"https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/file/autofile/closeweight/{idx_code}closeweight.xls"
+            resp = requests.get(url, headers=HTTP_HEADERS, timeout=12)
+            if resp.status_code == 200 and len(resp.content) > 2000:
+                txt = resp.content.decode("latin1", errors="ignore")
+                if is_hk:
+                    codes = sorted(set(m.zfill(5) for m in re.findall(r"([0-9]{4,5})\.HK", txt)))
+                else:
+                    codes = sorted(set(re.findall(r"(?<![0-9])(?:60|68|00|30|92)[0-9]{4}(?![0-9])", txt)))
+                    codes = [c for c in codes if c != idx_code and not c.startswith("202")]
+                if len(codes) >= min_rows:
+                    rows = [{"code": c, "name": "", "weight": round(100.0 / len(codes), 2)} for c in codes]
+        except Exception as exc:
+            print(f"[constituents] csindex {idx_code} direct xls skip: {exc}")
+
+    if len(rows) >= min_rows:
+        try:
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = cache_path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            tmp.replace(cache_path)
+        except Exception:
+            pass
+        return rows
+
+    # 3. 降级复用最近一次持久化缓存
+    if cache_path.exists():
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            if isinstance(cached, list) and len(cached) >= min_rows:
+                print(f"[constituents] using persisted official_{idx_code}_cache ({len(cached)} stocks)")
+                return cached
         except Exception:
             pass
     return None
+
+
+def _fetch_official_000922_weights() -> Optional[List[Dict[str, Any]]]:
+    """尝试从中证官网（via AKShare）拉取最新 000922 官方 100 只成分与权重（3次重试 + 上期官方缓存兜底）"""
+    rows = _fetch_csindex_weights_generic("000922", is_hk=False, min_rows=80)
+    return rows[:100] if rows else None
 
 
 def _fetch_tencent_batch_quotes(codes: List[str], timeout: float = 10.0) -> Dict[str, Dict[str, Any]]:
@@ -391,8 +459,20 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             prior_same_np = _safe_float(prior_same_row.get("HOLDER_PROFIT")) if prior_same_row else None
             prior_same_roe = _safe_float(prior_same_row.get("ROE_YEARLY")) if prior_same_row else None
 
+            hk_div_freq = "年度分红"
+            if valid_hk_divs:
+                recent_hk_ex = [
+                    x for x in valid_hk_divs
+                    if x.get("ex_date") and (today_bj - dt.date.fromisoformat(x["ex_date"])).days <= 390
+                ]
+                has_mid = any("中" in str(x.get("period") or "") for x in valid_hk_divs[:4])
+                if len(recent_hk_ex) >= 3:
+                    hk_div_freq = "一年多次分红"
+                elif len(recent_hk_ex) == 2 or has_mid:
+                    hk_div_freq = "一年两次分红"
+
             return {
-                "v": 5,
+                "v": 6,
                 "fetched_at": today_bj.isoformat(),
                 "report_date": report_date,
                 "roe": round(roe, 2) if roe is not None else None,
@@ -418,6 +498,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
                 "ttm_div_ps": None,
                 "div_halted": False,
                 "div_yoy_pct": div_yoy_pct,
+                "div_freq": hk_div_freq,
                 "latest_div_date": None,
                 "div_event": hk_div_event,
                 "div_years_recent": 3,
@@ -630,8 +711,20 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             elif ocf_ps_ann is not None and eps_ann is not None and eps_ann > 0.05:
                 cf_cov = round(max(0.0, ocf_ps_ann / eps_ann * 1.5), 2)
 
+        a_div_freq = "暂未分红" if div_halted else "年度分红"
+        if not div_halted and period_div_map:
+            latest_rep_dt_f = max(v[0] for v in period_div_map.values())
+            win_f = latest_rep_dt_f - dt.timedelta(days=364)
+            freq_cnt = sum(1 for v in period_div_map.values() if v[0] > win_f)
+            if freq_cnt >= 3:
+                a_div_freq = "一年多次分红"
+            elif freq_cnt == 2:
+                a_div_freq = "一年两次分红"
+            elif freq_cnt == 1:
+                a_div_freq = "年度分红"
+
         return {
-            "v": 5,
+            "v": 6,
             "fetched_at": today_bj.isoformat(),
             "report_date": report_date,
             "roe": roe,
@@ -655,6 +748,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
             "cf_coverage": cf_cov,
             "div_halted": div_halted,
             "div_yoy_pct": div_yoy_pct,
+            "div_freq": a_div_freq,
             "latest_div_date": latest_div_date,
             "div_event": a_div_event,
             "div_years_recent": len(div_years),
@@ -667,7 +761,7 @@ def _fetch_single_f10(code: str, timeout: float = 8.0) -> Optional[Dict[str, Any
 
 def _needs_f10_refresh(entry: Optional[Dict[str, Any]], today_bj: dt.date) -> bool:
     """分层智能缓存：常规财报 7 天刷新；派息旺季（5–7月/12–1月）2 天刷新；有待实施预案或临近除息日则每日必刷"""
-    if not entry or entry.get("v") != 5:
+    if not entry or entry.get("v") != 6:
         return True
     fetched_s = str(entry.get("fetched_at") or "")
     try:
@@ -704,8 +798,8 @@ def _needs_f10_refresh(entry: Optional[Dict[str, Any]], today_bj: dt.date) -> bo
     return False
 
 
-def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict[str, Any]:
-    """智能分层缓存财报、除息日历与实控人数据（v5），常规 7 天、派息旺季 2 天、临近除息/待定预案每日更新"""
+def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 260) -> Dict[str, Any]:
+    """智能分层缓存财报、除息日历、分红频次与实控人数据（v6），常规 7 天、派息旺季 2 天、临近除息/待定预案每日更新"""
     cache: Dict[str, Any] = {}
     if FUND_CACHE_PATH.exists():
         try:
@@ -720,7 +814,7 @@ def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict
         return cache
 
     updated = 0
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         futs = {pool.submit(_fetch_single_f10, c): c for c in targets}
         for fut in as_completed(futs):
             code = futs[fut]
@@ -734,7 +828,7 @@ def _refresh_f10_cache(codes: List[str], max_refresh_per_run: int = 165) -> Dict
         tmp = FUND_CACHE_PATH.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         tmp.replace(FUND_CACHE_PATH)
-        print(f"[constituents] F10 v5 fundamentals, ex-dividend & controller refreshed {updated}/{len(targets)} stocks")
+        print(f"[constituents] F10 v6 fundamentals, ex-dividend, freq & controller refreshed {updated}/{len(targets)} stocks")
     return cache
 
 
@@ -1277,6 +1371,8 @@ def build_constituents_dataset(
     cn10y: float,
     trade_date: str,
     live_mode: bool = False,
+    cn30y: float = 1.92,
+    hkdcny: Optional[float] = None,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """
     构建完整的 100 只中证红利 000922 成分股 + 9 大红利子板块高切低与排雷体检数据集。
@@ -1492,6 +1588,7 @@ def build_constituents_dataset(
                     "prior_same_roe",
                     "div_halted",
                     "div_yoy_pct",
+                    "div_freq",
                     "latest_div_date",
                     "div_event",
                     "sjkzr",
@@ -1530,134 +1627,14 @@ def build_constituents_dataset(
                                 item["dividend_yield"] = live_dy
                                 item["dy_pre_tax"] = live_dy
 
-    # 4. 对全部标的逐一运行红利排雷体检引擎 + 实控人企业属性识别
-    enriched_items: List[Dict[str, Any]] = []
-    sector_buckets: Dict[str, List[Dict[str, Any]]] = {name: [] for name in SUBSECTOR_META}
-    safety_overview = {"safe": 0, "warning": 0, "danger": 0, "low_crowding_safe": 0, "anomalous": 0}
-    ownership_overview = {"central_soe": 0, "local_soe": 0, "private": 0, "other": 0}
-
-    for item in active_list:
-        sec_name = item["sector"] if item["sector"] in SUBSECTOR_META else "能源制造与央企"
-        item["sector"] = sec_name
-        smeta = SUBSECTOR_META[sec_name]
-        is_hk_item = item.get("market") == "HK" or _is_hk(item["code"])
-        item["market"] = "HK" if is_hk_item else "A"
-        item["currency"] = "HKD" if is_hk_item else "CNY"
-        if "dy_pre_tax" not in item:
-            item["dy_pre_tax"] = item["dividend_yield"]
-        if "tax_rate" not in item:
-            item["tax_rate"] = 0.20 if is_hk_item else 0.0
-
-        div_event_out = None
-        if isinstance(item.get("div_event"), dict):
-            div_event_out = dict(item["div_event"])
-            ps = _safe_float(div_event_out.get("per_share"))
-            px = float(item["price"])
-            if ps and ps > 0 and px > 0:
-                div_event_out["single_dy"] = round((ps / px) * 100.0, 2)
-
-        own = classify_ownership(item["code"], item.get("sjkzr"), item.get("top_holders"))
-        ownership_overview[own["ownership_type"]] = ownership_overview.get(own["ownership_type"], 0) + 1
-
-        audit = run_dividend_safety_audit(item, smeta, cn10y)
-
-        enriched = {
-            "code": item["code"],
-            "name": item["name"],
-            "market": item["market"],
-            "currency": item["currency"],
-            "sector": sec_name,
-            "sector_id": smeta["id"],
-            "sub_segment": item["sub_segment"],
-            "pool": item.get("pool", "000922"),
-            "pool_label": item.get("pool_label", "000922官方"),
-            "ownership_type": own["ownership_type"],
-            "ownership_label": own["ownership_label"],
-            "controller_name": own["controller_name"],
-            "controller_note": own["controller_note"],
-            "weight": round(float(item["weight"]), 2),
-            "price": round(float(item["price"]), 2),
-            "change_pct": round(float(item["change_pct"]), 2),
-            "pos_52w": item.get("pos_52w"),
-            "gain_from_52w_low": item.get("gain_from_52w_low"),
-            "dividend_yield": round(float(item["dividend_yield"]), 2),
-            "dy_pre_tax": round(float(item["dy_pre_tax"]), 2),
-            "tax_rate": round(float(item["tax_rate"]), 2),
-            "spread_10y": audit["spread_10y"],
-            "payout_ratio": round(float(item["payout_ratio"]), 1),
-            "cf_coverage": round(float(item["cf_coverage"]), 2),
-            "roe": round(float(item["roe"]), 1),
-            "pe_ttm": round(float(item["pe_ttm"]), 1),
-            "pb": round(float(item["pb"]), 2),
-            "debt_ratio": round(float(item["debt_ratio"]), 1),
-            "profit_yoy": round(float(item["profit_yoy"]), 1),
-            "rev_yoy": item.get("rev_yoy"),
-            "ded_profit_yoy": item.get("ded_profit_yoy"),
-            "turnover_yi": round(float(item["turnover_yi"]), 2),
-            "report_date": item["report_date"],
-            "crowding": smeta["crowding"],
-            "safety_score": audit["score"],
-            "safety_level": audit["level"],
-            "safety_pass": audit["pass_count"],
-            "safety_red": audit["red_count"],
-            "anomaly_count": audit["anomaly_count"],
-            "anomaly_critical_count": audit["anomaly_critical_count"],
-            "anomaly_max_level": audit["anomaly_max_level"],
-            "anomaly_top_tag": audit["anomaly_top_tag"],
-            "div_event": div_event_out,
-            "audit": audit,
-        }
-        enriched_items.append(enriched)
-        sector_buckets[sec_name].append(enriched)
-        safety_overview[audit["level"]] += 1
-        if audit["level"] == "safe" and smeta["crowding"] <= 40:
-            safety_overview["low_crowding_safe"] += 1
-        if audit["anomaly_critical_count"] > 0 or audit["anomaly_warn_count"] > 0:
-            safety_overview["anomalous"] += 1
-
-    # 默认排序：按体检安全分降序 + 拥挤度升序 + 实得股息率降序
-    enriched_items.sort(key=lambda x: (-x["safety_score"], x["crowding"], -x["dividend_yield"]))
-
-    # 5. 聚合全部红利子板块实时拥挤与基本面汇总
-    sectors_summary: List[Dict[str, Any]] = []
-    for sec_name, meta in SUBSECTOR_META.items():
-        bucket = sector_buckets.get(sec_name, [])
-        if not bucket:
-            continue
-        avg_dy = round(sum(x["dividend_yield"] for x in bucket) / len(bucket), 2)
-        avg_chg = round(sum(x["change_pct"] for x in bucket) / len(bucket), 2)
-        tot_wt = round(sum(x["weight"] for x in bucket), 1)
-        safe_cnt = sum(1 for x in bucket if x["safety_level"] == "safe")
-        red_cnt = sum(1 for x in bucket if x["safety_level"] == "danger")
-        hk_cnt = sum(1 for x in bucket if x["market"] == "HK")
-        up_cnt = sum(1 for x in bucket if x["change_pct"] > 0)
-        down_cnt = sum(1 for x in bucket if x["change_pct"] < 0)
-
-        cr = meta["crowding"]
-        zone = "过热防追高" if cr >= 80 else "温和偏暖" if cr >= 65 else "中性观察" if cr >= 45 else "低拥挤左侧"
-
-        sectors_summary.append({
-            "id": meta["id"],
-            "name": sec_name,
-            "color": meta["color"],
-            "crowding": cr,
-            "zone": zone,
-            "dy": avg_dy,
-            "required_dy": meta["required_dy"],
-            "roe_std": meta["roe_std"],
-            "count": len(bucket),
-            "hk_count": hk_cnt,
-            "weight_sum": tot_wt,
-            "avg_chg": avg_chg,
-            "up_count": up_cnt,
-            "down_count": down_cnt,
-            "safe_count": safe_cnt,
-            "red_count": red_cnt,
-            "note": meta["note"],
-        })
-
-    # 按拥挤度从高到低排列（顶部过热防追高 → 底部低拥挤左侧高切低，一目了然！）
-    sectors_summary.sort(key=lambda s: -s["crowding"])
+    eff_hkdcny = round(hkdcny, 4) if hkdcny else (_fetch_hkdcny_rate() if live_mode else 0.85)
+    enriched_items, sectors_summary, safety_overview, ownership_overview = _enrich_and_summarize_pool(
+        active_list,
+        cn10y=cn10y,
+        cn30y=cn30y,
+        hkdcny=eff_hkdcny,
+        strict_soe_only=False,
+    )
 
     now_bj = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M CST")
     payload = {
@@ -1665,6 +1642,8 @@ def build_constituents_dataset(
             "trade_date": latest_quote_date,
             "updated_at_bj": now_bj,
             "cn10y": round(cn10y, 2),
+            "cn30y": round(cn30y, 2),
+            "hkdcny": eff_hkdcny,
             "total": len(enriched_items),
             "a_count": a_count,
             "hk_count": hk_added,
@@ -1691,5 +1670,606 @@ def build_constituents_dataset(
     return payload, sectors_summary
 
 
+def _assess_pb_repair(
+    item: Dict[str, Any],
+    ownership_type: str,
+    audit: Dict[str, Any],
+) -> Optional[Dict[str, Any]]:
+    """
+    破净修复与市值管理雷达（暗黑驾驶舱原则：仅对 PB < 1 的国央企点亮，未破净返回 None 自动隐藏）
+    依据证监会《上市公司监管指引第10号——市值管理》对长期破净央国企的估值提升计划要求，
+    结合 ROE 盈利能力与红利排雷结果，帮小白一眼区分「优质破净修复」与「盈利塌陷陷阱」。
+    """
+    if ownership_type not in ("central_soe", "local_soe"):
+        return None
+    pb = _safe_float(item.get("pb"), 1.0) or 1.0
+    if pb <= 0.05 or pb >= 1.0:
+        return None
+
+    discount_pct = round((1.0 - pb) * 100.0, 1)
+    roe = _safe_float(item.get("roe"), 0.0) or 0.0
+    pyoy = _safe_float(item.get("profit_yoy"), 0.0) or 0.0
+    dy = _safe_float(item.get("dividend_yield"), 0.0) or 0.0
+    lvl = audit.get("level", "warning")
+    crit = int(audit.get("anomaly_critical_count", 0))
+
+    if lvl == "danger" or crit > 0 or roe < 5.0 or pyoy <= -25.0:
+        return {
+            "is_broken": True,
+            "pb": round(pb, 2),
+            "discount_pct": discount_pct,
+            "grade": "value_trap",
+            "badge": f"破净折价 {discount_pct:.0f}% · 警惕陷阱",
+            "title": "估值破净但基本面承压，切勿盲目博弈估值修复",
+            "detail": f"当前 PB {pb:.2f}x（较净资产折价 {discount_pct:.1f}%），但 ROE {roe:.1f}% / 净利同比 {pyoy:+.1f}% 或触发排雷红灯，破净更多反映盈利承压而非错杀，须等待业绩企稳再看。",
+        }
+
+    if lvl == "safe" and roe >= 7.0 and dy >= 3.5:
+        return {
+            "is_broken": True,
+            "pb": round(pb, 2),
+            "discount_pct": discount_pct,
+            "grade": "quality_repair",
+            "badge": f"优质破净 · 折价 {discount_pct:.0f}%",
+            "title": "盈利扎实 + 破净折价，契合央国企市值管理修复主线",
+            "detail": f"当前 PB 仅 {pb:.2f}x（折价 {discount_pct:.1f}%），但 ROE 稳健在 {roe:.1f}%、实得股息 {dy:.2f}% 且无排雷红灯，属于证监会市值管理指引重点催化的优质破净修复标的。",
+        }
+
+    return {
+        "is_broken": True,
+        "pb": round(pb, 2),
+        "discount_pct": discount_pct,
+        "grade": "watch",
+        "badge": f"破净折价 {discount_pct:.0f}% · 观察修复",
+        "title": "处于破净折价区间，跟踪业绩改善与市值管理落地",
+        "detail": f"当前 PB {pb:.2f}x（折价 {discount_pct:.1f}%），ROE {roe:.1f}%、实得股息 {dy:.2f}%，具备一定净资产安全垫，可结合提高分红比例或回购注销公告观察修复催化。",
+    }
+
+
+def _attach_ah_pairs(enriched_items: List[Dict[str, Any]], hkdcny: float) -> None:
+    """为同时在池中的 A+H 两地上市国央企注入实时 AH 溢价率、税后股息差与一键互跳信息"""
+    if hkdcny <= 0:
+        hkdcny = 0.85
+    by_code = {x["code"]: x for x in enriched_items}
+
+    for item in enriched_items:
+        code = item["code"]
+        peer_code = AH_PAIR_LOOKUP.get(code)
+        if not peer_code or peer_code not in by_code:
+            item["ah_pair"] = None
+            continue
+        peer = by_code[peer_code]
+        is_hk = item["market"] == "HK"
+        a_item = peer if is_hk else item
+        h_item = item if is_hk else peer
+        if a_item["price"] <= 0 or h_item["price"] <= 0:
+            item["ah_pair"] = None
+            continue
+
+        h_cny = h_item["price"] * hkdcny
+        ah_prem = round(((a_item["price"] / h_cny) - 1.0) * 100.0, 1)
+        a_dy = float(a_item["dividend_yield"])
+        hk_dy_net = float(h_item["dividend_yield"])
+        hk_dy_pre = float(h_item.get("dy_pre_tax", hk_dy_net))
+        dy_diff = round(hk_dy_net - a_dy, 2)
+
+        if dy_diff >= 0.4:
+            better = "HK"
+            summary = f"港股通扣税后实得股息比 A 股仍高 +{dy_diff:.2f}%（AH 溢价 {ah_prem:+.1f}%），有港股通额度者买 H 股性价比更优。"
+        elif dy_diff <= -0.3:
+            better = "A"
+            summary = f"A 股实得股息反超港股通税后 {abs(dy_diff):.2f}%（AH 溢价 {ah_prem:+.1f}%），长线持有 A 股（满1年免红利税）更划算。"
+        else:
+            better = "EVEN"
+            summary = f"扣除港股通红利税后两地实得股息基本拉平（差值 {dy_diff:+.2f}%，AH 溢价 {ah_prem:+.1f}%），按账户币种就近配置即可。"
+
+        item["ah_pair"] = {
+            "peer_code": peer["code"],
+            "peer_name": peer["name"],
+            "peer_market": peer["market"],
+            "peer_price": peer["price"],
+            "peer_dy": peer["dividend_yield"],
+            "ah_premium_pct": ah_prem,
+            "a_dy": round(a_dy, 2),
+            "hk_dy_net": round(hk_dy_net, 2),
+            "hk_dy_pre": round(hk_dy_pre, 2),
+            "dy_diff_pp": dy_diff,
+            "hkdcny": hkdcny,
+            "better_market": better,
+            "summary": summary,
+        }
+
+
+def _enrich_and_summarize_pool(
+    active_list: List[Dict[str, Any]],
+    cn10y: float,
+    cn30y: float,
+    hkdcny: float,
+    strict_soe_only: bool = False,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, int], Dict[str, int]]:
+    """统一体检、实控人穿透、30Y利差、破净修复与 AH 比价引擎（确保跷跷板与国央企模块口径 100% 一致）"""
+    enriched_items: List[Dict[str, Any]] = []
+    sector_buckets: Dict[str, List[Dict[str, Any]]] = {name: [] for name in SUBSECTOR_META}
+    safety_overview = {"safe": 0, "warning": 0, "danger": 0, "low_crowding_safe": 0, "anomalous": 0, "pb_quality": 0}
+    ownership_overview = {"central_soe": 0, "local_soe": 0, "private": 0, "other": 0}
+
+    for item in active_list:
+        sec_name = item["sector"] if item["sector"] in SUBSECTOR_META else "能源制造与央企"
+        item["sector"] = sec_name
+        smeta = SUBSECTOR_META[sec_name]
+        is_hk_item = item.get("market") == "HK" or _is_hk(item["code"])
+        item["market"] = "HK" if is_hk_item else "A"
+        item["currency"] = "HKD" if is_hk_item else "CNY"
+        if "dy_pre_tax" not in item:
+            item["dy_pre_tax"] = item["dividend_yield"]
+        if "tax_rate" not in item:
+            item["tax_rate"] = 0.20 if is_hk_item else 0.0
+
+        own = classify_ownership(item["code"], item.get("sjkzr"), item.get("top_holders"))
+        if strict_soe_only and own["ownership_type"] not in ("central_soe", "local_soe"):
+            continue
+
+        div_event_out = None
+        if isinstance(item.get("div_event"), dict):
+            div_event_out = dict(item["div_event"])
+            ps = _safe_float(div_event_out.get("per_share"))
+            px = float(item["price"])
+            if ps and ps > 0 and px > 0:
+                div_event_out["single_dy"] = round((ps / px) * 100.0, 2)
+
+        ownership_overview[own["ownership_type"]] = ownership_overview.get(own["ownership_type"], 0) + 1
+        audit = run_dividend_safety_audit(item, smeta, cn10y)
+
+        dy_val = round(float(item["dividend_yield"]), 2)
+        spread_30y = round(dy_val - float(cn30y), 2)
+        soe_tier = classify_soe_tier(own["ownership_type"], own["controller_name"], sec_name)
+        pb_repair = _assess_pb_repair(item, own["ownership_type"], audit)
+        div_freq = item.get("div_freq") or ("年度分红" if dy_val > 0 else "暂未分红")
+
+        enriched = {
+            "code": item["code"],
+            "name": item["name"],
+            "market": item["market"],
+            "currency": item["currency"],
+            "sector": sec_name,
+            "sector_id": smeta["id"],
+            "sub_segment": item["sub_segment"],
+            "pool": item.get("pool", "000922"),
+            "pool_label": item.get("pool_label", "000922官方"),
+            "ownership_type": own["ownership_type"],
+            "ownership_label": own["ownership_label"],
+            "controller_name": own["controller_name"],
+            "controller_note": own["controller_note"],
+            "soe_tier": soe_tier,
+            "div_freq": div_freq,
+            "weight": round(float(item["weight"]), 2),
+            "price": round(float(item["price"]), 2),
+            "change_pct": round(float(item["change_pct"]), 2),
+            "pos_52w": item.get("pos_52w"),
+            "gain_from_52w_low": item.get("gain_from_52w_low"),
+            "dividend_yield": dy_val,
+            "dy_pre_tax": round(float(item["dy_pre_tax"]), 2),
+            "tax_rate": round(float(item["tax_rate"]), 2),
+            "spread_10y": audit["spread_10y"],
+            "spread_30y": spread_30y,
+            "payout_ratio": round(float(item["payout_ratio"]), 1),
+            "cf_coverage": round(float(item["cf_coverage"]), 2),
+            "roe": round(float(item["roe"]), 1),
+            "pe_ttm": round(float(item["pe_ttm"]), 1),
+            "pb": round(float(item["pb"]), 2),
+            "debt_ratio": round(float(item["debt_ratio"]), 1),
+            "profit_yoy": round(float(item["profit_yoy"]), 1),
+            "rev_yoy": item.get("rev_yoy"),
+            "ded_profit_yoy": item.get("ded_profit_yoy"),
+            "turnover_yi": round(float(item["turnover_yi"]), 2),
+            "report_date": item["report_date"],
+            "crowding": smeta["crowding"],
+            "safety_score": audit["score"],
+            "safety_level": audit["level"],
+            "safety_pass": audit["pass_count"],
+            "safety_red": audit["red_count"],
+            "anomaly_count": audit["anomaly_count"],
+            "anomaly_critical_count": audit["anomaly_critical_count"],
+            "anomaly_max_level": audit["anomaly_max_level"],
+            "anomaly_top_tag": audit["anomaly_top_tag"],
+            "div_event": div_event_out,
+            "pb_repair": pb_repair,
+            "ah_pair": None,
+            "audit": audit,
+        }
+        enriched_items.append(enriched)
+        sector_buckets[sec_name].append(enriched)
+        safety_overview[audit["level"]] += 1
+        if audit["level"] == "safe" and smeta["crowding"] <= 40:
+            safety_overview["low_crowding_safe"] += 1
+        if audit["anomaly_critical_count"] > 0 or audit["anomaly_warn_count"] > 0:
+            safety_overview["anomalous"] += 1
+        if pb_repair and pb_repair.get("grade") == "quality_repair":
+            safety_overview["pb_quality"] += 1
+
+    _attach_ah_pairs(enriched_items, hkdcny)
+    enriched_items.sort(key=lambda x: (-x["safety_score"], x["crowding"], -x["dividend_yield"]))
+
+    sectors_summary: List[Dict[str, Any]] = []
+    for sec_name, meta in SUBSECTOR_META.items():
+        bucket = sector_buckets.get(sec_name, [])
+        if not bucket:
+            continue
+        avg_dy = round(sum(x["dividend_yield"] for x in bucket) / len(bucket), 2)
+        avg_chg = round(sum(x["change_pct"] for x in bucket) / len(bucket), 2)
+        tot_wt = round(sum(x["weight"] for x in bucket), 1)
+        safe_cnt = sum(1 for x in bucket if x["safety_level"] == "safe")
+        red_cnt = sum(1 for x in bucket if x["safety_level"] == "danger")
+        hk_cnt = sum(1 for x in bucket if x["market"] == "HK")
+        central_cnt = sum(1 for x in bucket if x["ownership_type"] == "central_soe")
+        up_cnt = sum(1 for x in bucket if x["change_pct"] > 0)
+        down_cnt = sum(1 for x in bucket if x["change_pct"] < 0)
+
+        cr = meta["crowding"]
+        zone = "过热防追高" if cr >= 80 else "温和偏暖" if cr >= 65 else "中性观察" if cr >= 45 else "低拥挤左侧"
+
+        sectors_summary.append({
+            "id": meta["id"],
+            "name": sec_name,
+            "color": meta["color"],
+            "crowding": cr,
+            "zone": zone,
+            "dy": avg_dy,
+            "required_dy": meta["required_dy"],
+            "roe_std": meta["roe_std"],
+            "count": len(bucket),
+            "hk_count": hk_cnt,
+            "central_count": central_cnt,
+            "weight_sum": tot_wt,
+            "avg_chg": avg_chg,
+            "up_count": up_cnt,
+            "down_count": down_cnt,
+            "safe_count": safe_cnt,
+            "red_count": red_cnt,
+            "note": meta["note"],
+        })
+
+    sectors_summary.sort(key=lambda s: -s["crowding"])
+    return enriched_items, sectors_summary, safety_overview, ownership_overview
+
+
+def build_soe_dataset(
+    cn10y: float,
+    cn30y: float,
+    trade_date: str,
+    live_mode: bool = False,
+    base_payload: Optional[Dict[str, Any]] = None,
+    hkdcny: Optional[float] = None,
+) -> Dict[str, Any]:
+    """
+    构建 100% 纯净 A+H 国央企红利专属数据集（data/soe_constituents.json）：
+    - 并集来源：中证国企红利(000824) + 中证央企红利(000825) + 国新港股通央企红利(931233) + 现有 000922/港股纯国央企
+    - 双道防火墙：严禁任何民企、公众/混改企业、外资与港资蓝筹混入（strict_soe_only=True）
+    """
+    seed_map: Dict[str, Dict[str, Any]] = {}
+    for row in SEED_CONSTITUENTS_100:
+        code, name, sector, sub_seg, wt, price, chg, dy, payout, cf_cov, roe, pe, pb, debt, pyoy = row
+        seed_map[code] = {
+            "code": code, "name": name, "market": "A", "currency": "CNY",
+            "sector": sector, "sub_segment": sub_seg, "weight": wt, "price": price,
+            "change_pct": chg, "dividend_yield": dy, "dy_pre_tax": dy, "tax_rate": 0.0,
+            "payout_ratio": payout, "cf_coverage": cf_cov, "roe": roe, "pe_ttm": pe,
+            "pb": pb, "debt_ratio": debt, "profit_yoy": pyoy, "turnover_yi": round(2.5 + wt * 3.8, 2),
+            "report_date": "2026-09-30", "pool": "000922", "pool_label": "000922国央企",
+        }
+    for ext in CORE_DIVIDEND_EXTENSION:
+        code, name, sec, sub_seg, wt, price, chg, dy, payout, cf_cov, roe, pe, pb, debt, pyoy, ext_label = ext
+        if code not in seed_map:
+            seed_map[code] = {
+                "code": code, "name": name, "market": "A", "currency": "CNY",
+                "sector": sec, "sub_segment": sub_seg, "weight": wt, "price": price,
+                "change_pct": chg, "dividend_yield": dy, "dy_pre_tax": dy, "tax_rate": 0.0,
+                "payout_ratio": payout, "cf_coverage": cf_cov, "roe": roe, "pe_ttm": pe,
+                "pb": pb, "debt_ratio": debt, "profit_yoy": pyoy, "turnover_yi": 4.5,
+                "report_date": "2026-09-30", "pool": "core_leader", "pool_label": ext_label,
+            }
+    for hk in HK_DIVIDEND_CORE_26:
+        code, name, sec, sub_seg, price, dy_pre, tax_r, payout, cf_cov, roe, pe, pb, debt, pyoy, hk_label = hk
+        seed_map[code] = {
+            "code": code, "name": name, "market": "HK", "currency": "HKD",
+            "sector": sec, "sub_segment": sub_seg, "weight": 0.0, "price": price,
+            "change_pct": 0.0, "dividend_yield": round(dy_pre * (1.0 - tax_r), 2),
+            "dy_pre_tax": dy_pre, "tax_rate": tax_r, "payout_ratio": payout,
+            "cf_coverage": cf_cov, "roe": roe, "pe_ttm": pe, "pb": pb,
+            "debt_ratio": debt, "profit_yoy": pyoy, "turnover_yi": 3.2,
+            "report_date": "2026-06-30", "pool": "hk_connect", "pool_label": hk_label,
+        }
+
+    # 1. 拉取四大官方国央企指数并集（支持离线/在线缓存兜底）
+    rows_824 = _fetch_csindex_weights_generic("000824", is_hk=False, min_rows=60) if live_mode else None
+    rows_825 = _fetch_csindex_weights_generic("000825", is_hk=False, min_rows=35) if live_mode else None
+    rows_931 = _fetch_csindex_weights_generic("931233", is_hk=True, min_rows=35) if live_mode else None
+
+    if rows_824 is None and (DATA_DIR / "official_000824_cache.json").exists():
+        try:
+            rows_824 = json.loads((DATA_DIR / "official_000824_cache.json").read_text(encoding="utf-8"))
+        except Exception:
+            rows_824 = None
+    if rows_825 is None and (DATA_DIR / "official_000825_cache.json").exists():
+        try:
+            rows_825 = json.loads((DATA_DIR / "official_000825_cache.json").read_text(encoding="utf-8"))
+        except Exception:
+            rows_825 = None
+    if rows_931 is None and (DATA_DIR / "official_931233_cache.json").exists():
+        try:
+            rows_931 = json.loads((DATA_DIR / "official_931233_cache.json").read_text(encoding="utf-8"))
+        except Exception:
+            rows_931 = None
+
+    c824_map = {r["code"]: r for r in (rows_824 or [])}
+    c825_map = {r["code"]: r for r in (rows_825 or [])}
+    c931_map = {r["code"]: r for r in (rows_931 or [])}
+
+    # 合并全部候选标的（优先保留现有 base_payload 中的纯国央企 + 四大指数新增候选）
+    pool_map: Dict[str, Dict[str, Any]] = {}
+
+    if base_payload and isinstance(base_payload.get("items"), list):
+        for b in base_payload["items"]:
+            if b.get("ownership_type") in ("central_soe", "local_soe"):
+                c = b["code"]
+                rec = dict(seed_map.get(c, {}))
+                rec.update({
+                    "code": c,
+                    "name": b["name"],
+                    "market": b["market"],
+                    "currency": b["currency"],
+                    "sector": b["sector"],
+                    "sub_segment": b["sub_segment"],
+                    "weight": b["weight"],
+                    "price": b["price"],
+                    "change_pct": b["change_pct"],
+                    "dividend_yield": b["dividend_yield"],
+                    "dy_pre_tax": b.get("dy_pre_tax", b["dividend_yield"]),
+                    "tax_rate": b.get("tax_rate", 0.20 if b["market"] == "HK" else 0.0),
+                    "payout_ratio": b["payout_ratio"],
+                    "cf_coverage": b["cf_coverage"],
+                    "roe": b["roe"],
+                    "pe_ttm": b["pe_ttm"],
+                    "pb": b["pb"],
+                    "debt_ratio": b["debt_ratio"],
+                    "profit_yoy": b["profit_yoy"],
+                    "turnover_yi": b["turnover_yi"],
+                    "report_date": b["report_date"],
+                    "pool": b.get("pool", "000922"),
+                    "pool_label": b.get("pool_label", "000922国央企"),
+                })
+                tags = []
+                if c in c825_map:
+                    tags.append("000825央企")
+                if c in c824_map:
+                    tags.append("000824国企")
+                if c in c931_map:
+                    tags.append("931233港股央企")
+                if tags:
+                    rec["pool_label"] = " / ".join(tags[:2])
+                pool_map[c] = rec
+
+    # 补充 000825（央企红利）与 000824（国企红利）新增 A 股候选
+    for c in sorted(set(c825_map.keys()) | set(c824_map.keys())):
+        if c in pool_map:
+            continue
+        meta_row = c825_map.get(c) or c824_map.get(c) or {}
+        if c in seed_map:
+            rec = dict(seed_map[c])
+            rec["weight"] = meta_row.get("weight", rec["weight"])
+        else:
+            raw_name = meta_row.get("name") or c
+            sec, sub_seg = classify_sector_auto(c, raw_name)
+            smeta = SUBSECTOR_META[sec]
+            rec = {
+                "code": c, "name": raw_name, "market": "A", "currency": "CNY",
+                "sector": sec, "sub_segment": sub_seg, "weight": meta_row.get("weight", 0.8),
+                "price": 10.0, "change_pct": 0.0,
+                "dividend_yield": round(max(4.0, smeta["required_dy"]), 2),
+                "dy_pre_tax": round(max(4.0, smeta["required_dy"]), 2), "tax_rate": 0.0,
+                "payout_ratio": 32.0 if smeta["is_financial"] else 48.0,
+                "cf_coverage": 2.4 if smeta["is_financial"] else 1.8,
+                "roe": 10.5, "pe_ttm": 9.5, "pb": 0.85 if smeta["is_financial"] else 1.15,
+                "debt_ratio": 91.5 if smeta["is_financial"] else 52.0,
+                "profit_yoy": 3.0, "turnover_yi": 2.5, "report_date": "2026-09-30",
+                "pool": "soe_index",
+            }
+        rec["pool_label"] = "000825央企 / 000824国企" if (c in c825_map and c in c824_map) else ("000825央企红利" if c in c825_map else "000824国企红利")
+        pool_map[c] = rec
+
+    # 补充 931233（国新港股通央企红利）+ 种子池全部港股纯央国企
+    hk_candidates = sorted(set(c931_map.keys()) | set(HK_SOE_931233_META.keys()) | {h[0] for h in HK_DIVIDEND_CORE_26})
+    for c in hk_candidates:
+        if c in pool_map:
+            continue
+        if c in seed_map:
+            rec = dict(seed_map[c])
+            if c in c931_map:
+                rec["pool_label"] = "931233港股央企"
+        elif c in HK_SOE_931233_META:
+            name, sec, sub_seg, tax_r, plabel = HK_SOE_931233_META[c]
+            smeta = SUBSECTOR_META[sec]
+            rec = {
+                "code": c, "name": name, "market": "HK", "currency": "HKD",
+                "sector": sec, "sub_segment": sub_seg, "weight": (c931_map.get(c) or {}).get("weight", 1.5),
+                "price": 8.0, "change_pct": 0.0,
+                "dividend_yield": round(5.5 * (1.0 - tax_r), 2), "dy_pre_tax": 5.5, "tax_rate": tax_r,
+                "payout_ratio": 35.0 if smeta["is_financial"] else 45.0,
+                "cf_coverage": 2.4 if smeta["is_financial"] else 1.85,
+                "roe": 10.2, "pe_ttm": 7.5, "pb": 0.68 if smeta["is_financial"] else 0.95,
+                "debt_ratio": 91.5 if smeta["is_financial"] else 54.0,
+                "profit_yoy": 3.5, "turnover_yi": 2.2, "report_date": "2026-06-30",
+                "pool": "hk_soe", "pool_label": plabel,
+            }
+        else:
+            raw_name = (c931_map.get(c) or {}).get("name") or c
+            sec, sub_seg = classify_sector_auto(c, raw_name)
+            smeta = SUBSECTOR_META[sec]
+            rec = {
+                "code": c, "name": raw_name, "market": "HK", "currency": "HKD",
+                "sector": sec, "sub_segment": sub_seg, "weight": (c931_map.get(c) or {}).get("weight", 1.0),
+                "price": 8.0, "change_pct": 0.0,
+                "dividend_yield": 4.5, "dy_pre_tax": 5.6, "tax_rate": 0.20,
+                "payout_ratio": 35.0 if smeta["is_financial"] else 45.0,
+                "cf_coverage": 2.4 if smeta["is_financial"] else 1.85,
+                "roe": 10.0, "pe_ttm": 7.5, "pb": 0.75, "debt_ratio": 91.5 if smeta["is_financial"] else 54.0,
+                "profit_yoy": 3.0, "turnover_yi": 2.0, "report_date": "2026-06-30",
+                "pool": "hk_soe", "pool_label": "931233港股央企",
+            }
+        pool_map[c] = rec
+
+    active_list = list(pool_map.values())
+    all_codes = [x["code"] for x in active_list]
+    quote_ok = 0
+    latest_quote_date = trade_date
+
+    if live_mode:
+        quotes = _fetch_tencent_batch_quotes(all_codes)
+        f10_cache = _refresh_f10_cache(all_codes, max_refresh_per_run=260)
+    else:
+        quotes = {}
+        f10_cache = json.loads(FUND_CACHE_PATH.read_text(encoding="utf-8")) if FUND_CACHE_PATH.exists() else {}
+
+    for item in active_list:
+        c = item["code"]
+        is_hk_item = item.get("market") == "HK" or _is_hk(c)
+        q = quotes.get(c)
+        if q and q["price"] > 0:
+            quote_ok += 1
+            item["price"] = q["price"]
+            item["change_pct"] = q["change_pct"]
+            if (not is_hk_item) and q["name"]:
+                clean_q = q["name"].replace(" ", "")
+                for pfx in ("XD", "XR", "DR"):
+                    if clean_q.startswith(pfx):
+                        clean_q = clean_q[len(pfx):]
+                item["name"] = clean_q
+            elif is_hk_item and (item["name"] == c or not item["name"]) and q["name"]:
+                item["name"] = q["name"].strip()
+            # 腾讯拉到真实名称后再校准一次板块（针对 000824/000825 纯代码直连 XLS 兜底场景）
+            if item["code"] not in seed_map and item["code"] not in HK_SOE_931233_META:
+                sec2, sub2 = classify_sector_auto(c, item["name"])
+                item["sector"] = sec2
+                item["sub_segment"] = sub2
+            if q["pe_ttm"]:
+                item["pe_ttm"] = q["pe_ttm"]
+            if q["pb"]:
+                item["pb"] = q["pb"]
+            if q["turnover_yi"] is not None:
+                item["turnover_yi"] = q["turnover_yi"]
+            if q.get("pos_52w") is not None:
+                item["pos_52w"] = q["pos_52w"]
+            if q.get("gain_from_52w_low") is not None:
+                item["gain_from_52w_low"] = q["gain_from_52w_low"]
+            if (not is_hk_item) and q["trade_date"] and q["trade_date"] > latest_quote_date:
+                latest_quote_date = q["trade_date"]
+            if is_hk_item and q.get("dy_pre_tax"):
+                item["dy_pre_tax"] = q["dy_pre_tax"]
+                tax_r = float(item.get("tax_rate", 0.20))
+                item["dividend_yield"] = round(q["dy_pre_tax"] * (1.0 - tax_r), 2)
+
+        f10 = f10_cache.get(c)
+        if f10:
+            if f10.get("report_date"):
+                item["report_date"] = f10["report_date"]
+            if f10.get("roe") is not None:
+                item["roe"] = f10["roe"]
+            if f10.get("debt_ratio") is not None:
+                item["debt_ratio"] = f10["debt_ratio"]
+            if f10.get("profit_yoy") is not None:
+                item["profit_yoy"] = f10["profit_yoy"]
+            if f10.get("payout_ratio") is not None:
+                item["payout_ratio"] = f10["payout_ratio"]
+            for fk in (
+                "rev_yoy", "np_yi", "ded_np_yi", "ded_profit_yoy", "non_recurring_ratio",
+                "ocf_to_profit", "prev_annual_year", "prev_annual_np_yi", "prev_annual_ded_np_yi",
+                "prev_annual_roe", "prior_same_np_yi", "prior_same_ded_np_yi", "prior_same_roe",
+                "div_halted", "div_yoy_pct", "div_freq", "latest_div_date", "div_event",
+                "sjkzr", "top_holders",
+            ):
+                if f10.get(fk) is not None:
+                    item[fk] = f10[fk]
+
+            if is_hk_item:
+                if not (q and q.get("dy_pre_tax")) and f10.get("dy_pre_tax"):
+                    item["dy_pre_tax"] = f10["dy_pre_tax"]
+                    tax_r = float(item.get("tax_rate", 0.20))
+                    item["dividend_yield"] = round(f10["dy_pre_tax"] * (1.0 - tax_r), 2)
+                if (
+                    not SUBSECTOR_META[item["sector"]]["is_financial"]
+                    and f10.get("ocf_ps_ann") is not None
+                    and q
+                    and q.get("ttm_div_hkd")
+                    and q["ttm_div_hkd"] > 0.01
+                ):
+                    item["cf_coverage"] = round(max(0.0, f10["ocf_ps_ann"] / q["ttm_div_hkd"]), 2)
+            else:
+                if f10.get("div_halted"):
+                    item["dividend_yield"] = 0.0
+                    item["dy_pre_tax"] = 0.0
+                    item["payout_ratio"] = 0.0
+                    if not SUBSECTOR_META[item["sector"]]["is_financial"]:
+                        item["cf_coverage"] = 0.0
+                else:
+                    if f10.get("cf_coverage") is not None and not SUBSECTOR_META[item["sector"]]["is_financial"]:
+                        item["cf_coverage"] = f10["cf_coverage"]
+                    if f10.get("ttm_div_ps") and item["price"] > 0:
+                        live_dy = round((f10["ttm_div_ps"] / item["price"]) * 100.0, 2)
+                        if 0.0 <= live_dy <= 18.0:
+                            item["dividend_yield"] = live_dy
+                            item["dy_pre_tax"] = live_dy
+
+    eff_hkdcny = round(hkdcny, 4) if hkdcny else (_fetch_hkdcny_rate() if live_mode else 0.85)
+    enriched_items, sectors_summary, safety_overview, ownership_overview = _enrich_and_summarize_pool(
+        active_list,
+        cn10y=cn10y,
+        cn30y=cn30y,
+        hkdcny=eff_hkdcny,
+        strict_soe_only=True,
+    )
+
+    a_cnt = sum(1 for x in enriched_items if x["market"] == "A")
+    hk_cnt = sum(1 for x in enriched_items if x["market"] == "HK")
+    ah_pair_cnt = sum(1 for x in enriched_items if x.get("ah_pair")) // 2
+
+    now_bj = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M CST")
+    payload = {
+        "meta": {
+            "trade_date": latest_quote_date,
+            "updated_at_bj": now_bj,
+            "cn10y": round(cn10y, 2),
+            "cn30y": round(cn30y, 2),
+            "hkdcny": eff_hkdcny,
+            "total": len(enriched_items),
+            "a_count": a_cnt,
+            "hk_count": hk_cnt,
+            "central_count": ownership_overview["central_soe"],
+            "local_count": ownership_overview["local_soe"],
+            "ah_pair_count": ah_pair_cnt,
+            "official_source": "中证国企红利(000824) + 央企红利(000825) + 港股通央企红利(931233) + 000922纯国央企",
+            "live_quotes_count": quote_ok,
+        },
+        "safety_overview": safety_overview,
+        "ownership_overview": {
+            "central_soe": ownership_overview["central_soe"],
+            "local_soe": ownership_overview["local_soe"],
+        },
+        "sectors": sectors_summary,
+        "items": enriched_items,
+    }
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = SOE_OUT.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(SOE_OUT)
+    print(
+        f"[soe_constituents] 完成 {len(enriched_items)} 只 100% 纯国央企 A+H 标的体检"
+        f"（A股 {a_cnt} + 港股通 {hk_cnt} | 央企 {ownership_overview['central_soe']} / 国企 {ownership_overview['local_soe']} | "
+        f"AH成对 {ah_pair_cnt} 组 | 优质破净 {safety_overview['pb_quality']} 只）"
+    )
+    return payload
+
+
 if __name__ == "__main__":
-    build_constituents_dataset(cn10y=1.55, trade_date="2026-12-25", live_mode=False)
+    p_all, _ = build_constituents_dataset(cn10y=1.56, cn30y=1.92, trade_date="2026-12-30", live_mode=False)
+    build_soe_dataset(cn10y=1.56, cn30y=1.92, trade_date="2026-12-30", live_mode=False, base_payload=p_all)

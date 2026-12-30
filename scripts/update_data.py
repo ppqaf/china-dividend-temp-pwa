@@ -802,7 +802,7 @@ def try_live_fetch(history: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 status["bond_yields"] = {
                     "ok": True,
                     "source": "AKShare bond_zh_us_yield_em",
-                    "msg": f"更新成功 ({b_date}): CN10Y={latest['cn10y']}%, US10Y={latest['us10y']}%",
+                    "msg": f"更新成功 ({b_date}): CN10Y={latest['cn10y']}%, CN30Y={latest.get('cn30y', 1.92)}%, US10Y={latest['us10y']}%",
                 }
     except Exception as exc:
         status["bond_yields"]["msg"] = f"降级保留基线：{exc}"
@@ -1565,7 +1565,7 @@ def main() -> int:
         try:
             ov = json.loads(args.override_json)
             if isinstance(ov, dict):
-                for k in ["date", "dy2", "cn10y", "pe_ttm", "pb", "turnover_pct_3y", "composite_crowding", "excess_40d", "tmt_share"]:
+                for k in ["date", "dy2", "cn10y", "cn30y", "pe_ttm", "pb", "turnover_pct_3y", "composite_crowding", "excess_40d", "tmt_share"]:
                     if k in ov and ov[k] is not None and ov[k] != "":
                         history["latest_inputs"][k] = float(ov[k]) if k != "date" else str(ov[k])
                 source_status["manual_override"] = {"ok": True, "source": "workflow_dispatch 手动校准", "msg": f"已应用字段: {', '.join(ov.keys())}"}
@@ -1634,14 +1634,19 @@ def main() -> int:
             "msg": "本次未刷新全收益风险比率，已沿用上期可靠数据",
         }
 
-    # 5. 构建/更新 中证红利 000922（100只）+ 红利质量/低波核心龙头全景体检数据集
+    # 5. 构建/更新 中证红利 000922（100只）+ 红利质量/低波核心龙头全景体检数据集 + 100% 纯净国央企红利专属数据集
+    cn10y_val = float(history["latest_inputs"]["cn10y"])
+    cn30y_val = float(history["latest_inputs"].get("cn30y") or round(cn10y_val + 0.36, 2))
+    trade_d = str(history["latest_inputs"]["date"])
+    const_payload = None
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from constituents_pipeline import build_constituents_dataset  # type: ignore
+        from constituents_pipeline import build_constituents_dataset, build_soe_dataset  # type: ignore
 
         const_payload, updated_subsectors = build_constituents_dataset(
-            cn10y=float(history["latest_inputs"]["cn10y"]),
-            trade_date=str(history["latest_inputs"]["date"]),
+            cn10y=cn10y_val,
+            cn30y=cn30y_val,
+            trade_date=trade_d,
             live_mode=not args.offline_recompute,
         )
         history["subsectors"] = updated_subsectors
@@ -1656,6 +1661,25 @@ def main() -> int:
                 f"更新成功 ({const_payload['meta']['trade_date']}): A+H 共 {tot_n} 只（A股 {a_n} + 港股通 {hk_n}），实时行情 {live_q} 只"
                 if not args.offline_recompute
                 else f"离线基线校验：A+H 共 {tot_n} 只红利标的体检完成"
+            ),
+        }
+
+        soe_payload = build_soe_dataset(
+            cn10y=cn10y_val,
+            cn30y=cn30y_val,
+            trade_date=trade_d,
+            live_mode=not args.offline_recompute,
+            base_payload=const_payload,
+            hkdcny=const_payload["meta"].get("hkdcny"),
+        )
+        sm = soe_payload["meta"]
+        source_status["soe_constituents"] = {
+            "ok": True if (args.offline_recompute or sm.get("live_quotes_count", 0) > 0) else False,
+            "source": "A+H 纯净国央企红利专属池（000824+000825+931233）",
+            "msg": (
+                f"更新成功 ({sm['trade_date']}): 纯国央企 {sm['total']} 只（A股 {sm['a_count']} + 港股通 {sm['hk_count']} | 央企 {sm['central_count']} / 国企 {sm['local_count']}）"
+                if not args.offline_recompute
+                else f"离线基线校验：纯国央企 {sm['total']} 只体检完成"
             ),
         }
     except Exception as exc:

@@ -34,6 +34,7 @@ jobs:
           cp js/*.js _site/js/
           cp icons/*.png _site/icons/
           cp data/dashboard_data.json data/constituents.json _site/data/
+          [ -f data/soe_constituents.json ] && cp data/soe_constituents.json _site/data/ || true
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

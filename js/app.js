@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const TAB_ORDER = ['gauge', 'history', 'seesaw', 'fib', 'ledger'];
+  const TAB_ORDER = ['gauge', 'soe', 'history', 'seesaw', 'fib'];
 
   const STORAGE_KEYS = {
     THEME: 'divtemp_theme_v1',
@@ -47,10 +47,11 @@
     lastSyncAt: 0,
     pendingSilentRefresh: false,
     activeTab: 'gauge',
-    tabScroll: { gauge: 0, history: 0, seesaw: 0, fib: 0, ledger: 0 },
+    tabScroll: { gauge: 0, soe: 0, history: 0, seesaw: 0, fib: 0 },
     lastGaugeTemp: null,
     activeSheetTab: 'update',
     sheetOpen: false,
+    _ledgerChangedInSheet: false,
     weightMode: localStorage.getItem(STORAGE_KEYS.WEIGHT_MODE) || '50_50',
     bondChartMode: 'ratio',
     selectedScenarioIdx: 8,
@@ -366,17 +367,37 @@
         return;
       }
 
-      if (mode === 'manual' && window.DividendConstituents) {
-        window.DividendConstituents.load(true)
-          .then(() => {
-            if (state.activeTab === 'seesaw') {
-              const host = document.getElementById('seesaw-constituents-host');
-              if (host) window.DividendConstituents.mount(host, Number(getEffectiveViewData().inputs.cn10y));
-            }
-          })
-          .catch(() => {});
-      } else if (mode === 'init' && window.DividendConstituents) {
-        const prefetch = () => window.DividendConstituents.load(false).catch(() => {});
+      if (mode === 'manual') {
+        const effNow = getEffectiveViewData();
+        const r10 = Number(effNow.inputs.cn10y);
+        const r30Raw = Number(effNow.inputs.cn30y);
+        const r30 = Number.isFinite(r30Raw) ? r30Raw : null;
+        if (window.DividendConstituents) {
+          if (window.DividendConstituents.setRates) window.DividendConstituents.setRates(r10, r30);
+          window.DividendConstituents.load(true)
+            .then(() => {
+              if (state.activeTab === 'seesaw') {
+                const host = document.getElementById('seesaw-constituents-host');
+                if (host) window.DividendConstituents.mount(host, r10);
+              }
+            })
+            .catch(() => {});
+        }
+        if (window.DividendSoe) {
+          window.DividendSoe.load(true)
+            .then(() => {
+              if (state.activeTab === 'soe') {
+                const host = document.getElementById('soe-content');
+                if (host) window.DividendSoe.mount(host, r10, r30);
+              }
+            })
+            .catch(() => {});
+        }
+      } else if (mode === 'init') {
+        const prefetch = () => {
+          if (window.DividendConstituents) window.DividendConstituents.load(false).catch(() => {});
+          if (window.DividendSoe) window.DividendSoe.load(false).catch(() => {});
+        };
         if ('requestIdleCallback' in window) window.requestIdleCallback(prefetch, { timeout: 2500 });
         else setTimeout(prefetch, 1800);
       }
@@ -671,6 +692,10 @@
         ${triggeredHtml}
         <p class="directive-detail" style="margin-top:10px">${esc(directive.action_detail)}</p>
         ${seasonalHtml}
+        <div class="directive-ledger-row">
+          <span class="directive-ledger-status">我的账本：核心 <strong class="num">${state.ledger.coreHeld}</strong> 份 · 卫星 <strong class="num">${state.ledger.satHeld}</strong> 份</span>
+          <button class="directive-ledger-link" id="btn-open-ledger-quick" type="button">打开仓位账本 ↗</button>
+        </div>
       </div>
 
       ${renderDisclosure(
@@ -695,6 +720,10 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', () => resetManualOverrideWithUndo());
     }
+    const ledgerQuickBtn = document.getElementById('btn-open-ledger-quick');
+    if (ledgerQuickBtn) {
+      ledgerQuickBtn.addEventListener('click', () => openUpdateSheet('ledger'));
+    }
   }
 
   function resetManualOverrideWithUndo() {
@@ -716,7 +745,18 @@
     });
   }
 
-  // ---------------- TAB 2: 双轴历史走势与股债锚（零闪烁局部切换） ----------------
+  // ---------------- TAB 2: A+H 纯净国央企红利专属模块 ----------------
+  function renderSoeTab() {
+    const container = document.getElementById('soe-content');
+    if (!container || !state.rawData || !window.DividendSoe) return;
+    const eff = getEffectiveViewData();
+    const r10 = Number(eff.inputs.cn10y);
+    const r30Raw = Number(eff.inputs.cn30y);
+    const r30 = Number.isFinite(r30Raw) ? r30Raw : null;
+    window.DividendSoe.mount(container, r10, r30);
+  }
+
+  // ---------------- TAB 3: 双轴历史走势与股债锚（零闪烁局部切换） ----------------
   function renderHistoryTab() {
     const container = document.getElementById('history-content');
     if (!container || !state.rawData) return;
@@ -1351,9 +1391,14 @@
       raw.daily_seesaw
     );
     if (window.DividendConstituents) {
+      const r10 = Number(inputs.cn10y);
+      const r30Raw = Number(inputs.cn30y);
+      if (window.DividendConstituents.setRates) {
+        window.DividendConstituents.setRates(r10, Number.isFinite(r30Raw) ? r30Raw : null);
+      }
       window.DividendConstituents.mount(
         document.getElementById('seesaw-constituents-host'),
-        Number(inputs.cn10y)
+        r10
       );
     }
   }
@@ -1636,14 +1681,15 @@
     });
   }
 
-  function renderLedgerTab() {
-    const container = document.getElementById('ledger-content');
+  function renderLedgerTab(targetEl = null) {
+    const container = targetEl || document.getElementById('sheet-body');
     if (!container || !state.rawData) return;
     const L = state.ledger;
     const D = state.dumbbell;
     const effDivVal = D.customDividendValue !== null ? Number(D.customDividendValue) : getAutoDividendValue();
 
     container.innerHTML = `
+      <div class="sheet-ledger-stack">
       <div class="card">
         <div class="card-header">
           <div>
@@ -1754,6 +1800,7 @@
 
         <div class="guardrail-list" id="tx-list-wrap"></div>
       </div>
+      </div>
     `;
 
     bindCommonInteractions(container);
@@ -1776,6 +1823,7 @@
         if (next === prev) return;
         haptic();
         state.ledger[key] = next;
+        state._ledgerChangedInSheet = true;
         saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
         if (state.dumbbell.customDividendValue === null) {
           const divIn = document.getElementById('in-dumb-div');
@@ -1787,6 +1835,7 @@
         showToast(`${key === 'coreHeld' ? '核心底仓' : '卫星波段'}已调至 ${next} 份`, {
           onUndo: () => {
             state.ledger[key] = prev;
+            state._ledgerChangedInSheet = true;
             saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
             if (state.dumbbell.customDividendValue === null) {
               const divIn = document.getElementById('in-dumb-div');
@@ -1986,6 +2035,7 @@
 
           state.ledger.coreHeld = directive.recommended_core_units;
           state.ledger.satHeld = directive.recommended_sat_units;
+          state._ledgerChangedInSheet = true;
           saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
           if (state.dumbbell.customDividendValue === null) {
             const divIn = document.getElementById('in-dumb-div');
@@ -2011,6 +2061,7 @@
               state.ledger.coreHeld = prevCore;
               state.ledger.satHeld = prevSat;
               state.txLog = prevLog;
+              state._ledgerChangedInSheet = true;
               saveJSON(STORAGE_KEYS.LEDGER, state.ledger);
               saveJSON(STORAGE_KEYS.TX_LOG, state.txLog);
               if (state.dumbbell.customDividendValue === null) {
@@ -2075,6 +2126,8 @@
     state.pendingBackupData = null;
 
     const backdrop = document.getElementById('update-sheet-backdrop');
+    const sheet = document.getElementById('update-sheet');
+    if (sheet) sheet.classList.toggle('bottom-sheet-tall', tabName === 'ledger');
     backdrop.setAttribute('aria-hidden', 'false');
     backdrop.classList.add('is-open');
     document.body.style.overflow = 'hidden';
@@ -2099,11 +2152,17 @@
 
     if (state.pendingSilentRefresh) {
       state.pendingSilentRefresh = false;
+      state._themeChangedInSheet = false;
+      state._ledgerChangedInSheet = false;
       updateHeaderMeta();
       renderActiveTab(true);
     } else if (state._themeChangedInSheet) {
       state._themeChangedInSheet = false;
+      state._ledgerChangedInSheet = false;
       renderActiveTab(false);
+    } else if (state._ledgerChangedInSheet) {
+      state._ledgerChangedInSheet = false;
+      if (state.activeTab === 'gauge') renderGaugeTab(false);
     }
   }
 
@@ -2111,6 +2170,16 @@
     document.querySelectorAll('[data-sheet-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-sheet-tab') === state.activeSheetTab);
     });
+    const sheet = document.getElementById('update-sheet');
+    if (sheet) sheet.classList.toggle('bottom-sheet-tall', state.activeSheetTab === 'ledger');
+    const subMap = {
+      update: '工作日 18:30 自动更新，也可随时手动校准',
+      ledger: '20 份分层仓位、80/20 哑铃与调仓流水（自动保存）',
+      prefs: '深色外观、双轴投资风格与手机端远程采集',
+      backup: '个人账本换机备份与最新云端数据源状态',
+    };
+    const subEl = document.getElementById('sheet-subtitle');
+    if (subEl && subMap[state.activeSheetTab]) subEl.textContent = subMap[state.activeSheetTab];
     if (window.DividendMotion) {
       window.DividendMotion.syncSegmentedThumb(document.getElementById('sheet-tabs'), immediate);
     }
@@ -2119,10 +2188,12 @@
   function humanizeSourceStatus(key, info) {
     const names = {
       csindex_valuation: '中证官方估值（股息率2 / 市盈率2）',
-      bond_yields: '中美国债收益率曲线',
+      bond_yields: '中美国债收益率曲线（10Y / 30Y）',
       etf_hfq_ohlc: '515080 后复权日线（全收益基准）',
       seesaw_indices: '跷跷板对手盘与成交拥挤度',
-      constituents_100: '中证红利 100 只成分股与排雷体检',
+      indices_risk_metrics: '七大红利指数夏普/索提诺/卡玛比率',
+      constituents_100: 'A+H 红利核心成分股与排雷体检',
+      soe_constituents: 'A+H 纯净国央企红利池与 AH 实时比价',
       manual_override: '云端手动校准参数',
     };
     const title = names[key] || info.source || key;
@@ -2137,6 +2208,7 @@
     const { inputs, raw, ohlc, isManual } = eff;
     const lastPrice = ohlc[ohlc.length - 1].close;
     const repo = raw.meta.repo || 'ppqaf/china-dividend-temp-pwa';
+    const cn30Val = Number.isFinite(Number(inputs.cn30y)) ? Number(inputs.cn30y) : Math.round((Number(inputs.cn10y) + 0.36) * 100) / 100;
 
     if (animatePane) {
       body.classList.remove('sheet-pane-enter');
@@ -2153,6 +2225,10 @@
           <div class="form-field">
             <label class="form-label" for="cal-price">515080 后复权价</label>
             <input class="form-input" id="cal-price" type="number" step="0.0001" value="${lastPrice.toFixed(4)}">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="cal-cn30y">30Y超长国债 (%)</label>
+            <input class="form-input" id="cal-cn30y" type="number" step="0.01" value="${cn30Val.toFixed(2)}">
           </div>
           <div class="form-field">
             <label class="form-label" for="cal-pb">市净率 PB</label>
@@ -2212,7 +2288,7 @@
             </div>
           </div>
 
-          ${renderDisclosure('sheet_adv_cal', '展开更多高级指标', 'PB · 综合拥挤度 · 40日超额 · 515080价格 · 宏观滤网', advFieldsHtml)}
+          ${renderDisclosure('sheet_adv_cal', '展开更多高级指标', '30Y国债 · PB · 综合拥挤度 · 40日超额 · 515080价格 · 宏观滤网', advFieldsHtml)}
 
           <button class="btn btn-accent" type="submit">保存校准并即时重算</button>
           ${
@@ -2239,6 +2315,7 @@
           latest_price: Number(document.getElementById('cal-price').value),
           dy2: Number(document.getElementById('cal-dy2').value),
           cn10y: Number(document.getElementById('cal-cn10y').value),
+          cn30y: Number(document.getElementById('cal-cn30y').value),
           pe_ttm: Number(document.getElementById('cal-pe').value),
           pb: Number(document.getElementById('cal-pb').value),
           turnover_pct_3y: Number(document.getElementById('cal-turn').value),
@@ -2269,6 +2346,8 @@
           resetManualOverrideWithUndo();
         });
       }
+    } else if (state.activeSheetTab === 'ledger') {
+      renderLedgerTab(body);
     } else if (state.activeSheetTab === 'prefs') {
       const savedPat = localStorage.getItem(STORAGE_KEYS.GH_PAT) || '';
       const isDark = getTheme() === 'dark';
@@ -2556,10 +2635,10 @@
   function renderActiveTab(animateGauge = false) {
     if (!state.rawData) return;
     if (state.activeTab === 'gauge') renderGaugeTab(animateGauge);
+    else if (state.activeTab === 'soe') renderSoeTab();
     else if (state.activeTab === 'history') renderHistoryTab();
     else if (state.activeTab === 'seesaw') renderSeesawTab();
     else if (state.activeTab === 'fib') renderFibTab();
-    else if (state.activeTab === 'ledger') renderLedgerTab();
   }
 
   function bindGlobalEvents() {

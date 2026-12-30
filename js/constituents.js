@@ -16,6 +16,7 @@
     data: null,
     loadingPromise: null,
     cn10y: null,
+    cn30y: null,
     selectedSectorId: null,
     marketFilter: 'all', // 'all' | 'A' | 'HK'
     ownershipFilter: 'all', // 'all' | 'central_soe' | 'local_soe' | 'private' | 'other'
@@ -27,6 +28,7 @@
     // Audit drawer state
     auditOpen: false,
     auditCode: null,
+    auditItemPool: null,
     auditSimMode: false,
     auditFraudState: {},
     auditFactorState: {},
@@ -56,11 +58,34 @@
     }
     return uiState.data && uiState.data.meta && typeof uiState.data.meta.cn10y === 'number'
       ? uiState.data.meta.cn10y
-      : 1.55;
+      : 1.56;
+  }
+
+  function effectiveCn30y() {
+    if (typeof uiState.cn30y === 'number' && Number.isFinite(uiState.cn30y)) {
+      return uiState.cn30y;
+    }
+    if (uiState.data && uiState.data.meta && typeof uiState.data.meta.cn30y === 'number') {
+      return uiState.data.meta.cn30y;
+    }
+    return Math.round((effectiveCn10y() + 0.36) * 100) / 100;
+  }
+
+  function setRates(cn10yOverride, cn30yOverride) {
+    if (typeof cn10yOverride === 'number' && Number.isFinite(cn10yOverride)) {
+      uiState.cn10y = cn10yOverride;
+    }
+    if (typeof cn30yOverride === 'number' && Number.isFinite(cn30yOverride)) {
+      uiState.cn30y = cn30yOverride;
+    }
   }
 
   function getStockSpread(item) {
     return Number(item.dividend_yield) - effectiveCn10y();
+  }
+
+  function getStockSpread30y(item) {
+    return Number(item.dividend_yield) - effectiveCn30y();
   }
 
   function isLowCrowdingSafe(item) {
@@ -1428,6 +1453,99 @@
         ? ` · 上次${item.market === 'HK' ? '除净' : '除息'} ${esc(item.div_event.last_ex_date || item.div_event.ex_date)}`
         : '';
 
+    const spread30 = getStockSpread30y(item);
+    const cn30Val = effectiveCn30y();
+
+    // 国央企专属模块 1：AH 同股实时比价雷达（仅两地上市标的自动点亮，支持抽屉内原地一键互跳！）
+    let ahRadarHtml = '';
+    if (item.ah_pair && typeof item.ah_pair === 'object') {
+      const ap = item.ah_pair;
+      const isCurHK = item.market === 'HK';
+      const betterBadge =
+        ap.better_market === 'HK'
+          ? '港股通税后更优'
+          : ap.better_market === 'A'
+            ? 'A 股实得更优'
+            : '两地收益基本拉平';
+      const betterCls =
+        (isCurHK && ap.better_market === 'HK') || (!isCurHK && ap.better_market === 'A')
+          ? 'is-good'
+          : ap.better_market === 'EVEN'
+            ? 'is-neutral'
+            : 'is-alt';
+      const peerLabel = ap.peer_market === 'HK' ? `看同公司 H 股 (${ap.peer_code}.HK)` : `看同公司 A 股 (${ap.peer_code})`;
+      ahRadarHtml = `
+        <div class="soe-radar-card ah-radar-card" id="audit-ah-card">
+          <div class="soe-radar-head">
+            <div class="soe-radar-head-left">
+              <span class="soe-radar-title">AH 同股实时比价</span>
+              <span class="soe-radar-pill ${betterCls}">${betterBadge}</span>
+            </div>
+            <button class="idx-help-trigger" type="button" data-audit-tip="ah-radar-tip" aria-label="什么是 AH 溢价与税后比价" aria-expanded="false" style="padding:2px 5px 2px 8px;font-size:11px">
+              <span>比价规则</span>
+              <span class="info-btn" aria-hidden="true">?</span>
+            </button>
+          </div>
+          <div class="collapsible-tray" data-audit-tip-tray="ah-radar-tip">
+            <div class="collapsible-inner">
+              <div class="info-tip-box anom-rules-box" style="margin-bottom:2px">
+                <div><strong>AH 溢价率</strong> = A 股价 ÷ (H 股价 × 实时港元汇率 ${Number(ap.hkdcny || 0.85).toFixed(4)}) − 1。溢价越高，说明同一家公司在港股折价越深。</div>
+                <div><strong>为何要按税后比息？</strong>港股通个人收息自动扣 20%–28% 红利税，A 股持股满 1 年免税；只有当港股折价幅度超过税负损耗、<strong>税后实得股息</strong>仍明显更高时，买 H 股才真正更划算。</div>
+              </div>
+            </div>
+          </div>
+          <div class="ah-metrics-row">
+            <div class="ah-metric-cell">
+              <span class="ah-metric-lbl">AH 实时溢价</span>
+              <strong class="num" style="color:${ap.ah_premium_pct >= 30 ? '#0D9488' : ap.ah_premium_pct <= 5 ? 'var(--status-warn)' : 'var(--ink-primary)'}">${ap.ah_premium_pct >= 0 ? '+' : ''}${Number(ap.ah_premium_pct).toFixed(1)}%</strong>
+            </div>
+            <div class="ah-metric-cell">
+              <span class="ah-metric-lbl">A 股实得息</span>
+              <strong class="num">${Number(ap.a_dy).toFixed(2)}%</strong>
+            </div>
+            <div class="ah-metric-cell">
+              <span class="ah-metric-lbl">港股通税后息</span>
+              <strong class="num" style="color:${ap.dy_diff_pp >= 0.4 ? '#0D9488' : 'var(--ink-primary)'}">${Number(ap.hk_dy_net).toFixed(2)}%</strong>
+            </div>
+          </div>
+          <div class="soe-radar-detail">${esc(ap.summary)}</div>
+          <button class="ah-jump-btn" type="button" data-ah-jump="${esc(ap.peer_code)}">
+            <span>${esc(peerLabel)} · 最新 ${ap.peer_market === 'HK' ? 'HK$' : ''}${Number(ap.peer_price).toFixed(2)}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>`;
+    }
+
+    // 国央企专属模块 2：破净修复与市值管理雷达（暗黑驾驶舱：仅 PB < 1 的国央企点亮，未破净自动隐藏）
+    let pbRepairHtml = '';
+    if (item.pb_repair && item.pb_repair.is_broken) {
+      const pr = item.pb_repair;
+      const prCls = pr.grade === 'quality_repair' ? 'pb-good' : pr.grade === 'value_trap' ? 'pb-trap' : 'pb-watch';
+      pbRepairHtml = `
+        <div class="soe-radar-card pb-radar-card ${prCls}" id="audit-pb-card">
+          <div class="soe-radar-head">
+            <div class="soe-radar-head-left">
+              <span class="soe-radar-title">破净修复与市值管理</span>
+              <span class="soe-radar-pill ${prCls === 'pb-good' ? 'is-good' : prCls === 'pb-trap' ? 'is-trap' : 'is-neutral'}">${esc(pr.badge)}</span>
+            </div>
+            <button class="idx-help-trigger" type="button" data-audit-tip="pb-repair-tip" aria-label="破净与市值管理指引说明" aria-expanded="false" style="padding:2px 5px 2px 8px;font-size:11px">
+              <span>政策口径</span>
+              <span class="info-btn" aria-hidden="true">?</span>
+            </button>
+          </div>
+          <div class="collapsible-tray" data-audit-tip-tray="pb-repair-tip">
+            <div class="collapsible-inner">
+              <div class="info-tip-box anom-rules-box" style="margin-bottom:2px">
+                <div><strong>什么是破净（PB &lt; 1）？</strong>股价低于每股净资产，相当于“打折买公司净资产”。</div>
+                <div><strong>政策催化 vs 价值陷阱：</strong>证监会《市值管理指引》要求长期破净央国企制定估值提升计划（提高分红、回购注销、增持）；但只有 <strong>ROE 扎实 + 无伪高息红灯</strong> 的破净股才具修复价值，盈利下滑型破净须警惕陷阱。</div>
+              </div>
+            </div>
+          </div>
+          <div class="soe-radar-headline">${esc(pr.title)}</div>
+          <div class="soe-radar-detail">${esc(pr.detail)}</div>
+        </div>`;
+    }
+
     const profitSubText = hasProfitDistortion
       ? item.ded_profit_yoy != null && Number(item.ded_profit_yoy) < 0
         ? `归母 ${Number(item.profit_yoy) >= 0 ? '+' : ''}${Number(item.profit_yoy).toFixed(1)}% · 扣非 ${Number(item.ded_profit_yoy).toFixed(1)}%`
@@ -1458,6 +1576,10 @@
 
       ${anomalySectionHtml}
 
+      ${ahRadarHtml}
+
+      ${pbRepairHtml}
+
       <div>
         <div class="audit-kpi-grid">
           <div class="audit-kpi-tile">
@@ -1469,9 +1591,12 @@
             <div class="audit-kpi-sub">${item.market === 'HK' ? `税前 ${Number(item.dy_pre_tax || item.dividend_yield).toFixed(2)}% · 扣${Math.round((Number(item.tax_rate) || 0.2) * 100)}%税` : `板块应有 ≥${Number(item.audit.required_dy).toFixed(1)}%`}</div>
           </div>
           <div class="audit-kpi-tile">
-            <div class="audit-kpi-label">股债息差</div>
-            <div class="audit-kpi-val" style="color:${spread >= 2.2 ? '#0D9488' : 'var(--status-warn)'}">${spread >= 0 ? '+' : ''}${spread.toFixed(2)}%</div>
-            <div class="audit-kpi-sub">10Y国债 ${effectiveCn10y().toFixed(2)}%</div>
+            <div class="audit-kpi-head">
+              <div class="audit-kpi-label">10Y / 30Y 利差</div>
+              <button class="info-btn" type="button" data-audit-tip="kpi-bond30" aria-label="什么是 10Y 和 30Y 国债利差" aria-expanded="false">?</button>
+            </div>
+            <div class="audit-kpi-val" style="color:${spread30 >= 1.8 ? '#0D9488' : spread >= 2.2 ? 'var(--ink-primary)' : 'var(--status-warn)'}">${spread >= 0 ? '+' : ''}${spread.toFixed(2)}%</div>
+            <div class="audit-kpi-sub">30Y <strong class="num" style="color:${spread30 >= 1.8 ? '#0D9488' : 'var(--ink-secondary)'}">${spread30 >= 0 ? '+' : ''}${spread30.toFixed(2)}%</strong> · 债 ${cn30Val.toFixed(2)}%</div>
           </div>
           <div class="audit-kpi-tile ${hasProfitDistortion ? 'is-anom-kpi' : ''}">
             <div class="audit-kpi-label">盈利与增速</div>
@@ -1488,6 +1613,7 @@
           </div>
         </div>
         ${item.market === 'HK' ? `<div class="collapsible-tray" data-audit-tip-tray="kpi-hktax"><div class="collapsible-inner"><div class="info-tip-box" style="margin:8px 0 0">内地个人投资者通过港股通买入港股分红需缴纳红利税：H 股与香港本地股综合扣 20%，境内认定红筹股（如中国移动、中海油、华润电力）扣 28%。系统已自动按实得税后股息率参与息差与体检打分，便于与 A 股直接拉齐比较。</div></div></div>` : ''}
+        <div class="collapsible-tray" data-audit-tip-tray="kpi-bond30"><div class="collapsible-inner"><div class="info-tip-box" style="margin:8px 0 0"><strong>10Y / 30Y 国债利差（险资 FVOCI 类债安全垫）：</strong>分别用个股实得股息率减去中国 10 年期国债（当前 ${effectiveCn10y().toFixed(2)}%）与 30 年期超长国债（当前 ${cn30Val.toFixed(2)}%）。险资买高息国央企的核心替代标的是 30Y 超长债——相对 30Y 利差 <strong>≥+1.8%</strong> 具备厚实险资托底安全垫，<strong>≥+2.8%</strong> 极具左侧配置吸引力。</div></div></div>
         ${isBank ? '' : `<div class="collapsible-tray" data-audit-tip-tray="kpi-cf"><div class="collapsible-inner"><div class="info-tip-box" style="margin:8px 0 0">${esc(CF_COV_TIP)}</div></div></div>`}
       </div>
 
@@ -1495,9 +1621,11 @@
         ${(() => {
           const own = getOwnershipMeta(item);
           if (!own) return '';
+          const tierPill = item.soe_tier ? `<span class="soe-meta-tag">${esc(item.soe_tier)}</span>` : '';
+          const freqPill = item.div_freq ? `<span class="soe-meta-tag is-freq">${esc(item.div_freq)}</span>` : '';
           const noteIsRedundant = !own.note || own.note.startsWith('东财 F10 披露');
           const noteHtml = noteIsRedundant ? '' : ` <span style="color:var(--ink-tertiary)">（${esc(own.note)}）</span>`;
-          return `<div class="audit-logic-row audit-controller-row"><strong>企业属性：</strong><span class="stock-own-tag ${own.cls}" style="vertical-align:1px;margin-right:5px">${esc(own.label)}</span><strong>实控人：</strong>${esc(own.controller || own.fullGroup)}${noteHtml}</div>`;
+          return `<div class="audit-logic-row audit-controller-row"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px"><strong>企业属性：</strong><span class="stock-own-tag ${own.cls}">${esc(own.label)}</span>${tierPill}${freqPill}</div><div><strong>实控人：</strong>${esc(own.controller || own.fullGroup)}${noteHtml}</div></div>`;
         })()}
         <div class="audit-logic-row"><strong>现金引擎：</strong>${esc(logic.cash_engine || '')}</div>
         <div class="audit-logic-row"><strong>分红护城河：</strong>${esc(logic.dividend_moat || '')}</div>
@@ -1529,6 +1657,22 @@
 
     uiState.auditLastScore = eff.score;
     updateAuditVerdictInPlace(item, false);
+
+    // Bind AH cross-market smooth in-drawer jump (no close/reopen flicker!)
+    body.querySelectorAll('[data-ah-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const peerCode = btn.getAttribute('data-ah-jump');
+        const pools = [uiState.auditItemPool, uiState.data && uiState.data.items].filter(Array.isArray);
+        let peerItem = null;
+        for (const pool of pools) {
+          peerItem = pool.find((x) => x.code === peerCode);
+          if (peerItem) break;
+        }
+        if (peerItem) {
+          openAuditItem(peerItem, uiState.auditItemPool, { inPlaceSwap: true });
+        }
+      });
+    });
 
     // Bind inline (?) glossary tips (tap to reveal, tap again to retract, zero interruption)
     body.querySelectorAll('[data-audit-tip]').forEach((btn) => {
@@ -1599,16 +1743,15 @@
     }
   }
 
-  function openAudit(code) {
-    if (!uiState.data || !Array.isArray(uiState.data.items)) return;
-    const item = uiState.data.items.find((x) => x.code === code);
+  function openAuditItem(item, itemPool = null, opts = {}) {
     if (!item) return;
-
     ensureAuditBindings();
     haptic();
 
+    const wasOpen = uiState.auditOpen && opts.inPlaceSwap;
     uiState.auditOpen = true;
-    uiState.auditCode = code;
+    uiState.auditCode = item.code;
+    uiState.auditItemPool = Array.isArray(itemPool) ? itemPool : uiState.data && uiState.data.items;
     uiState.auditSimMode = false;
     uiState.auditFraudState = {};
     uiState.auditFactorState = {};
@@ -1635,23 +1778,38 @@
     }
     if (subEl) {
       const poolInfo =
-        item.market === 'HK' || item.pool === 'core_leader'
+        item.market === 'HK' || item.pool !== '000922'
           ? (item.pool_label || '核心红利龙头')
           : `000922 权重 ${Number(item.weight).toFixed(2)}%`;
-      subEl.textContent = `${item.sector} · ${item.sub_segment || ''} · ${poolInfo}`;
+      const freqPart = item.div_freq && item.div_freq !== '年度分红' ? ` · ${item.div_freq}` : '';
+      subEl.textContent = `${item.sector} · ${item.sub_segment || ''} · ${poolInfo}${freqPart}`;
     }
     if (f10El) {
       f10El.href = item.audit && item.audit.f10_url ? item.audit.f10_url : '#';
     }
 
     renderAuditBody(item);
-    if (body) body.scrollTop = 0;
+    if (body) {
+      body.scrollTop = 0;
+      if (wasOpen) {
+        body.classList.remove('sheet-body-swap');
+        void body.offsetWidth;
+        body.classList.add('sheet-body-swap');
+      }
+    }
 
-    if (backdrop) {
+    if (backdrop && !wasOpen) {
       backdrop.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => backdrop.classList.add('is-open'));
       document.body.style.overflow = 'hidden';
     }
+  }
+
+  function openAudit(code) {
+    if (!uiState.data || !Array.isArray(uiState.data.items)) return;
+    const item = uiState.data.items.find((x) => x.code === code);
+    if (!item) return;
+    openAuditItem(item, uiState.data.items);
   }
 
   function closeAudit() {
@@ -1672,8 +1830,14 @@
   global.DividendConstituents = {
     load,
     mount,
+    setRates,
     openAudit,
+    openAuditItem,
     closeAudit,
     isAuditOpen,
+    evaluateDividendRhythm,
+    getOwnershipMeta,
+    hasRealAnomaly,
+    isLowCrowdingSafe,
   };
 })(window);
