@@ -5460,7 +5460,7 @@
     "cn10y": 1.56,
     "cn1y": 1.07,
     "cn30y": 1.92,
-    "us10y": 4.28,
+    "us10y": 5.06,
     "pe_ttm": 10.63,
     "pb": 0.88,
     "turnover_pct_3y": 82.0,
@@ -5480,7 +5480,7 @@
       "ppi_yoy": -1.4,
       "m1_m2_scissors": -5.6,
       "term_spread_bp": 49,
-      "us10y": 4.28,
+      "us10y": 5.06,
       "bear_market_warning": false,
       "summary": "利率中枢破位下行（10Y国债 1.50%）+ 期限利差 45bp，红利类债息差优势稳固；宏观无系统性信用紧缩信号。"
     }
