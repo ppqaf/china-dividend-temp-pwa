@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_trade_date": "2026-12-30",
+  "last_trade_date": "2026-12-31",
   "monthly_history": [
     {
       "date": "2015-06",
@@ -1798,27 +1798,19 @@
     },
     {
       "date": "2026-12",
-      "dy2": 4.68,
+      "dy2": 4.73,
       "cn10y": 1.56,
-      "pe": 10.63,
+      "pe": 10.57,
       "pb": 0.88,
-      "t_strat": 37.4,
-      "t_tact": 85.0,
-      "t_total": 61.2,
-      "spread": 3.12,
-      "ratio": 3.0,
+      "t_strat": 36.9,
+      "t_tact": 83.9,
+      "t_total": 60.4,
+      "spread": 3.17,
+      "ratio": 3.03,
       "rebalance_event": true
     }
   ],
   "daily_ohlc_515080_hfq": [
-    {
-      "date": "2025-12-05",
-      "open": 1.945,
-      "high": 1.948,
-      "low": 1.936,
-      "close": 1.946,
-      "volume": 1114085
-    },
     {
       "date": "2025-12-08",
       "open": 1.946,
@@ -3890,15 +3882,17 @@
       "low": 2.019,
       "close": 2.04,
       "volume": 2999893
+    },
+    {
+      "date": "2026-12-31",
+      "open": 2.04,
+      "high": 2.044,
+      "low": 2.029,
+      "close": 2.035,
+      "volume": 2445042
     }
   ],
   "daily_seesaw": [
-    {
-      "date": "2025-12-05",
-      "excess_40d": 1.33,
-      "turnover_pct_3y": 32.0,
-      "tmt_share": 34.9
-    },
     {
       "date": "2025-12-08",
       "excess_40d": -0.15,
@@ -4220,13 +4214,13 @@
     {
       "date": "2026-03-03",
       "excess_40d": 3.93,
-      "turnover_pct_3y": 85.1,
+      "turnover_pct_3y": 85.2,
       "tmt_share": 34.9
     },
     {
       "date": "2026-03-04",
       "excess_40d": 2.76,
-      "turnover_pct_3y": 91.8,
+      "turnover_pct_3y": 91.9,
       "tmt_share": 34.9
     },
     {
@@ -5198,13 +5192,13 @@
     {
       "date": "2026-11-02",
       "excess_40d": 13.35,
-      "turnover_pct_3y": 83.5,
+      "turnover_pct_3y": 83.7,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-03",
       "excess_40d": 14.33,
-      "turnover_pct_3y": 87.9,
+      "turnover_pct_3y": 88.1,
       "tmt_share": 34.9
     },
     {
@@ -5282,13 +5276,13 @@
     {
       "date": "2026-11-20",
       "excess_40d": 18.9,
-      "turnover_pct_3y": 90.3,
+      "turnover_pct_3y": 90.5,
       "tmt_share": 34.9
     },
     {
       "date": "2026-11-23",
       "excess_40d": 18.45,
-      "turnover_pct_3y": 84.1,
+      "turnover_pct_3y": 84.2,
       "tmt_share": 34.9
     },
     {
@@ -5300,7 +5294,7 @@
     {
       "date": "2026-11-25",
       "excess_40d": 19.16,
-      "turnover_pct_3y": 83.8,
+      "turnover_pct_3y": 83.9,
       "tmt_share": 34.9
     },
     {
@@ -5372,13 +5366,13 @@
     {
       "date": "2026-12-11",
       "excess_40d": 4.73,
-      "turnover_pct_3y": 91.6,
+      "turnover_pct_3y": 91.8,
       "tmt_share": 34.9
     },
     {
       "date": "2026-12-14",
       "excess_40d": 5.02,
-      "turnover_pct_3y": 83.2,
+      "turnover_pct_3y": 83.4,
       "tmt_share": 34.9
     },
     {
@@ -5450,24 +5444,30 @@
     {
       "date": "2026-12-30",
       "excess_40d": 7.66,
-      "turnover_pct_3y": 82.0,
+      "turnover_pct_3y": 82.1,
+      "tmt_share": 34.9
+    },
+    {
+      "date": "2026-12-31",
+      "excess_40d": 8.24,
+      "turnover_pct_3y": 81.4,
       "tmt_share": 34.9
     }
   ],
   "latest_inputs": {
-    "date": "2026-12-30",
-    "dy2": 4.68,
+    "date": "2026-12-31",
+    "dy2": 4.73,
     "cn10y": 1.56,
-    "cn1y": 1.07,
-    "cn30y": 1.92,
+    "cn1y": 1.1,
+    "cn30y": 1.91,
     "us10y": 5.06,
-    "pe_ttm": 10.63,
+    "pe_ttm": 10.57,
     "pb": 0.88,
-    "turnover_pct_3y": 82.0,
-    "composite_crowding": 82.1,
-    "excess_40d": 7.66,
-    "excess_40d_temp": 84.06,
-    "seesaw_bias_temp": 97.92,
+    "turnover_pct_3y": 81.4,
+    "composite_crowding": 78.2,
+    "excess_40d": 8.24,
+    "excess_40d_temp": 85.78,
+    "seesaw_bias_temp": 96.46,
     "tmt_share": 34.9,
     "tmt_share_pct": 90.9,
     "rebalance_note": "2026-12-14 年度调样生效：煤炭权重 17.0%→6.6%，消费 10.2%→20.4%，股息率2由4.45%抬升至4.61%-4.77%（调样效应，非暴跌买点）",
@@ -5479,7 +5479,7 @@
       "pmi": 50.1,
       "ppi_yoy": -1.4,
       "m1_m2_scissors": -5.6,
-      "term_spread_bp": 49,
+      "term_spread_bp": 46,
       "us10y": 5.06,
       "bear_market_warning": false,
       "summary": "利率中枢破位下行（10Y国债 1.50%）+ 期限利差 45bp，红利类债息差优势稳固；宏观无系统性信用紧缩信号。"
@@ -5493,9 +5493,9 @@
       "tr_source": "中证全收益 H00922",
       "etf": "515080",
       "style": "传统纯红利",
-      "dy_raw": 4.68,
-      "dy_after_tax": 4.68,
-      "pe": 10.63,
+      "dy_raw": 4.73,
+      "dy_after_tax": 4.73,
+      "pe": 10.57,
       "pb": 0.88,
       "max_dd_6y": -19.8,
       "role": "核心主基准",
@@ -5503,28 +5503,28 @@
       "highlight": "2026.12调样去周期化：煤炭17%→6.6%，消费翻倍至20.4%",
       "risk_metrics": {
         "5y": {
-          "cagr": 7.1,
+          "cagr": 6.99,
           "ann_vol": 15.63,
           "down_dev": 11.35,
           "max_dd": -14.53,
           "sharpe": 0.35,
-          "sortino": 0.49,
-          "calmar": 0.49,
-          "steadiness": 70,
+          "sortino": 0.48,
+          "calmar": 0.48,
+          "steadiness": 69,
           "rf_used": 1.56,
-          "span": "2021-12-26~2026-12-30"
+          "span": "2021-12-27~2026-12-31"
         },
         "3y": {
-          "cagr": 9.82,
-          "ann_vol": 15.37,
-          "down_dev": 10.9,
+          "cagr": 9.29,
+          "ann_vol": 15.38,
+          "down_dev": 10.92,
           "max_dd": -14.53,
-          "sharpe": 0.54,
-          "sortino": 0.76,
-          "calmar": 0.68,
-          "steadiness": 76,
+          "sharpe": 0.5,
+          "sortino": 0.71,
+          "calmar": 0.64,
+          "steadiness": 75,
           "rf_used": 1.56,
-          "span": "2023-12-29~2026-12-30"
+          "span": "2024-01-02~2026-12-31"
         }
       }
     },
@@ -5713,28 +5713,28 @@
       "highlight": "6因子盈利质量打分，偏消费医药制造，反弹弹性居首",
       "risk_metrics": {
         "5y": {
-          "cagr": 0.18,
+          "cagr": 0.38,
           "ann_vol": 19.21,
           "down_dev": 13.09,
           "max_dd": -28.77,
-          "sharpe": -0.07,
-          "sortino": -0.11,
+          "sharpe": -0.06,
+          "sortino": -0.09,
           "calmar": 0.01,
-          "steadiness": 21,
+          "steadiness": 22,
           "rf_used": 1.56,
-          "span": "2021-12-28~2026-12-30"
+          "span": "2021-12-28~2026-12-31"
         },
         "3y": {
-          "cagr": 6.08,
-          "ann_vol": 20.68,
-          "down_dev": 13.62,
+          "cagr": 6.78,
+          "ann_vol": 20.71,
+          "down_dev": 13.63,
           "max_dd": -24.39,
-          "sharpe": 0.22,
-          "sortino": 0.33,
-          "calmar": 0.25,
-          "steadiness": 55,
+          "sharpe": 0.25,
+          "sortino": 0.38,
+          "calmar": 0.28,
+          "steadiness": 57,
           "rf_used": 1.56,
-          "span": "2023-12-29~2026-12-30"
+          "span": "2024-01-02~2026-12-31"
         }
       }
     },
@@ -5787,8 +5787,8 @@
       "code": "000688",
       "tier": "第一梯队 · 硬科技进攻",
       "corr": 0.31,
-      "chg_1d": 0.11,
-      "chg_20d": -12.87,
+      "chg_1d": 1.69,
+      "chg_20d": -10.46,
       "chg_h2": -38.35,
       "signal": "下半年大幅回撤，避险资金回流红利"
     },
@@ -5797,8 +5797,8 @@
       "code": "399006",
       "tier": "第一梯队 · 成长龙头",
       "corr": 0.34,
-      "chg_1d": -0.14,
-      "chg_20d": -11.52,
+      "chg_1d": 1.4,
+      "chg_20d": -9.52,
       "chg_h2": -45.79,
       "signal": "与红利日频呈鲜明反向跷跷板"
     },
@@ -5840,16 +5840,16 @@
       "color": "#EA580C",
       "crowding": 88.1,
       "zone": "过热防追高",
-      "dy": 4.31,
+      "dy": 4.36,
       "required_dy": 3.4,
       "roe_std": 1.4,
       "count": 31,
       "hk_count": 6,
       "central_count": 15,
       "weight_sum": 27.1,
-      "avg_chg": 1.23,
-      "up_count": 30,
-      "down_count": 0,
+      "avg_chg": -1.15,
+      "up_count": 6,
+      "down_count": 25,
       "safe_count": 18,
       "red_count": 0,
       "note": "申万一级拥挤度居首，国有大行与优质城农商行息差稳固，但短期交易偏热，宜底仓收息、勿追高。"
@@ -5860,16 +5860,16 @@
       "color": "#0284C7",
       "crowding": 83.5,
       "zone": "过热防追高",
-      "dy": 2.89,
+      "dy": 2.92,
       "required_dy": 3.1,
       "roe_std": 1.1,
       "count": 5,
       "hk_count": 0,
       "central_count": 4,
       "weight_sum": 0.0,
-      "avg_chg": 1.53,
-      "up_count": 5,
-      "down_count": 0,
+      "avg_chg": -1.14,
+      "up_count": 0,
+      "down_count": 5,
       "safe_count": 1,
       "red_count": 0,
       "note": "水电折旧完成后现金流近乎永续类债，3.1% 股息率即满足波动补偿，但筹码拥挤偏高，宜逢回调吸纳。"
@@ -5880,16 +5880,16 @@
       "color": "#0D9488",
       "crowding": 76.2,
       "zone": "温和偏暖",
-      "dy": 4.97,
+      "dy": 5.0,
       "required_dy": 3.8,
       "roe_std": 1.9,
       "count": 8,
       "hk_count": 1,
       "central_count": 0,
       "weight_sum": 1.1,
-      "avg_chg": 0.19,
-      "up_count": 5,
-      "down_count": 3,
+      "avg_chg": -0.55,
+      "up_count": 2,
+      "down_count": 5,
       "safe_count": 3,
       "red_count": 1,
       "note": "双寡头格局稳固、自由现金流充沛且叠加回购注销，广义股东回报突出，温和偏暖区适合回调配置。"
@@ -5900,16 +5900,16 @@
       "color": "#B45309",
       "crowding": 64.0,
       "zone": "中性观察",
-      "dy": 4.78,
+      "dy": 4.81,
       "required_dy": 3.4,
       "roe_std": 1.5,
       "count": 7,
       "hk_count": 2,
       "central_count": 0,
       "weight_sum": 4.3,
-      "avg_chg": 0.97,
-      "up_count": 5,
-      "down_count": 2,
+      "avg_chg": -0.64,
+      "up_count": 1,
+      "down_count": 6,
       "safe_count": 6,
       "red_count": 0,
       "note": "核心经济带路产现金流确定性极强、承诺高分红比例，类债底仓属性鲜明，中性区间稳健持有。"
@@ -5920,16 +5920,16 @@
       "color": "#64748B",
       "crowding": 52.0,
       "zone": "中性观察",
-      "dy": 4.52,
+      "dy": 4.5,
       "required_dy": 4.7,
       "roe_std": 2.9,
       "count": 33,
       "hk_count": 6,
       "central_count": 13,
       "weight_sum": 20.0,
-      "avg_chg": 1.52,
-      "up_count": 29,
-      "down_count": 4,
+      "avg_chg": 0.86,
+      "up_count": 17,
+      "down_count": 11,
       "safe_count": 13,
       "red_count": 6,
       "note": "涵盖三桶油、水泥建材、矿业化工与基建制造龙头，周期属性分化较大，须严选现金流覆盖率 >1.5x 的低估值龙头。"
@@ -5940,14 +5940,14 @@
       "color": "#78716C",
       "crowding": 46.5,
       "zone": "中性观察",
-      "dy": 2.69,
+      "dy": 2.67,
       "required_dy": 6.5,
       "roe_std": 5.0,
       "count": 18,
       "hk_count": 3,
       "central_count": 3,
       "weight_sum": 19.2,
-      "avg_chg": 2.15,
+      "avg_chg": 1.03,
       "up_count": 17,
       "down_count": 1,
       "safe_count": 3,
@@ -5960,16 +5960,16 @@
       "color": "#6366F1",
       "crowding": 36.8,
       "zone": "低拥挤左侧",
-      "dy": 4.3,
+      "dy": 4.32,
       "required_dy": 3.7,
       "roe_std": 1.8,
       "count": 5,
       "hk_count": 0,
       "central_count": 0,
       "weight_sum": 3.6,
-      "avg_chg": 2.14,
-      "up_count": 5,
-      "down_count": 0,
+      "avg_chg": -0.35,
+      "up_count": 2,
+      "down_count": 3,
       "safe_count": 3,
       "red_count": 1,
       "note": "各省教材教辅发行业务具天然垄断壁垒，几乎零有息负债且坐拥巨额类现金，低拥挤稳健收息底仓。"
@@ -5980,17 +5980,17 @@
       "color": "#0EA5E9",
       "crowding": 34.2,
       "zone": "低拥挤左侧",
-      "dy": 4.29,
+      "dy": 4.27,
       "required_dy": 4.2,
       "roe_std": 2.3,
       "count": 9,
       "hk_count": 4,
       "central_count": 1,
       "weight_sum": 3.5,
-      "avg_chg": 0.89,
-      "up_count": 7,
-      "down_count": 2,
-      "safe_count": 4,
+      "avg_chg": 0.43,
+      "up_count": 6,
+      "down_count": 3,
+      "safe_count": 3,
       "red_count": 1,
       "note": "覆盖环保水务、燃气公用与火电龙头，现金流抗周期性强且处于低拥挤左侧高切低窗口。"
     },
@@ -6000,16 +6000,16 @@
       "color": "#14B8A6",
       "crowding": 31.8,
       "zone": "低拥挤左侧",
-      "dy": 4.26,
+      "dy": 4.28,
       "required_dy": 4.3,
       "roe_std": 2.4,
       "count": 14,
       "hk_count": 3,
       "central_count": 6,
       "weight_sum": 12.0,
-      "avg_chg": 2.51,
-      "up_count": 13,
-      "down_count": 1,
+      "avg_chg": -0.35,
+      "up_count": 3,
+      "down_count": 8,
       "safe_count": 6,
       "red_count": 1,
       "note": "涵盖枢纽港口、集运物流与大宗供应链龙头，筹码出清承接银行止盈轮动，须甄别现金流覆盖厚度。"
@@ -6020,16 +6020,16 @@
       "color": "#DB2777",
       "crowding": 29.5,
       "zone": "低拥挤左侧",
-      "dy": 5.92,
+      "dy": 5.94,
       "required_dy": 4.3,
       "roe_std": 2.5,
       "count": 9,
       "hk_count": 0,
       "central_count": 0,
       "weight_sum": 7.4,
-      "avg_chg": 0.15,
-      "up_count": 6,
-      "down_count": 3,
+      "avg_chg": -0.18,
+      "up_count": 2,
+      "down_count": 7,
       "safe_count": 3,
       "red_count": 4,
       "note": "中证红利 000922 实盘高息纺服、家居与百货零售标的，静态股息率诱人但盈利分化剧烈，必须严防业绩断崖伪高息。"
@@ -6040,16 +6040,16 @@
       "color": "#16A34A",
       "crowding": 26.4,
       "zone": "低拥挤左侧",
-      "dy": 4.87,
+      "dy": 4.88,
       "required_dy": 4.0,
       "roe_std": 2.1,
       "count": 11,
       "hk_count": 1,
       "central_count": 1,
       "weight_sum": 1.8,
-      "avg_chg": 1.19,
-      "up_count": 10,
-      "down_count": 1,
+      "avg_chg": -0.14,
+      "up_count": 3,
+      "down_count": 6,
       "safe_count": 2,
       "red_count": 4,
       "note": "涵盖白酒、乳品、肉制品与啤酒核心高息龙头（融合 000922 与消费/红利质量核心标的），交易拥挤度处左侧低位，龙头提分红率后安全边际凸显。"
@@ -6063,10 +6063,10 @@
       "scale_bn": 74.2,
       "flow_5d_mn": 1.85,
       "flow_20d_mn": 8.4,
-      "change_pct": 1.15,
-      "turnover_yi": 4.74,
+      "change_pct": -0.32,
+      "turnover_yi": 3.86,
       "note": "累计分红19次，连续7年分红率超4%，后复权画线主基准",
-      "price": 1.585
+      "price": 1.58
     },
     {
       "code": "515180",
@@ -6075,10 +6075,10 @@
       "scale_bn": 102.5,
       "flow_5d_mn": 2.15,
       "flow_20d_mn": 9.8,
-      "change_pct": 1.15,
-      "turnover_yi": 5.04,
+      "change_pct": -0.36,
+      "turnover_yi": 4.01,
       "note": "中证红利百亿级机构主通道，流动性充裕且跟踪误差低",
-      "price": 1.406
+      "price": 1.401
     },
     {
       "code": "512890",
@@ -6087,10 +6087,10 @@
       "scale_bn": 128.6,
       "flow_5d_mn": -2.52,
       "flow_20d_mn": 6.15,
-      "change_pct": 1.11,
-      "turnover_yi": 8.52,
+      "change_pct": -1.1,
+      "turnover_yi": 11.02,
       "note": "银行与公用事业低波压舱，短线净流出常提示银行拥挤止盈",
-      "price": 1.273
+      "price": 1.259
     },
     {
       "code": "563020",
@@ -6099,10 +6099,10 @@
       "scale_bn": 41.8,
       "flow_5d_mn": 1.12,
       "flow_20d_mn": 4.85,
-      "change_pct": 1.06,
-      "turnover_yi": 3.54,
+      "change_pct": -0.73,
+      "turnover_yi": 6.2,
       "note": "0.15%低管理费率标杆，定投与配置型增量资金风向标",
-      "price": 1.236
+      "price": 1.227
     },
     {
       "code": "510880",
@@ -6111,10 +6111,10 @@
       "scale_bn": 216.4,
       "flow_5d_mn": -1.1,
       "flow_20d_mn": 3.9,
-      "change_pct": 1.4,
-      "turnover_yi": 5.82,
+      "change_pct": -0.62,
+      "turnover_yi": 5.71,
       "note": "A股最大规模老牌红利旗舰，沪市金融与周期权重代表",
-      "price": 3.541
+      "price": 3.519
     },
     {
       "code": "513530",
@@ -6123,10 +6123,10 @@
       "scale_bn": 34.5,
       "flow_5d_mn": 1.46,
       "flow_20d_mn": 5.3,
-      "change_pct": 1.19,
-      "turnover_yi": 5.77,
+      "change_pct": 0.39,
+      "turnover_yi": 4.35,
       "note": "聚焦港股通高股息央国企，观测南向资金高息偏好",
-      "price": 1.53
+      "price": 1.536
     },
     {
       "code": "513630",
@@ -6135,8 +6135,8 @@
       "scale_bn": 88.4,
       "flow_5d_mn": 3.2,
       "flow_20d_mn": 11.6,
-      "change_pct": 1.18,
-      "turnover_yi": 5.1,
+      "change_pct": 0.0,
+      "turnover_yi": 3.69,
       "note": "险资与长线配置主力通道，港股通低波红利资金晴雨表",
       "price": 1.627
     },
@@ -6147,10 +6147,10 @@
       "scale_bn": 28.6,
       "flow_5d_mn": 0.68,
       "flow_20d_mn": 2.95,
-      "change_pct": 2.12,
-      "turnover_yi": 0.21,
+      "change_pct": 0.5,
+      "turnover_yi": 0.33,
       "note": "同时纳入现金分红与股份回购，追踪央企市值管理主线",
-      "price": 1.204
+      "price": 1.21
     }
   ],
   "historical_scenarios": [
